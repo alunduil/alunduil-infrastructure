@@ -190,6 +190,7 @@ resource "github_repository_ruleset" "review" {
     pull_request {
       required_approving_review_count   = 0
       require_code_owner_review         = var.require_code_owner_review
+      require_last_push_approval        = true
       required_review_thread_resolution = true
     }
   }

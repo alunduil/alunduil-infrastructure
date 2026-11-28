@@ -86,7 +86,6 @@ Each unmitigated row cites one of these issues.
 | Hook fixes can edit composite actions | `renovate-config#39` |
 | A write actor can delete a Renovate branch, which drops its update | #1269 |
 | A write actor can create a Renovate branch before Renovate does | #1281 |
-| A push after Code Owner approval merges unreviewed | #1282 |
 | Updated code in a pull request job reaches CI plan's credentials | #1063 |
 | A required check can be satisfied by any App reporting its name | #429 |
 | A self-test run can call a branch's own copy of the hook-fix workflow | #1289 |
@@ -151,7 +150,7 @@ shortens these sources:
 | 5.0 Push hook fixes | Repudiation | Hook-fix commits are pushed with git, so GitHub doesn't sign them, and Renovate compares only the author email | Medium | #1057 | Not Started | behaviour, Modified-branch detection |
 | 5.0 Push hook fixes | Information Disclosure | Code from the checkout reads the key | High | The job runs pinned actions and `git`, and nothing from the checkout | Mitigated | workflow, job `push` |
 | 5.0 Push hook fixes | Denial of Service | A branch moves while the push job runs | — | — | Not Applicable | workflow, step `Push fixes` skips a moved branch, and the newer run fixes it |
-| 5.0 Push hook fixes | Elevation of Privilege | Whoever lands a pin on a calling repository's default branch chooses what the job does with C-25 | High | `admin-only` on `renovate-config`, and #1282 | Not Started | `hook_fix.tf`, comment on `module.hook_fix_reader` |
+| 5.0 Push hook fixes | Elevation of Privilege | Whoever lands a pin on a calling repository's default branch chooses what the job does with C-25 | High | `admin-only` on `renovate-config`. On callers with write collaborators, `admin-only` or a code owner's approval of the last push | Mitigated | `hook_fix.tf`, comment on `module.hook_fix_reader`. `main.tf`, `github_repository_ruleset.review` |
 | 6.0 Admit workflow | Spoofing | A token from a fork-only commit, or from a `renovate-config` branch, passes the prefix match | High | Renovate's runs call the default branch's pin, but the self-test App's call their branch's copy, #1289 | Not Started | `hook_fix.tf`, `extra_conditions` |
 | 6.0 Admit workflow | Tampering | Changing the condition needs the bootstrap layer, which only the operator applies | — | — | Not Applicable | `docs/how-to/bootstrap.md` |
 | 6.0 Admit workflow | Repudiation | Every admitted run acts as `hook-fix-reader`, so an unexpected read raises the same `Unexpected Data Access` warning as an expected one | Medium | The provider admits only pull request runs by Renovate, or by the self-test App in `renovate-config`, so every read is an expected one | Mitigated | `hook_fix.tf`, `extra_conditions` |
