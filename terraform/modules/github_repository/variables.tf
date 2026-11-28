@@ -230,15 +230,3 @@ variable "allowed_action_patterns" {
     from verified Marketplace creators are already allowed.
   EOT
 }
-
-variable "collaborators" {
-  type        = set(string)
-  default     = []
-  nullable    = false
-  description = <<-EOT
-    Usernames granted write access, the only level a personal repository
-    offers. Terraform owns the whole list: an apply removes any other
-    collaborator and cancels any other pending invitation. The owner
-    keeps admin access without being listed.
-  EOT
-}

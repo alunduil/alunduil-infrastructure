@@ -518,14 +518,8 @@ resource "github_repository_pages" "this" {
   }
 }
 
+# Contributors to personal repositories work from forks. The empty list makes
+# an apply remove any collaborator or invitation added outside Terraform.
 resource "github_repository_collaborators" "this" {
   repository = github_repository.this.name
-
-  dynamic "user" {
-    for_each = var.collaborators
-    content {
-      username   = user.value
-      permission = "push"
-    }
-  }
 }

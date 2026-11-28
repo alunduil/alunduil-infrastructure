@@ -311,7 +311,6 @@ module "repository" {
   pages                         = lookup(each.value, "pages", null)
   allowed_action_patterns       = lookup(each.value, "allowed_action_patterns", null)
   release_tag_patterns          = lookup(each.value, "release_tag_patterns", null)
-  collaborators                 = lookup(each.value, "collaborators", null)
 }
 
 locals {
