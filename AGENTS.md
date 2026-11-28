@@ -52,7 +52,7 @@ ask for.
 - Terraform: `terraform/alunduil/`. One environment (personal infra;
   no dev/prod split).
 - Repository settings — default branch, protection ruleset, Pages,
-  topics, environments — are declarative in
+  topics, environments, collaborators — are declarative in
   `terraform/alunduil/repositories.tf` via the `github_repository`
   module. Assume a repo setting lives there before treating it as
   manual.
