@@ -517,3 +517,15 @@ resource "github_repository_pages" "this" {
     }
   }
 }
+
+resource "github_repository_collaborators" "this" {
+  repository = github_repository.this.name
+
+  dynamic "user" {
+    for_each = var.collaborators
+    content {
+      username   = user.value
+      permission = "push"
+    }
+  }
+}

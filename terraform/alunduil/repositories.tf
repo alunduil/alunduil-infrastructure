@@ -311,6 +311,7 @@ module "repository" {
   pages                         = lookup(each.value, "pages", null)
   allowed_action_patterns       = lookup(each.value, "allowed_action_patterns", null)
   release_tag_patterns          = lookup(each.value, "release_tag_patterns", null)
+  collaborators                 = lookup(each.value, "collaborators", null)
 }
 
 locals {
@@ -322,5 +323,14 @@ locals {
 import {
   for_each = local.adopted_repositories
   to       = module.repository[each.key].github_repository.this
+  id       = each.key
+}
+
+# Imports each repository's existing collaborators and pending invitations, so
+# the plan names everyone the apply removes. Drop this once the apply on main
+# imports them.
+import {
+  for_each = local.repositories
+  to       = module.repository[each.key].github_repository_collaborators.this
   id       = each.key
 }
