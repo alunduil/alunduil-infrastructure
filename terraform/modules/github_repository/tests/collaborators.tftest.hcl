@@ -17,11 +17,13 @@ run "collaborators_get_write_access" {
   }
 
   assert {
-    condition = (
-      toset([for u in github_repository_collaborators.this.user : u.username]) == toset(["octocat", "hubot"])
-      && alltrue([for u in github_repository_collaborators.this.user : u.permission == "push"])
-    )
-    error_message = "Every listed collaborator must get write access."
+    condition     = toset([for u in github_repository_collaborators.this.user : u.username]) == toset(["octocat", "hubot"])
+    error_message = "Every listed username must be a collaborator."
+  }
+
+  assert {
+    condition     = alltrue([for u in github_repository_collaborators.this.user : u.permission == "push"])
+    error_message = "Every collaborator must get write access."
   }
 }
 
