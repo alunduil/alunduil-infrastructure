@@ -17,7 +17,8 @@ concurrency:
   cancel-in-progress: true
 
 # Only these mise tools run beside plan's credentials, so detection ignores
-# every other tool's entries.
+# every other tool's entries. A backend-qualified key such as
+# "aqua:hashicorp/terraform" can name one of them, so detection keeps those too.
 env:
   PLAN_TOOLS: terraform promtool
 
@@ -75,7 +76,9 @@ jobs:
           base, head = (tomllib.load(open(p, "rb")) for p in sys.argv[1:])
           for config in base, head:
               tools = config.get("tools", {})
-              config["tools"] = {k: v for k, v in tools.items() if k in plan_tools}
+              config["tools"] = {
+                  k: v for k, v in tools.items() if k in plan_tools or ":" in k
+              }
           sys.exit(base != head)
           ' base.toml head.toml || return 1
             done
