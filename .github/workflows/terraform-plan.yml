@@ -56,8 +56,8 @@ jobs:
               "repos/${GITHUB_REPOSITORY}/contents/$1?ref=${BASE_SHA}"
           }
           changed=true
-          # Any failure, a base commit without these scripts included, counts as
-          # a change.
+          # Any failure counts as a change, including a base commit without
+          # these scripts.
           if fetch_base scripts/detect-plan-changes.sh > detect.sh \
             && fetch_base scripts/lib/compare-mise-plan-tools.py > compare.py \
             && [[ $(bash detect.sh compare.py) == false ]]
