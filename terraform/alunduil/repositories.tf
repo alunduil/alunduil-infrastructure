@@ -324,11 +324,3 @@ import {
   to       = module.repository[each.key].github_repository.this
   id       = each.key
 }
-
-# Lets the plan name every collaborator and pending invitation the apply
-# removes. Drop this once the apply on main imports them.
-import {
-  for_each = local.repositories
-  to       = module.repository[each.key].github_repository_collaborators.this
-  id       = each.key
-}
