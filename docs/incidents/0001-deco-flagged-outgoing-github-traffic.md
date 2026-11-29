@@ -4,7 +4,7 @@
 # Deco flagged outgoing GitHub traffic from the Chromebook
 
 - Grafana IRM incident:
-  [1](https://alunduil.grafana.net/a/grafana-irm-app/incidents/1/deco-ips-flagged-outgoing-github-traffic-from-the-chromebook-dock)
+  [1](https://alunduil.grafana.net/a/grafana-irm-app/incidents/1/deco-flagged-outgoing-github-traffic-from-the-chromebook)
 - Severity: Minor
 - Started: 2026-11-29 13:33 UTC
 - Resolved: 2026-11-29 14:20 UTC
