@@ -17,8 +17,8 @@ Chromebook. ChromeOS translates its addresses, so while the Chromebook
 is docked, all its traffic reaches the Deco as one client: the wired
 dock. The Deco app listed that client as `Computer_9185`.
 
-About five terminal tabs were open, each running `lazygit`. It fetches
-from `origin` over SSH every 60 seconds [by
+About five terminal tabs were open, and each tab starts `lazygit`. It
+fetches from `origin` over SSH every 60 seconds [by
 default](https://github.com/jesseduffield/lazygit/blob/v0.66.3/docs/Config.md?plain=1#L602).
 Several Claude Code sessions were also
 fetching and pushing to GitHub. SSH to `github.com` had no connection
