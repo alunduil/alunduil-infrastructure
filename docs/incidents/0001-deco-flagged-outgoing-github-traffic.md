@@ -18,8 +18,8 @@
 `penguin`, the operator workstation, is a container in the Chromebook's
 Linux virtual machine (Crostini). ChromeOS translates its addresses, so
 the Deco sees the Chromebook as one of two clients: the dock's network
-adapter or the Chromebook's Wi-Fi. It can't tell ChromeOS traffic from
-`penguin` traffic. The Deco app listed the dock client as
+adapter or the Chromebook's Wi-Fi. The Deco can't tell ChromeOS traffic
+from `penguin` traffic. The Deco app listed the dock client as
 `Computer_9185`.
 
 About five terminal tabs were open, and each tab starts `lazygit`. It
@@ -50,9 +50,9 @@ reproduction connection to it from 14:12 to 14:16 succeeded.
 Established:
 
 - The source was the Chromebook both times.
-- The alert's client name and source IP identify the interface; its MAC
-  may not. The 19:15 events name the Wi-Fi client at `192.168.68.53`
-  but carry the dock's MAC.
+- A Deco alert's client name and source IP identify the interface. Its
+  MAC can belong to the other interface. The 19:15 events name the
+  Wi-Fi client at `192.168.68.53` but carry the dock's MAC.
 - The target was GitHub both times. `20.254.76.112/28` and
   `4.159.197.192/28` are listed for web, git, and Copilot in GitHub's
   [published address ranges](https://api.github.com/meta).
@@ -60,10 +60,10 @@ Established:
   `github.com` resolved to it, and `penguin` had just closed a
   connection to it on port 22.
 - Both alerts came during concurrent GitHub work from `penguin`:
-  - 13:32:55 to 13:33:15: session transcripts put an estimated seven
-    SSH connections to `github.com`, from a new worktree and its
-    terminal tab, a Claude Code fetch, and the background `lazygit`
-    fetches.
+  - 13:32:55 to 13:33:15: about seven SSH connections to `github.com`
+    came from a new worktree and its terminal tab, a Claude Code fetch,
+    and background `lazygit` fetches. Session transcripts give the
+    estimate.
   - 19:13 to 19:16: four Claude Code sessions ran `git` fetches,
     commits, and `gh api` calls.
 
@@ -79,12 +79,13 @@ Ruled out:
   operations, and the app shows no event that day.
 - Two other Deco findings: router logins from alunduil's phone, and a
   web protection block on 2026-11-28 from a different device.
-- Browser re-authentication to GitHub as a required trigger. Chrome
-  history shows GitHub's "Confirm access" page, its [sudo
+- Browser re-authentication to GitHub as a necessary trigger. None
+  preceded the 19:15 alert. Chrome history shows no GitHub "Confirm
+  access" or settings page from 19:13 to 19:18. GitHub's security log
+  has no event from 19:04 to 19:15. A "Confirm access" page, GitHub's
+  [sudo
   mode](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/sudo-mode)
-  prompt, at 13:32, the minute before the first alert. Before the 19:15
-  alert, history shows no such page and no settings page from 19:13 to
-  19:18, and GitHub's security log has no event from 19:04 to 19:15.
+  prompt, did appear at 13:32, a minute before the first alert.
 
 Not tested:
 
@@ -112,8 +113,8 @@ Grafana again saw nothing.
 
 alunduil opened an investigation with Claude Code, which declared the
 IRM incident at 13:46. alunduil was commander, and Claude Code
-investigated. The incident resolved at 14:20 with the cause unknown,
-pending a recurrence, and reopened at 19:26 after the 19:15 events.
+investigated. alunduil resolved it at 14:20 with the cause unknown, to
+watch for a recurrence. The 19:15 events reopened it at 19:26.
 
 ## Remediation
 
