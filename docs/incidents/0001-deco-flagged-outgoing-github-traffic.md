@@ -28,16 +28,16 @@ The Deco runs HomeShield Security+. TP-Link's [HomeShield feature
 overview](https://community.tp-link.com/us/home/kb/detail/412796)
 describes an outgoing attack as suspicious traffic that suggests a
 device on the network is the victim of, or taking part in, a
-brute-force attack. The page says the Deco creates a blocking rule for
-this alert but doesn't say what the rule blocks.
+brute-force attack.
 
 ## Impact
 
 None observed. At 13:33 the Deco app recorded two "Defended against a
-OUTGOING attack" events from the Chromebook dock to `20.254.76.112`. No
-block was seen: `penguin` completed a connection to that address at
-13:57, and every reproduction connection to it from 14:12 to 14:16
-succeeded.
+OUTGOING attack" events from the Chromebook dock to `20.254.76.112`.
+TP-Link's page says the Deco creates a blocking rule for this alert but
+doesn't say what the rule blocks. No block was seen: `penguin`
+completed a connection to that address at 13:57, and every
+reproduction connection to it from 14:12 to 14:16 succeeded.
 
 ## Root cause
 
@@ -79,8 +79,7 @@ Not tested:
   sensitive GitHub settings pages, history shows no "Confirm access"
   page, and the app shows no event. This traffic comes from ChromeOS,
   so `penguin` can't see it, and no reproduction run included it.
-- The rule itself. The Deco app shows no rule name, and a week of the
-  Deco system log holds no intrusion prevention events.
+- The rule itself. The Deco app shows no rule name.
 
 Sources for the diagnosis:
 
