@@ -2,74 +2,75 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
 
+bats_require_minimum_version 1.5.0
+
 setup() {
   script="${BATS_TEST_DIRNAME}/detect-plan-changes.sh"
-  compare="${BATS_TEST_DIRNAME}/lib/compare-mise-plan-tools.py"
-  export GITHUB_REPOSITORY=owner/repo NUMBER=1 BASE_SHA=base HEAD_SHA=head
   export PLAN_TOOLS='terraform promtool'
-  export TREES="${BATS_TEST_TMPDIR}/trees"
-  mkdir -p "${TREES}/merge-base" "${TREES}/head" "${BATS_TEST_TMPDIR}/bin"
-  printf '[tools]\nprek = "0.5.11"\nterraform = "1.17.2"\n' >"${TREES}/merge-base/mise.toml"
-
-  # Serves the pull request's files from FILES and each commit's contents
-  # from TREES/<sha>/.
-  cat >"${BATS_TEST_TMPDIR}/bin/gh" <<'EOF'
-#!/bin/bash
-for arg; do [[ ${arg} == repos/* ]] && endpoint="${arg}"; done
-case "${endpoint}" in
-  */pulls/*/files) printf '%s\n' "${FILES}" ;;
-  */compare/*) echo merge-base ;;
-  */contents/*)
-    path="${endpoint#*/contents/}"
-    cat "${TREES}/${path#*ref=}/${path%%\?*}" 2>/dev/null
-    ;;
-esac
-EOF
-  chmod +x "${BATS_TEST_TMPDIR}/bin/gh"
-  PATH="${BATS_TEST_TMPDIR}/bin:${PATH}"
   cd "${BATS_TEST_TMPDIR}" || return
+  git init -q -b main
+  git config user.email test@example.com
+  git config user.name test
+  printf '[tools]\nprek = "0.5.11"\nterraform = "1.17.2"\n' >mise.toml
+  echo readme >README.md
+  git add . && git commit -qm base
+  base="$(git rev-parse HEAD)"
 }
 
-# Writes the head's mise.toml from the given content.
-head_mise_toml() {
-  printf '%s\n' "$1" >"${TREES}/head/mise.toml"
-}
-
-# detect <changed files, one per line>
+# Commits the working tree and runs the script from base to that commit.
 detect() {
-  run env FILES="$1" "${script}" "${compare}"
+  git add -A && git commit -qm head
+  run --separate-stderr "${script}" "${base}" "$(git rev-parse HEAD)"
 }
 
 @test "a change outside the planned paths plans nothing" {
-  detect README.md
+  echo changed >README.md
+  detect
   [[ ${output} == false ]]
 }
 
 @test "a Terraform change plans" {
-  detect terraform/alunduil/main.tf
+  mkdir -p terraform/alunduil && echo '# x' >terraform/alunduil/main.tf
+  detect
   [[ ${output} == true ]]
 }
 
 @test "a bump to a tool plan never installs plans nothing" {
-  head_mise_toml $'[tools]\nprek = "0.5.12"\nterraform = "1.17.2"'
-  detect mise.toml
+  sed -i 's/^prek = .*/prek = "0.5.12"/' mise.toml
+  detect
   [[ ${output} == false ]]
 }
 
 @test "a bump to a plan tool plans" {
-  head_mise_toml $'[tools]\nprek = "0.5.11"\nterraform = "1.18.0"'
-  detect mise.toml
+  sed -i 's/^terraform = .*/terraform = "1.18.0"/' mise.toml
+  detect
   [[ ${output} == true ]]
 }
 
 @test "a tool bump beside a Terraform change plans" {
-  head_mise_toml $'[tools]\nprek = "0.5.12"\nterraform = "1.17.2"'
-  detect $'mise.toml\nterraform/alunduil/main.tf'
+  sed -i 's/^prek = .*/prek = "0.5.12"/' mise.toml
+  mkdir -p terraform/alunduil && echo '# x' >terraform/alunduil/main.tf
+  detect
   [[ ${output} == true ]]
 }
 
 @test "a mise file missing at the merge base plans" {
-  printf 'lockfile_version = 3\n' >"${TREES}/head/mise.lock"
-  detect mise.lock
+  echo 'lockfile_version = 3' >mise.lock
+  detect
   [[ ${output} == true ]]
+}
+
+@test "moving a file out of the planned paths plans" {
+  mkdir -p terraform/alunduil && echo '# x' >terraform/alunduil/main.tf
+  git add -A && git commit -qm planned
+  base="$(git rev-parse HEAD)"
+  git mv terraform/alunduil/main.tf main.tf
+  detect
+  [[ ${output} == true ]]
+}
+
+@test "a base commit outside the repository fails" {
+  run "${script}" 0000000000000000000000000000000000000000 HEAD
+  [[ ${status} -ne 0 ]]
+  [[ ${output} != *false* ]]
 }

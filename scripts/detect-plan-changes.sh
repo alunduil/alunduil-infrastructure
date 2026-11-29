@@ -6,34 +6,31 @@ set -euo pipefail
 # Prints true when a pull request changes what terraform-plan.yml's plan job
 # runs, else false.
 #
-# Usage: scripts/detect-plan-changes.sh <compare-mise-plan-tools.py>
+# Usage: scripts/detect-plan-changes.sh <base-sha> <head-sha>
 #
-# Reads GITHUB_REPOSITORY, NUMBER, BASE_SHA, HEAD_SHA, and PLAN_TOOLS.
+# Reads PLAN_TOOLS. Both commits must be in the current repository.
 
-if [[ $# -ne 1 ]]; then
-  echo "usage: ${0##*/} <compare-mise-plan-tools.py>" >&2
+if [[ $# -ne 2 ]]; then
+  echo "usage: ${0##*/} <base-sha> <head-sha>" >&2
   exit 2
 fi
 
-compare="$1"
+compare="$(dirname "${BASH_SOURCE[0]}")/lib/compare-mise-plan-tools.py"
+head="$2"
+merge_base="$(git merge-base "$1" "${head}")"
 mise_files='mise\.(toml|lock)'
+work="$(mktemp -d)"
+trap 'rm -rf "${work}"' EXIT
 
-files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}/files" \
-  --jq '.[] | .filename, (.previous_filename // empty)')"
-
-fetch() {
-  gh api -H 'Accept: application/vnd.github.raw' \
-    "repos/${GITHUB_REPOSITORY}/contents/$1?ref=$2"
-}
+# Without rename detection, a rename lists both its old and new paths.
+files="$(git diff --name-only --no-renames "${merge_base}" "${head}")"
 
 same_for_plan_tools() {
-  local merge_base path
-  merge_base="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${BASE_SHA}...${HEAD_SHA}" \
-    --jq .merge_base_commit.sha)" || return 1
+  local path
   while read -r -u 3 path; do
-    fetch "${path}" "${merge_base}" >base.toml || return 1
-    fetch "${path}" "${HEAD_SHA}" >head.toml || return 1
-    python3 -I "${compare}" base.toml head.toml || return 1
+    git show "${merge_base}:${path}" >"${work}/base.toml" || return 1
+    git show "${head}:${path}" >"${work}/head.toml" || return 1
+    python3 -I "${compare}" "${work}/base.toml" "${work}/head.toml" || return 1
   done 3< <(grep -xE "${mise_files}" <<<"${files}")
 }
 

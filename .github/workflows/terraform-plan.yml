@@ -29,9 +29,9 @@ jobs:
   # filtering inside it would hold every pull request behind an in-flight
   # apply.
   #
-  # This job runs no action and fetches its scripts from the base commit, so
-  # neither an update under review nor the hook-fix App's edit to it can change
-  # its result.
+  # This job runs its scripts from the base commit, so neither an update under
+  # review nor the hook-fix App's edit to it can change its result. An
+  # actions/checkout update still runs here before review, an accepted risk.
   changes:
     name: Detect Terraform changes
     runs-on: ubuntu-26.04
@@ -46,21 +46,22 @@ jobs:
       changed: ${{ steps.diff.outputs.changed }}
 
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
       - id: diff
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          fetch_base() {
-            gh api -H 'Accept: application/vnd.github.raw' \
-              "repos/${GITHUB_REPOSITORY}/contents/$1?ref=${BASE_SHA}"
-          }
           changed=true
           # Any failure counts as a change, including a base commit without
           # these scripts.
-          if fetch_base scripts/detect-plan-changes.sh > detect.sh \
-            && fetch_base scripts/lib/compare-mise-plan-tools.py > compare.py \
-            && [[ $(bash detect.sh compare.py) == false ]]
+          if git fetch --no-tags origin "${HEAD_SHA}" \
+            && [[ $(scripts/detect-plan-changes.sh "${BASE_SHA}" "${HEAD_SHA}") == false ]]
           then
             changed=false
           fi
