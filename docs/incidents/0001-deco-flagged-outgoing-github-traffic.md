@@ -3,7 +3,8 @@
 
 # Deco flagged outgoing GitHub traffic from the Chromebook dock
 
-- Grafana IRM incident: 1
+- Grafana IRM incident:
+  [1](https://alunduil.grafana.net/a/grafana-irm-app/incidents/1/deco-ips-flagged-outgoing-github-traffic-from-the-chromebook-dock)
 - Severity: Minor
 - Started: 2026-11-29 13:33 UTC
 - Resolved: 2026-11-29 14:20 UTC
@@ -18,7 +19,9 @@ Before this incident the Deco app listed that client under the
 generated name `Computer_9185`.
 
 Each terminal tab runs `lazygit`, which fetches from `origin` over SSH
-every 60 seconds by default, and about five tabs were open. Several
+every 60 seconds [by
+default](https://github.com/jesseduffield/lazygit/blob/v0.66.3/docs/Config.md?plain=1#L602),
+and about five tabs were open. Several
 Claude Code sessions were also fetching and pushing to GitHub. SSH to
 `github.com` had no connection sharing, so every fetch and push opened
 a new connection.
@@ -43,7 +46,8 @@ Established:
 
 - The source was the Chromebook dock.
 - The target was GitHub. `20.254.76.112/28` is listed for web, git, and
-  Copilot in `api.github.com/meta`.
+  Copilot in GitHub's [published address
+  ranges](https://api.github.com/meta).
 - `penguin` connects to that exact address over SSH. At 13:57
   `github.com` resolved to it, and `penguin` had just closed a
   connection to it on port 22.
@@ -68,7 +72,9 @@ Ruled out:
 Not tested:
 
 - Browser re-authentication to GitHub. Chrome history shows a GitHub
-  "Confirm access" page at 13:32, the minute before the alert.
+  "Confirm access" page, GitHub's [sudo
+  mode](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/sudo-mode)
+  prompt, at 13:32, the minute before the alert.
   alunduil confirmed access on that page, then deleted a repository.
   The page appears once in a week of history. On 2026-11-28 alunduil
   visited other sensitive GitHub settings pages without
