@@ -49,10 +49,11 @@ jobs:
           files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}/files" \
             --jq '.[] | .filename, (.previous_filename // empty)')"
 
-          # Plan installs only terraform and promtool, so a change to mise's
-          # prek entries alone can't reach plan's credentials. Any other
-          # change to these files, settings included, still plans.
-          same_without_prek() {
+          # Plan installs only terraform and promtool, so a change to another
+          # tool's mise entries can't reach plan's credentials. A change to
+          # those two or to anything outside [tools], settings included, still
+          # plans.
+          same_for_plan_tools() {
             local merge_base path
             merge_base="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${BASE_SHA}...${HEAD_SHA}" \
               --jq .merge_base_commit.sha)" || return 1
@@ -68,12 +69,14 @@ jobs:
           import sys, tomllib
           base, head = (tomllib.load(open(p, "rb")) for p in sys.argv[1:])
           for config in base, head:
-              config.get("tools", {}).pop("prek", None)
+              tools = config.get("tools", {})
+              for name in set(tools) - {"terraform", "promtool"}:
+                  del tools[name]
           sys.exit(base != head)
           ' base.toml head.toml || return 1
             done
           }
-          if grep -qxE 'mise\.(toml|lock)' <<<"${files}" && same_without_prek; then
+          if grep -qxE 'mise\.(toml|lock)' <<<"${files}" && same_for_plan_tools; then
             files="$(grep -vxE 'mise\.(toml|lock)' <<<"${files}" || true)"
           fi
 
