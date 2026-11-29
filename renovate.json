@@ -80,7 +80,7 @@
       "automerge": false
     },
     {
-      "description": "Merging a change to these terraform-apply.yml paths applies it. One matching file holds the whole pull request, because Renovate automerges a branch only when every upgrade in it qualifies. mise.toml and mise.lock, also apply paths, automerge only when terraform-plan.yml confirms the plan changes nothing",
+      "description": "Merging a change to these terraform-apply.yml paths applies it. One matching file holds the whole pull request, because Renovate automerges a branch only when every upgrade in it qualifies. mise.toml and mise.lock are apply paths too. A prek update to them skips the plan and automerges, because plan never installs prek. Any other update to them automerges once the admin approves its head commit and terraform-plan.yml confirms the plan changes nothing",
       "matchFileNames": [
         "terraform/alunduil/**",
         "terraform/modules/**",
