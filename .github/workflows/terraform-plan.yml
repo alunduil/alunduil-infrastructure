@@ -29,9 +29,9 @@ jobs:
   # filtering inside it would hold every pull request behind an in-flight
   # apply.
   #
-  # This job runs no action, and it runs scripts from the base commit, so an
-  # update under review can't change its result. The hook-fix App can edit a
-  # pull request's scripts but not its workflows.
+  # This job runs no action and fetches its scripts from the base commit, so
+  # neither an update under review nor the hook-fix App's edit to it can change
+  # its result.
   changes:
     name: Detect Terraform changes
     runs-on: ubuntu-26.04
