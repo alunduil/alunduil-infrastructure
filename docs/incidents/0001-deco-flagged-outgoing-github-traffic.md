@@ -1,7 +1,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com> -->
 <!-- SPDX-License-Identifier: MIT -->
 
-# Deco flagged outgoing GitHub traffic from the Chromebook dock
+# Deco flagged outgoing GitHub traffic from the Chromebook
 
 - Grafana IRM incident:
   [1](https://alunduil.grafana.net/a/grafana-irm-app/incidents/1/deco-ips-flagged-outgoing-github-traffic-from-the-chromebook-dock)
@@ -12,10 +12,11 @@
 
 ## Background
 
-`penguin`, the operator workstation, is a Crostini container on a
-Chromebook. ChromeOS translates its addresses, so while the Chromebook
-is docked, all its traffic reaches the Deco as one client: the wired
-dock. The Deco app listed that client as `Computer_9185`.
+`penguin`, the operator workstation, is a container in the Chromebook's
+Linux virtual machine (Crostini). ChromeOS translates its addresses, so
+while the Chromebook is docked, all its traffic reaches the Deco as one
+client: the dock's network adapter. The Deco app listed that client as
+`Computer_9185`.
 
 About five terminal tabs were open, and each tab starts `lazygit`. It
 fetches from `origin` over SSH every 60 seconds [by
@@ -33,7 +34,7 @@ brute-force attack.
 ## Impact
 
 None observed. At 13:33 the Deco app recorded two "Defended against a
-OUTGOING attack" events from the Chromebook dock to `20.254.76.112`.
+OUTGOING attack" events from the Chromebook to `20.254.76.112`.
 TP-Link's page says the Deco creates a blocking rule for this alert but
 doesn't say what the rule blocks. No block was seen: `penguin`
 completed a connection to that address at 13:57, and every
@@ -43,7 +44,9 @@ reproduction connection to it from 14:12 to 14:16 succeeded.
 
 Established:
 
-- The source was the Chromebook dock.
+- The source was the Chromebook. The Deco identifies it only by the
+  dock's network adapter, so it can't tell ChromeOS traffic from
+  `penguin` traffic.
 - The target was GitHub. `20.254.76.112/28` is listed for web, git, and
   Copilot in GitHub's [published address
   ranges](https://api.github.com/meta).
