@@ -10,7 +10,7 @@
 - Recurred: 2026-11-29 19:15 UTC
 - Status: active, reopened 2026-11-29 19:26 UTC
 - Root cause: unknown
-- Resolves when a change makes a recurrence unlikely, or evidence
+- Resolves when: a change makes a recurrence unlikely, or evidence
   shows the alerts are Deco false positives
 
 ## Background
@@ -18,8 +18,9 @@
 `penguin`, the operator workstation, is a container in the Chromebook's
 Linux virtual machine (Crostini). ChromeOS translates its addresses, so
 the Deco sees the Chromebook as one of two clients: the dock's network
-adapter or the Chromebook's Wi-Fi. The Deco app listed the dock client
-as `Computer_9185`.
+adapter or the Chromebook's Wi-Fi. It can't tell ChromeOS traffic from
+`penguin` traffic. The Deco app listed the dock client as
+`Computer_9185`.
 
 About five terminal tabs were open, and each tab starts `lazygit`. It
 fetches from `origin` over SSH every 60 seconds [by
@@ -48,24 +49,23 @@ reproduction connection to it from 14:12 to 14:16 succeeded.
 
 Established:
 
-- The source was the Chromebook. The Deco sees only the dock or Wi-Fi
-  client, so it can't tell ChromeOS traffic from `penguin` traffic.
+- The source was the Chromebook both times.
 - The alert's client name and source IP identify the interface; its MAC
   may not. The 19:15 events name the Wi-Fi client at `192.168.68.53`
   but carry the dock's MAC.
 - The target was GitHub both times. `20.254.76.112/28` and
   `4.159.197.192/28` are listed for web, git, and Copilot in GitHub's
   [published address ranges](https://api.github.com/meta).
-- `penguin` connects to that exact address over SSH. At 13:57
+- `penguin` connects to `20.254.76.112` over SSH. At 13:57
   `github.com` resolved to it, and `penguin` had just closed a
   connection to it on port 22.
-- Session transcripts put an estimated seven SSH connections from
-  `penguin` to `github.com` between 13:32:55 and 13:33:15. They came
-  from a new worktree and its terminal tab, a Claude Code fetch, and
-  the background `lazygit` fetches.
-- Both alerts came during concurrent GitHub work. From 19:13 to 19:16,
-  four Claude Code sessions ran `git` fetches, commits, and `gh api`
-  calls.
+- Both alerts came during concurrent GitHub work from `penguin`:
+  - 13:32:55 to 13:33:15: session transcripts put an estimated seven
+    SSH connections to `github.com`, from a new worktree and its
+    terminal tab, a Claude Code fetch, and the background `lazygit`
+    fetches.
+  - 19:13 to 19:16: four Claude Code sessions ran `git` fetches,
+    commits, and `gh api` calls.
 
 Ruled out:
 
