@@ -66,8 +66,7 @@ jobs:
             local merge_base path
             merge_base="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${BASE_SHA}...${HEAD_SHA}" \
               --jq .merge_base_commit.sha)" || return 1
-            for path in mise.toml mise.lock; do
-              grep -qxF "${path}" <<<"${files}" || continue
+            while read -r -u 3 path; do
               fetch "${path}" "${merge_base}" > base.toml || return 1
               fetch "${path}" "${HEAD_SHA}" > head.toml || return 1
               python3 -I -c '
@@ -81,7 +80,7 @@ jobs:
               }
           sys.exit(base != head)
           ' base.toml head.toml || return 1
-            done
+            done 3< <(grep -xE "${mise_files}" <<<"${files}")
           }
 
           if grep -qxE "${mise_files}" <<<"${files}" && same_for_plan_tools; then
