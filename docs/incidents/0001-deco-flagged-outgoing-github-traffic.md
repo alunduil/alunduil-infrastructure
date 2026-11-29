@@ -17,15 +17,17 @@ the Chromebook's traffic as one client: the Chromebook's wired dock.
 Before this incident the Deco app listed that client under the
 generated name `Computer_9185`.
 
-Five terminal tabs each ran `lazygit`, which fetches from `origin` over
-SSH every 60 seconds by default. Several Claude Code sessions were also
-fetching and pushing to GitHub. SSH to `github.com` had no connection
-sharing, so every fetch and push opened a new connection.
+Each terminal tab runs `lazygit`, which fetches from `origin` over SSH
+every 60 seconds by default, and about five tabs were open. Several
+Claude Code sessions were also fetching and pushing to GitHub. SSH to
+`github.com` had no connection sharing, so every fetch and push opened
+a new connection.
 
 The Deco runs HomeShield Security+. TP-Link's [HomeShield feature
 overview](https://community.tp-link.com/us/home/kb/detail/412796)
-defines an outgoing attack as suspicious traffic suggesting a device on
-the network is the victim of, or taking part in, a brute-force attack.
+defines an outgoing attack as suspicious traffic that suggests a device
+on the network is the victim of, or taking part in, a brute-force
+attack.
 The Deco blocks the traffic with a rule that lasts until someone turns
 off intrusion prevention or the Deco restarts.
 
@@ -37,19 +39,18 @@ afterward, at 13:57 and through the reproduction runs at 14:12 to 14:16.
 
 ## Root cause
 
-Unknown.
-
 Established:
 
 - The source was the Chromebook dock.
 - The target was GitHub. `20.254.76.112/28` is listed for web, git, and
   Copilot in `api.github.com/meta`.
 - `penguin` connects to that exact address over SSH. At 13:57
-  `github.com` resolved to it, and `penguin` held a closed connection
-  to it on port 22.
+  `github.com` resolved to it, and `penguin` had just closed a
+  connection to it on port 22.
 - About seven SSH connections from `penguin` to `github.com` opened
-  between 13:32:55 and 13:33:15. A new worktree and its terminal tab,
-  a Claude Code fetch, and the background `lazygit` fetches made them.
+  between 13:32:55 and 13:33:15. They came from a new worktree and its
+  terminal tab, a Claude Code fetch, and the background `lazygit`
+  fetches.
 
 Ruled out:
 
@@ -60,19 +61,20 @@ Ruled out:
 - Routine traffic. Intrusion prevention has fired 6 times in 443 days,
   while `lazygit` and Claude Code reach GitHub over SSH every day.
   2026-11-28 had about 290 Claude Code git operations and no alert.
-- Two other Deco findings from the same day: router logins from
-  alunduil's phone through the Deco app, and a web protection block on
-  2026-11-28 from a different device.
+- Two other Deco findings: router logins from alunduil's phone through
+  the Deco app, and a web protection block on 2026-11-28 from a
+  different device.
 
 Not tested:
 
 - Browser re-authentication to GitHub. Chrome history shows a GitHub
   "Confirm access" page at 13:32, the minute before the alert.
-  alunduil confirmed access there and then deleted a repository. That
-  page appears once in a week of history, and 2026-11-28 had other
-  sensitive GitHub settings pages with no re-authentication and no
-  alert. This traffic comes from ChromeOS, so `penguin` can't see it,
-  and none of the reproduction runs included it.
+  alunduil confirmed access on that page, then deleted a repository.
+  The page appears once in a week of history. On 2026-11-28 alunduil
+  visited other sensitive GitHub settings pages without
+  re-authenticating, and no alert fired. This traffic comes from
+  ChromeOS, so `penguin` can't see it, and no reproduction run
+  included it.
 - The rule itself. The Deco app shows no rule name, and its system log
   records no intrusion prevention events.
 
