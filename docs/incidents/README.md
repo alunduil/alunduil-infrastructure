@@ -10,4 +10,4 @@ detection, escalation, remediation, and prevention.
 
 | Incident | Summary | Root cause |
 | --- | --- | --- |
-| [0001](0001-deco-flagged-outgoing-github-traffic.md) | Deco intrusion prevention flagged outgoing GitHub traffic from the Chromebook | Unknown |
+| [0001](0001-deco-flagged-outgoing-github-traffic.md) | Deco flagged outgoing GitHub traffic from the Chromebook dock | Unknown |
