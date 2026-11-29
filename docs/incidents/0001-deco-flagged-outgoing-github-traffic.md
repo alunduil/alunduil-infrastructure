@@ -7,16 +7,19 @@
   [1](https://alunduil.grafana.net/a/grafana-irm-app/incidents/1/deco-flagged-outgoing-github-traffic-from-the-chromebook)
 - Severity: Minor
 - Started: 2026-11-29 13:33 UTC
-- Resolved: 2026-11-29 14:20 UTC
+- Recurred: 2026-11-29 19:15 UTC
+- Status: active, reopened 2026-11-29 19:26 UTC
 - Root cause: unknown
+- Resolves when a change makes a recurrence unlikely, or evidence
+  shows the alerts are Deco false positives
 
 ## Background
 
 `penguin`, the operator workstation, is a container in the Chromebook's
 Linux virtual machine (Crostini). ChromeOS translates its addresses, so
-while the Chromebook is docked, all its traffic reaches the Deco as one
-client: the dock's network adapter. The Deco app listed that client as
-`Computer_9185`.
+the Deco sees the Chromebook as one of two clients: the dock's network
+adapter or the Chromebook's Wi-Fi. The Deco app listed the dock client
+as `Computer_9185`.
 
 About five terminal tabs were open, and each tab starts `lazygit`. It
 fetches from `origin` over SSH every 60 seconds [by
@@ -35,21 +38,24 @@ brute-force attack.
 
 None observed. At 13:33 the Deco app recorded two "Defended against a
 OUTGOING attack" events from the Chromebook to `20.254.76.112`.
-TP-Link's page says the Deco creates a blocking rule for this alert but
-doesn't say what the rule blocks. No block was seen: `penguin`
-completed a connection to that address at 13:57, and every
+At 19:15 it recorded two more to `4.159.197.192`. TP-Link's page says
+the Deco creates a blocking rule for this alert but doesn't say what
+the rule blocks. No block was seen: `penguin` completed a connection
+to `20.254.76.112` at 13:57, and every
 reproduction connection to it from 14:12 to 14:16 succeeded.
 
 ## Root cause
 
 Established:
 
-- The source was the Chromebook. The Deco identifies it only by the
-  dock's network adapter, so it can't tell ChromeOS traffic from
-  `penguin` traffic.
-- The target was GitHub. `20.254.76.112/28` is listed for web, git, and
-  Copilot in GitHub's [published address
-  ranges](https://api.github.com/meta).
+- The source was the Chromebook. The Deco sees only the dock or Wi-Fi
+  client, so it can't tell ChromeOS traffic from `penguin` traffic.
+- The alert's client name and source IP identify the interface; its MAC
+  may not. The 19:15 events name the Wi-Fi client at `192.168.68.53`
+  but carry the dock's MAC.
+- The target was GitHub both times. `20.254.76.112/28` and
+  `4.159.197.192/28` are listed for web, git, and Copilot in GitHub's
+  [published address ranges](https://api.github.com/meta).
 - `penguin` connects to that exact address over SSH. At 13:57
   `github.com` resolved to it, and `penguin` had just closed a
   connection to it on port 22.
@@ -57,6 +63,9 @@ Established:
   `penguin` to `github.com` between 13:32:55 and 13:33:15. They came
   from a new worktree and its terminal tab, a Claude Code fetch, and
   the background `lazygit` fetches.
+- Both alerts came during concurrent GitHub work. From 19:13 to 19:16,
+  four Claude Code sessions ran `git` fetches, commits, and `gh api`
+  calls.
 
 Ruled out:
 
@@ -70,19 +79,15 @@ Ruled out:
   operations, and the app shows no event that day.
 - Two other Deco findings: router logins from alunduil's phone, and a
   web protection block on 2026-11-28 from a different device.
+- Browser re-authentication to GitHub as a required trigger. Chrome
+  history shows GitHub's "Confirm access" page, its [sudo
+  mode](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/sudo-mode)
+  prompt, at 13:32, the minute before the first alert. Before the 19:15
+  alert, history shows no such page and no settings page from 19:13 to
+  19:18, and GitHub's security log has no event from 19:04 to 19:15.
 
 Not tested:
 
-- Browser re-authentication to GitHub. Chrome history shows GitHub's
-  "Confirm access" page at 13:32, the minute before the alert. That
-  page is GitHub's [sudo
-  mode](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/sudo-mode)
-  prompt. alunduil confirmed access on it, then deleted a repository.
-  The page appears once in four days of history. On 2026-11-28
-  alunduil visited other sensitive GitHub settings pages. History
-  shows no "Confirm access" page that day, and the app shows no event.
-  This traffic comes from ChromeOS, so `penguin` can't see it, and no
-  reproduction run included it.
 - The rule itself. The Deco app shows no rule name.
 
 Sources for the diagnosis:
@@ -90,7 +95,8 @@ Sources for the diagnosis:
 - Deco app screenshots and the Deco system log in Loki.
 - `penguin`'s node and process metrics, and a connection poller on
   `penguin`.
-- Claude Code session transcripts and Chrome history.
+- Claude Code session transcripts, Chrome history, and GitHub's
+  security log.
 - GitHub's published address ranges and TP-Link documentation.
 - The reproduction runs.
 
@@ -99,13 +105,15 @@ Sources for the diagnosis:
 alunduil saw the 13:33 events in the Deco app and captured them at
 13:39, about 6 minutes after the event. Grafana saw nothing. Loki
 collects the Deco system log, and a week of it holds no intrusion
-prevention events.
+prevention events. alunduil also found the 19:15 events in the app;
+Grafana again saw nothing.
 
 ## Escalation
 
 alunduil opened an investigation with Claude Code, which declared the
 IRM incident at 13:46. alunduil was commander, and Claude Code
-investigated.
+investigated. The incident resolved at 14:20 with the cause unknown,
+pending a recurrence, and reopened at 19:26 after the 19:15 events.
 
 ## Remediation
 
@@ -118,10 +126,9 @@ None needed, since nothing was affected.
   `penguin`'s outbound connections are queryable in Loki by
   destination, port, and process.
 - [#1446](https://github.com/alunduil/alunduil-infrastructure/issues/1446):
-  the asset register maps the Chromebook's network client to `penguin`.
+  the asset register maps the Chromebook's dock and Wi-Fi clients to
+  `penguin`.
 - [#1447](https://github.com/alunduil/alunduil-infrastructure/issues/1447):
   Deco intrusion prevention events reach Grafana.
 - [#1448](https://github.com/alunduil/alunduil-infrastructure/issues/1448):
-  a how-to covers responding to a Deco security alert, including
-  checking Chrome history and GitHub's security log for
-  re-authentication near the alert.
+  a how-to covers responding to a Deco security alert.
