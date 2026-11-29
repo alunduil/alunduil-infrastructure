@@ -17,8 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 # Only these mise tools run beside plan's credentials, so detection ignores
-# every other tool's entries. A backend-qualified key such as
-# "aqua:hashicorp/terraform" can name one of them, so detection keeps those too.
+# every other tool's entries.
 env:
   PLAN_TOOLS: terraform promtool
 
@@ -30,9 +29,9 @@ jobs:
   # filtering inside it would hold every pull request behind an in-flight
   # apply.
   #
-  # This job runs no action and no repository file, so an update under review
-  # can't change its result. The hook-fix App can edit scripts but not
-  # workflows, so the logic lives here.
+  # This job runs no action, and it runs scripts from the base commit, so an
+  # update under review can't change its result. The hook-fix App can edit a
+  # pull request's scripts but not its workflows.
   changes:
     name: Detect Terraform changes
     runs-on: ubuntu-26.04
@@ -52,56 +51,18 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}/files" \
-            --jq '.[] | .filename, (.previous_filename // empty)')"
-
-          mise_files='mise\.(toml|lock)'
-
-          fetch() {
+          fetch_base() {
             gh api -H 'Accept: application/vnd.github.raw' \
-              "repos/${GITHUB_REPOSITORY}/contents/$1?ref=$2"
+              "repos/${GITHUB_REPOSITORY}/contents/$1?ref=${BASE_SHA}"
           }
-
-          same_for_plan_tools() {
-            local merge_base path
-            merge_base="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${BASE_SHA}...${HEAD_SHA}" \
-              --jq .merge_base_commit.sha)" || return 1
-            while read -r -u 3 path; do
-              fetch "${path}" "${merge_base}" > base.toml || return 1
-              fetch "${path}" "${HEAD_SHA}" > head.toml || return 1
-              python3 -I -c '
-          import os, sys, tomllib
-          plan_tools = os.environ["PLAN_TOOLS"].split()
-          base, head = (tomllib.load(open(p, "rb")) for p in sys.argv[1:])
-          for config in base, head:
-              tools = config.get("tools", {})
-              config["tools"] = {
-                  k: v for k, v in tools.items() if k in plan_tools or ":" in k
-              }
-          sys.exit(base != head)
-          ' base.toml head.toml || return 1
-            done 3< <(grep -xE "${mise_files}" <<<"${files}")
-          }
-
-          if grep -qxE "${mise_files}" <<<"${files}" && same_for_plan_tools; then
-            files="$(grep -vxE "${mise_files}" <<<"${files}" || true)"
-          fi
-
-          changed=false
-          if grep -Eq \
-            -e '^terraform/alunduil/' \
-            -e '^terraform/modules/' \
-            -e '^\.github/workflows/terraform-plan\.yml$' \
-            -e '^\.github/actions/mise/' \
-            -e '^\.github/actions/terraform-providers/' \
-            -e '^scripts/export-terraform-credentials\.sh$' \
-            -e '^scripts/eval-recording-rules\.sh$' \
-            -e '^scripts/test-dora-alert\.sh$' \
-            -e '^mise\.toml$' \
-            -e '^mise\.lock$' \
-            <<<"${files}"
+          changed=true
+          # Any failure, a base commit without these scripts included, counts as
+          # a change.
+          if fetch_base scripts/detect-plan-changes.sh > detect.sh \
+            && fetch_base scripts/lib/compare-mise-plan-tools.py > compare.py \
+            && [[ $(bash detect.sh compare.py) == false ]]
           then
-            changed=true
+            changed=false
           fi
           echo "changed=${changed}" >> "$GITHUB_OUTPUT"
 

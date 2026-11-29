@@ -1,22 +1,11 @@
 #!/usr/bin/env bats
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
-#
-# terraform-plan.yml's changes job treats mise.toml and mise.lock as unchanged
-# when they differ only in tools plan never installs. The comparison is inline
-# Python in that job, so these tests run it from the workflow.
 
 setup() {
-  repo_root="${BATS_TEST_DIRNAME}/.."
-  awk '
-    /python3 -I -c '\''$/ { on = 1; next }
-    on && /^ *'\'' / { exit }
-    on { sub(/^          /, ""); print }
-  ' "${repo_root}/.github/workflows/terraform-plan.yml" >"${BATS_TEST_TMPDIR}/compare.py"
-  # An empty read exits 0, which reads as unchanged.
-  [[ -s ${BATS_TEST_TMPDIR}/compare.py ]]
+  script="${BATS_TEST_DIRNAME}/compare-mise-plan-tools.py"
   PLAN_TOOLS="$(awk '/^  PLAN_TOOLS:/ { sub(/^  PLAN_TOOLS: */, ""); print }' \
-    "${repo_root}/.github/workflows/terraform-plan.yml")"
+    "${BATS_TEST_DIRNAME}/../../.github/workflows/terraform-plan.yml")"
   [[ -n ${PLAN_TOOLS} ]]
   export PLAN_TOOLS
 
@@ -34,8 +23,7 @@ EOF
 # Compare base.toml with a copy the given sed script edits.
 compare_edit() {
   sed "$1" "${BATS_TEST_TMPDIR}/base.toml" >"${BATS_TEST_TMPDIR}/head.toml"
-  run python3 -I "${BATS_TEST_TMPDIR}/compare.py" \
-    "${BATS_TEST_TMPDIR}/base.toml" "${BATS_TEST_TMPDIR}/head.toml"
+  run python3 -I "${script}" "${BATS_TEST_TMPDIR}/base.toml" "${BATS_TEST_TMPDIR}/head.toml"
 }
 
 @test "a bump to a tool plan never installs counts as unchanged" {
