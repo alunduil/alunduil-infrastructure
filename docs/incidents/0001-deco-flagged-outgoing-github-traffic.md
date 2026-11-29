@@ -114,9 +114,6 @@ None needed, since nothing was affected.
 - [alunduil-chezmoi#1350](https://github.com/alunduil/alunduil-chezmoi/issues/1350):
   `penguin`'s outbound connections are queryable in Loki by
   destination, port, and process.
-- [alunduil-chezmoi#1351](https://github.com/alunduil/alunduil-chezmoi/issues/1351):
-  SSH to `github.com` reuses one connection per burst. This reduces
-  connection churn but isn't a confirmed fix.
 - [#1446](https://github.com/alunduil/alunduil-infrastructure/issues/1446):
   the asset register maps the Chromebook's network client to `penguin`.
 - [#1447](https://github.com/alunduil/alunduil-infrastructure/issues/1447):
