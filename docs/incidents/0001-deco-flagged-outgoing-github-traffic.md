@@ -60,19 +60,23 @@ Ruled out as enough on its own:
   while `lazygit` and Claude Code reach GitHub over SSH every day.
   2026-11-28 had about 290 Claude Code git operations and no alert.
 
-Not tested:
+Candidate, not tested: browser re-authentication to GitHub. Chrome
+history shows a GitHub "Confirm access" page at 13:32, the minute
+before the alert. alunduil confirmed access there and then deleted a
+repository. That page appears once in a week of history, and 2026-11-28
+had other sensitive GitHub settings pages with no re-authentication and
+no alert. This traffic comes from ChromeOS, so `penguin` can't see it,
+and none of the reproduction runs included it.
 
-- ChromeOS host traffic, which shares the dock's address and is
-  invisible from `penguin`.
-- The rule itself. The Deco app shows no rule name, and its system log
-  records no intrusion prevention events.
+Also not tested: the rule itself. The Deco app shows no rule name, and
+its system log records no intrusion prevention events.
 
 Sources for the diagnosis:
 
 - Deco app screenshots and the Deco system log in Loki.
 - `penguin`'s node and process metrics, and a connection poller on
   `penguin`.
-- Claude Code session transcripts.
+- Claude Code session transcripts and Chrome history.
 - GitHub's published address ranges and TP-Link documentation.
 - The reproduction runs.
 
@@ -114,4 +118,6 @@ cause unknown.
 - [#1447](https://github.com/alunduil/alunduil-infrastructure/issues/1447):
   Deco intrusion prevention events reach Grafana.
 - [#1448](https://github.com/alunduil/alunduil-infrastructure/issues/1448):
-  a how-to covers responding to a Deco security alert.
+  a how-to covers responding to a Deco security alert, including
+  checking Chrome history and GitHub's security log for
+  re-authentication near the alert.
