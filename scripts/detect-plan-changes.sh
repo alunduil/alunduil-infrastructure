@@ -16,8 +16,9 @@ if [[ $# -ne 2 ]]; then
 fi
 
 compare="$(dirname "${BASH_SOURCE[0]}")/lib/compare-mise-plan-tools.py"
+base="$1"
 head="$2"
-merge_base="$(git merge-base "$1" "${head}")"
+merge_base="$(git merge-base "${base}" "${head}")"
 mise_files='mise\.(toml|lock)'
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT

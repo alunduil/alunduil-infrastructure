@@ -31,7 +31,8 @@ jobs:
   #
   # This job runs its scripts from the base commit, so neither an update under
   # review nor the hook-fix App's edit to it can change its result. An
-  # actions/checkout update still runs here before review, an accepted risk.
+  # actions/checkout update still runs here before review, and that risk is
+  # accepted.
   changes:
     name: Detect Terraform changes
     runs-on: ubuntu-26.04
