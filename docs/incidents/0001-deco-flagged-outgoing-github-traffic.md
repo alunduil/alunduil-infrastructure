@@ -72,7 +72,8 @@ Ruled out:
 - SSH connection volume on its own. Three bursts pinned to
   `20.254.76.112:22` didn't trigger an alert: 10 connections in 20
   seconds, 20 in 10 seconds, and a clone with fetches matching the
-  13:33 mix.
+  13:33 mix. At 19:57, 20 connections in 10 seconds to a freshly
+  resolved `github.com` address didn't trigger one either.
 - Routine traffic. The app counts 6 intrusion prevention events over
   443 days of Security+. `lazygit` and Claude Code reach GitHub over
   SSH every day. On 2026-11-28 Claude Code ran up to 290 git
