@@ -13,14 +13,14 @@
 ## Background
 
 `penguin`, the operator workstation, is a Crostini container on a
-Chromebook. ChromeOS translates its addresses, so while docked the
-Chromebook's traffic reaches the Deco as one client: the Chromebook's
-wired dock. The Deco app listed that client as `Computer_9185`.
+Chromebook. ChromeOS translates its addresses, so while the Chromebook
+is docked, all its traffic reaches the Deco as one client: the wired
+dock. The Deco app listed that client as `Computer_9185`.
 
-Each terminal tab runs `lazygit`, which fetches from `origin` over SSH
-every 60 seconds [by
-default](https://github.com/jesseduffield/lazygit/blob/v0.66.3/docs/Config.md?plain=1#L602),
-and about five tabs were open. Several Claude Code sessions were also
+About five terminal tabs were open, each running `lazygit`. It fetches
+from `origin` over SSH every 60 seconds [by
+default](https://github.com/jesseduffield/lazygit/blob/v0.66.3/docs/Config.md?plain=1#L602).
+Several Claude Code sessions were also
 fetching and pushing to GitHub. SSH to `github.com` had no connection
 sharing, so every fetch and push opened a new connection.
 
@@ -61,24 +61,25 @@ Ruled out:
   `20.254.76.112:22` didn't trigger an alert: 10 connections in 20
   seconds, 20 in 10 seconds, and a clone with fetches matching the
   13:33 mix.
-- Routine traffic. The app counts 6 intrusion prevention events in
-  total, with Security+ active for 443 days, while `lazygit` and Claude
-  Code reach GitHub over SSH daily. On 2026-11-28 Claude Code ran up to
-  290 git operations, and the app shows no event that day.
+- Routine traffic. The app counts 6 intrusion prevention events over
+  443 days of Security+. `lazygit` and Claude Code reach GitHub over
+  SSH every day. On 2026-11-28 Claude Code ran up to 290 git
+  operations, and the app shows no event that day.
 - Two other Deco findings: router logins from alunduil's phone, and a
   web protection block on 2026-11-28 from a different device.
 
 Not tested:
 
-- Browser re-authentication to GitHub. Chrome history shows a GitHub
-  "Confirm access" page, GitHub's [sudo
+- Browser re-authentication to GitHub. Chrome history shows GitHub's
+  "Confirm access" page at 13:32, the minute before the alert. That
+  page is GitHub's [sudo
   mode](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/sudo-mode)
-  prompt, at 13:32, the minute before the alert. alunduil confirmed
-  access on that page, then deleted a repository. The page appears once
-  in four days of history. On 2026-11-28 alunduil visited other
-  sensitive GitHub settings pages, history shows no "Confirm access"
-  page, and the app shows no event. This traffic comes from ChromeOS,
-  so `penguin` can't see it, and no reproduction run included it.
+  prompt. alunduil confirmed access on it, then deleted a repository.
+  The page appears once in four days of history. On 2026-11-28
+  alunduil visited other sensitive GitHub settings pages. History
+  shows no "Confirm access" page that day, and the app shows no event.
+  This traffic comes from ChromeOS, so `penguin` can't see it, and no
+  reproduction run included it.
 - The rule itself. The Deco app shows no rule name.
 
 Sources for the diagnosis:
@@ -93,9 +94,9 @@ Sources for the diagnosis:
 ## Detection
 
 alunduil saw the 13:33 events in the Deco app and captured them at
-13:39, about 6 minutes after the event. Grafana saw nothing: a week of
-the Deco system log that Loki collects holds no intrusion prevention
-events.
+13:39, about 6 minutes after the event. Grafana saw nothing. Loki
+collects the Deco system log, and a week of it holds no intrusion
+prevention events.
 
 ## Escalation
 
