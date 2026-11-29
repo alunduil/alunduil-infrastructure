@@ -16,6 +16,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Only these mise tools run beside plan's credentials, so detection ignores
+# every other tool's entries.
+env:
+  PLAN_TOOLS: terraform promtool
+
 jobs:
   # A required check skipped by a trigger paths: filter stays Pending forever.
   # One skipped by a job's if: reports Success.
@@ -49,35 +54,35 @@ jobs:
           files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}/files" \
             --jq '.[] | .filename, (.previous_filename // empty)')"
 
-          # Plan installs only terraform and promtool, so a change to another
-          # tool's mise entries can't reach plan's credentials. A change to
-          # those two or to anything outside [tools], settings included, still
-          # plans.
+          mise_files='mise\.(toml|lock)'
+
+          fetch() {
+            gh api -H 'Accept: application/vnd.github.raw' \
+              "repos/${GITHUB_REPOSITORY}/contents/$1?ref=$2"
+          }
+
           same_for_plan_tools() {
             local merge_base path
             merge_base="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${BASE_SHA}...${HEAD_SHA}" \
               --jq .merge_base_commit.sha)" || return 1
             for path in mise.toml mise.lock; do
               grep -qxF "${path}" <<<"${files}" || continue
-              gh api -H 'Accept: application/vnd.github.raw' \
-                "repos/${GITHUB_REPOSITORY}/contents/${path}?ref=${merge_base}" > base.toml \
-                || return 1
-              gh api -H 'Accept: application/vnd.github.raw' \
-                "repos/${GITHUB_REPOSITORY}/contents/${path}?ref=${HEAD_SHA}" > head.toml \
-                || return 1
+              fetch "${path}" "${merge_base}" > base.toml || return 1
+              fetch "${path}" "${HEAD_SHA}" > head.toml || return 1
               python3 -I -c '
-          import sys, tomllib
+          import os, sys, tomllib
+          plan_tools = os.environ["PLAN_TOOLS"].split()
           base, head = (tomllib.load(open(p, "rb")) for p in sys.argv[1:])
           for config in base, head:
               tools = config.get("tools", {})
-              for name in set(tools) - {"terraform", "promtool"}:
-                  del tools[name]
+              config["tools"] = {k: v for k, v in tools.items() if k in plan_tools}
           sys.exit(base != head)
           ' base.toml head.toml || return 1
             done
           }
-          if grep -qxE 'mise\.(toml|lock)' <<<"${files}" && same_for_plan_tools; then
-            files="$(grep -vxE 'mise\.(toml|lock)' <<<"${files}" || true)"
+
+          if grep -qxE "${mise_files}" <<<"${files}" && same_for_plan_tools; then
+            files="$(grep -vxE "${mise_files}" <<<"${files}" || true)"
           fi
 
           changed=false
@@ -147,7 +152,7 @@ jobs:
 
       - uses: ./.github/actions/mise
         with:
-          install_args: terraform promtool
+          install_args: ${{ env.PLAN_TOOLS }}
 
       - uses: ./.github/actions/terraform-providers
 
