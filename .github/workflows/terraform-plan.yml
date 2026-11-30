@@ -29,7 +29,7 @@ jobs:
   # filtering inside it would hold every pull request behind an in-flight
   # apply.
   #
-  # This job runs its scripts from the base commit, so neither an update under
+  # This job runs its script from the base commit, so neither an update under
   # review nor the hook-fix App's edit to it can change its result. An
   # actions/checkout update still runs here before review, and that risk is
   # accepted.
@@ -60,7 +60,7 @@ jobs:
         run: |
           changed=true
           # Any failure counts as a change, including a base commit without
-          # these scripts.
+          # the script.
           if git fetch --no-tags origin "${HEAD_SHA}" \
             && [[ $(scripts/detect-plan-changes.sh "${BASE_SHA}" "${HEAD_SHA}") == false ]]
           then

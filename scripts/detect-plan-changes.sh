@@ -27,8 +27,8 @@ trap 'rm -rf "${work}"' EXIT
 files="$(git diff --name-only --no-renames "${merge_base}" "${head}")"
 
 # Keeps only the tools in PLAN_TOOLS and every backend-qualified key, since a
-# key such as "aqua:hashicorp/terraform" can name one of them. Sorting keys
-# makes reordering compare equal.
+# key such as "aqua:hashicorp/terraform" can name one of them. Key order means
+# nothing to mise, so keys are sorted.
 plan_filter="$(
   cat <<'EOF'
 (strenv(PLAN_TOOLS) | split(" ")) as $plan
@@ -38,10 +38,9 @@ plan_filter="$(
 EOF
 )"
 
-# Writes a mise config or lockfile at a commit as JSON, filtered for plan.
+# Usage: plan_view <commit> <path> <out>
 plan_view() {
-  git show "$1:$2" >"${work}/view.toml" || return 1
-  yq -p toml -o json "${plan_filter}" "${work}/view.toml" >"$3"
+  git show "$1:$2" | yq -p toml -o json "${plan_filter}" >"$3"
 }
 
 same_for_plan_tools() {
@@ -53,7 +52,7 @@ same_for_plan_tools() {
   done 3< <(grep -xE "${mise_files}" <<<"${files}")
 }
 
-if grep -qxE "${mise_files}" <<<"${files}" && same_for_plan_tools; then
+if same_for_plan_tools; then
   files="$(grep -vxE "${mise_files}" <<<"${files}" || true)"
 fi
 
