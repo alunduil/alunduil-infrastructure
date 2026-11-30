@@ -2,8 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>alunduil/renovate-config",
-    ":automergeMinor",
-    ":automergeDigest"
+    "github>alunduil/renovate-config:automerge-minor"
   ],
   "customManagers": [
     {
@@ -45,6 +44,12 @@
       "description": "prek-action's prek-version and mise.toml pin the same prek, so one pull request bumps both",
       "matchDepNames": ["prek"],
       "groupName": "prek"
+    },
+    {
+      "description": "A required check runs the new prek on its own pull request, so a 0.x minor needs no review",
+      "matchDepNames": ["prek"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": true
     },
     {
       "description": "ansible-lint's hook and mise.toml pin the same ansible-core, so one pull request bumps both",
