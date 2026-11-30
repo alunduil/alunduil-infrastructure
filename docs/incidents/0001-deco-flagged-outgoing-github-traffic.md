@@ -3,125 +3,126 @@
 
 # Deco flagged outgoing GitHub traffic from the Chromebook
 
-- Grafana IRM incident:
+- Grafana Incident Response Management (IRM) incident:
   [1](https://alunduil.grafana.net/a/grafana-irm-app/incidents/1/deco-flagged-outgoing-github-traffic-from-the-chromebook)
 - Severity: Minor
 - Started: 2026-11-29 13:33 UTC
-- Resolved: 2026-11-29 14:20 UTC
+- Recurred: 2026-11-29 19:15 and 22:16, 2026-11-30 18:08 UTC
+- Resolved: 2026-11-30 18:46 UTC
 - Root cause: unknown
 
 ## Background
 
 `penguin`, the operator workstation, is a container in the Chromebook's
-Linux virtual machine (Crostini). ChromeOS translates its addresses, so
-while the Chromebook is docked, all its traffic reaches the Deco as one
-client: the dock's network adapter. The Deco app listed that client as
-`Computer_9185`.
+Linux virtual machine (Crostini). ChromeOS translates `penguin`'s
+addresses, so the Deco sees the Chromebook as one of two clients: the
+dock client, which is the dock's network adapter, and the Wi-Fi client.
+The Deco can't tell ChromeOS traffic from `penguin` traffic, and
+`penguin` can't see ChromeOS traffic.
 
-About five terminal tabs were open, and each tab starts `lazygit`. It
-fetches from `origin` over SSH every 60 seconds [by
+A Deco alert's client name and source IP identify the client that sent
+the traffic. Its MAC can belong to the other client: the 19:15 events
+name the Wi-Fi client at `192.168.68.53` but carry the dock's MAC.
+
+About five terminal tabs run `lazygit`, which fetches from `origin` over
+SSH every 60 seconds [by
 default](https://github.com/jesseduffield/lazygit/blob/v0.66.3/docs/Config.md?plain=1#L602).
-Several Claude Code sessions were also
-fetching and pushing to GitHub. SSH to `github.com` had no connection
-sharing, so every fetch and push opened a new connection.
+Claude Code sessions also fetch and push to GitHub. SSH to `github.com`
+has no connection sharing, so every fetch and push opens a new
+connection.
 
 The Deco runs HomeShield Security+. TP-Link's [HomeShield feature
 overview](https://community.tp-link.com/us/home/kb/detail/412796)
-describes an outgoing attack as suspicious traffic that suggests a
-device on the network is the victim of, or taking part in, a
-brute-force attack.
+defines an outgoing attack as traffic suggesting a device on the
+network is the victim of, or taking part in, a brute-force attack. The
+Deco app names no rule.
 
 ## Impact
 
-None observed. At 13:33 the Deco app recorded two "Defended against a
-OUTGOING attack" events from the Chromebook to `20.254.76.112`.
-TP-Link's page says the Deco creates a blocking rule for this alert but
-doesn't say what the rule blocks. No block was seen: `penguin`
-completed a connection to that address at 13:57, and every
-reproduction connection to it from 14:12 to 14:16 succeeded.
+None observed. The Deco app recorded two "Defended against a OUTGOING
+attack" events from the Chromebook at each of the four times above.
+TP-Link says the Deco creates a blocking rule for this alert, without
+saying what the rule blocks. Nothing was blocked: `penguin` completed a
+connection to `20.254.76.112` at 13:57, and every reproduction
+connection to it from 14:12 to 14:16 succeeded.
 
 ## Root cause
 
 Established:
 
-- The source was the Chromebook. The Deco identifies it only by the
-  dock's network adapter, so it can't tell ChromeOS traffic from
-  `penguin` traffic.
-- The target was GitHub. `20.254.76.112/28` is listed for web, git, and
-  Copilot in GitHub's [published address
-  ranges](https://api.github.com/meta).
-- `penguin` connects to that exact address over SSH. At 13:57
-  `github.com` resolved to it, and `penguin` had just closed a
-  connection to it on port 22.
-- Session transcripts put an estimated seven SSH connections from
-  `penguin` to `github.com` between 13:32:55 and 13:33:15. They came
-  from a new worktree and its terminal tab, a Claude Code fetch, and
-  the background `lazygit` fetches.
+- The source was the Chromebook every time: the dock client at 13:33,
+  22:16, and 18:08, and the Wi-Fi client at 19:15.
+- The target was GitHub every time. Each address falls in a `/28` that
+  GitHub's [published address ranges](https://api.github.com/meta) list
+  for web, git, and Copilot:
+  - 2026-11-29 13:33: `20.254.76.112`.
+  - 2026-11-29 19:15: `4.159.197.192`.
+  - 2026-11-29 22:16: `20.26.68.64`.
+  - 2026-11-30 18:08: `4.234.31.128`.
 
 Ruled out:
 
-- SSH connection volume on its own. Three bursts pinned to
-  `20.254.76.112:22` didn't trigger an alert: 10 connections in 20
-  seconds, 20 in 10 seconds, and a clone with fetches matching the
-  13:33 mix.
-- Routine traffic. The app counts 6 intrusion prevention events over
-  443 days of Security+. `lazygit` and Claude Code reach GitHub over
-  SSH every day. On 2026-11-28 Claude Code ran up to 290 git
-  operations, and the app shows no event that day.
+- `penguin`'s connection volume. Its new outbound connections per
+  minute don't track the alerts, which fired at idle, falling, and peak
+  volume alike. At 22:16 they sat at the idle baseline of about 25. At
+  18:08 they were 42, down from 141 at 18:03 and 143 at 18:05. At 19:15
+  they had been elevated, 167 to 256, since 19:11.
+- SSH bursts. Bursts pinned to `20.254.76.112:22` didn't trigger an
+  alert: 10 connections in 20 seconds, 20 in 10 seconds, and a clone
+  with fetches matching the 13:33 mix. Nor did 20 connections in 10
+  seconds to a freshly resolved `github.com` address.
+- Browser re-authentication. A GitHub "Confirm access" page, the [sudo
+  mode](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/sudo-mode)
+  prompt, appeared a minute before the 13:33 alert. Chrome history and
+  GitHub's security log show none before the 19:15 alert.
+- Page loads. Chrome history shows none from 22:05 to 22:20.
+- Unlocking the Chromebook. Unlocks preceded three alerts by 19 to 32
+  minutes, and no unlock preceded the 19:15 alert. This takes each SSH
+  key load from 1Password in `penguin`'s journal as an unlock.
 - Two other Deco findings: router logins from alunduil's phone, and a
   web protection block on 2026-11-28 from a different device.
 
 Not tested:
 
-- Browser re-authentication to GitHub. Chrome history shows GitHub's
-  "Confirm access" page at 13:32, the minute before the alert. That
-  page is GitHub's [sudo
-  mode](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/sudo-mode)
-  prompt. alunduil confirmed access on it, then deleted a repository.
-  The page appears once in four days of history. On 2026-11-28
-  alunduil visited other sensitive GitHub settings pages. History
-  shows no "Confirm access" page that day, and the app shows no event.
-  This traffic comes from ChromeOS, so `penguin` can't see it, and no
-  reproduction run included it.
-- The rule itself. The Deco app shows no rule name.
+- Background traffic from ChromeOS or open Chrome tabs.
+- The rule the Deco applied.
 
-Sources for the diagnosis:
-
-- Deco app screenshots and the Deco system log in Loki.
-- `penguin`'s node and process metrics, and a connection poller on
-  `penguin`.
-- Claude Code session transcripts and Chrome history.
-- GitHub's published address ranges and TP-Link documentation.
-- The reproduction runs.
+The diagnosis also drew on the Deco app's screenshots, a connection
+poller on `penguin`, and Claude Code session transcripts.
 
 ## Detection
 
-alunduil saw the 13:33 events in the Deco app and captured them at
-13:39, about 6 minutes after the event. Grafana saw nothing. Loki
-collects the Deco system log, and a week of it holds no intrusion
-prevention events.
+alunduil saw every pair of events in the Deco app, at most 25 minutes
+after they happened. Grafana saw nothing: the Deco system log that
+Loki collects has no intrusion prevention events.
 
 ## Escalation
 
 alunduil opened an investigation with Claude Code, which declared the
 IRM incident at 13:46. alunduil was commander, and Claude Code
-investigated.
+investigated. alunduil resolved it at 14:20 with the cause unknown, and
+watched for a recurrence. The 19:15 events reopened it at 19:26, and
+the 22:16 events went on its timeline. After the 2026-11-30 18:08
+events, alunduil resolved it at 18:46 with the cause still unknown.
+With no impact in four occurrences, the investigation stopped until a
+network that can observe ChromeOS traffic replaces the Deco.
 
 ## Remediation
 
-None needed, since nothing was affected.
+None.
 
 ## Prevention
 
-- Done: the Deco app now names the dock client after the dock.
+- Done: the Deco app names the dock client after the dock.
+- [#1471](https://github.com/alunduil/alunduil-infrastructure/issues/1471):
+  after alunduil moves house, the replacement gateway's intrusion
+  detection names the rule behind each alert, and its events reach
+  Grafana.
 - [alunduil-chezmoi#1350](https://github.com/alunduil/alunduil-chezmoi/issues/1350):
   `penguin`'s outbound connections are queryable in Loki by
   destination, port, and process.
 - [#1446](https://github.com/alunduil/alunduil-infrastructure/issues/1446):
-  the asset register maps the Chromebook's network client to `penguin`.
-- [#1447](https://github.com/alunduil/alunduil-infrastructure/issues/1447):
-  Deco intrusion prevention events reach Grafana.
+  the asset register maps the Chromebook's dock and Wi-Fi clients to
+  `penguin`.
 - [#1448](https://github.com/alunduil/alunduil-infrastructure/issues/1448):
-  a how-to covers responding to a Deco security alert, including
-  checking Chrome history and GitHub's security log for
-  re-authentication near the alert.
+  a how-to covers responding to a Deco security alert.
