@@ -47,6 +47,12 @@
       "groupName": "prek"
     },
     {
+      "description": "prek runs only in the pre-commit CI job, which runs the new version on its own pull request, so a 0.x minor merges on checks like a patch",
+      "matchDepNames": ["prek"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": true
+    },
+    {
       "description": "ansible-lint's hook and mise.toml pin the same ansible-core, so one pull request bumps both",
       "matchDepNames": ["ansible-core"],
       "groupName": "ansible-core"
