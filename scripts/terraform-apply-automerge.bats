@@ -21,15 +21,12 @@ workflow_paths() {
   ' "$1"
 }
 
-# Echo each path detect-plan-changes.sh matches, as a plain path rather than
-# its anchored pattern.
-planned_paths() {
+# Echo each pattern detect-plan-changes.sh matches files against.
+planned_patterns() {
   awk '
     /if grep -Eq/ { on = 1; next }
     on && /<<</ { exit }
-    on && /-e / {
-      sub(/^ *-e '\''\^/, ""); sub(/[\/$]?'\'' *\\$/, ""); gsub(/\\\./, "."); print
-    }
+    on && /-e / { sub(/^ *-e '\''/, ""); sub(/'\'' *\\$/, ""); print }
   ' "$1"
 }
 
@@ -37,7 +34,7 @@ planned_paths() {
   local held planned missing=()
   held="$(jq -r '.packageRules[] | select(.automerge == false) | .matchFileNames[]?' \
     "${repo_root}/renovate.json")"
-  planned="$(planned_paths "${repo_root}/scripts/detect-plan-changes.sh")"
+  planned="$(planned_patterns "${repo_root}/scripts/detect-plan-changes.sh")"
   # An empty read would pass vacuously.
   [[ -n ${planned} ]]
 
@@ -47,7 +44,8 @@ planned_paths() {
 
   for path in "${paths[@]}"; do
     grep -qxF "${path}" <<<"${held}" && continue
-    grep -qxF "${path%/\*\*}" <<<"${planned}" && continue
+    # A file the glob matches, with each wildcard standing for one name.
+    grep -qEf <(printf '%s\n' "${planned}") <<<"${path//\*/x}" && continue
     missing+=("${path}")
   done
 

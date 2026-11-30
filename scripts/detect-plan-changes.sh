@@ -56,6 +56,9 @@ if same_for_plan_tools; then
   files="$(grep -vxE "${mise_files}" <<<"${files}" || true)"
 fi
 
+# mise loads config from every directory between the repository root and a
+# step's working directory, so its config, lock, and rc files hold wherever
+# they sit.
 if grep -Eq \
   -e '^terraform/alunduil/' \
   -e '^terraform/modules/' \
@@ -66,8 +69,10 @@ if grep -Eq \
   -e '^scripts/export-terraform-credentials\.sh$' \
   -e '^scripts/eval-recording-rules\.sh$' \
   -e '^scripts/test-dora-alert\.sh$' \
-  -e '^mise\.toml$' \
-  -e '^mise\.lock$' \
+  -e '(^|/)\.?mise(\.[^/]+)?\.(toml|lock)$' \
+  -e '(^|/)\.?mise/' \
+  -e '(^|/)\.?miserc(\.local)?\.toml$' \
+  -e '(^|/)\.tool-versions$' \
   <<<"${files}"; then
   echo true
 else

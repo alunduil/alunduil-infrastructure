@@ -106,6 +106,27 @@ change_terraform() {
   [[ ${output} == true ]]
 }
 
+@test "adding any mise config, lock, or rc file plans" {
+  for file in mise.local.toml .mise.toml .config/mise.toml .config/mise/conf.d/x.toml \
+    mise.ci.toml mise.local.lock .tool-versions .miserc.toml terraform/mise.toml; do
+    git reset -q --hard "${base}"
+    mkdir -p "$(dirname "${file}")"
+    echo '[tools]' >"${file}"
+    detect
+    [[ ${output} == true ]] || {
+      echo "held nothing: ${file}" >&2
+      return 1
+    }
+  done
+}
+
+@test "a change to a mise lock sidecar plans" {
+  mkdir -p .mise/locks/ansible-core/2.22.0
+  echo x >.mise/locks/ansible-core/2.22.0/uv.lock
+  detect
+  [[ ${output} == true ]]
+}
+
 @test "moving a file out of the planned paths plans" {
   change_terraform
   git add -A && git commit -qm planned
