@@ -2,9 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
 #
-# Unit tests for sync-project.sh: classify, the pure rule engine, and the
-# script's handling of failed GitHub reads against a stub gh. Live board
-# behaviour is covered by the hourly run against the Inbox project.
+# Tests for sync-project.sh. They run classify on fixture item nodes and run
+# the whole script against a stub gh. The hourly run covers the live board.
 
 # shellcheck disable=SC2034 # these globals are read by the sourced helpers
 setup() {
@@ -13,7 +12,7 @@ setup() {
   STATUS_FIELD_NAME='Status'
   # shellcheck source=sync-project.sh disable=SC1091
   source "${BATS_TEST_DIRNAME}/sync-project.sh"
-  # shellcheck disable=SC2329 # called by retry between attempts
+  # shellcheck disable=SC2329 # retry calls it between attempts
   sleep() { :; }
 }
 
@@ -188,10 +187,9 @@ column_of() {
   [[ -z $output ]]
 }
 
-# Put stub gh and sleep on PATH, and write a spec for the stub board. The
-# stub answers the project lookup and the field query, then answers the
-# board read with $1 and each search with $2: "ok" for an empty result,
-# anything else for the failure the sync met in CI.
+# Put stub gh and sleep on PATH and write a spec for the stub board. The
+# stub answers board reads per $1 and searches per $2: "ok" returns an empty
+# result, anything else a 502 or a secondary rate limit.
 stub_gh() {
   local bin=${BATS_TEST_TMPDIR}/bin
   mkdir -p "${bin}"
