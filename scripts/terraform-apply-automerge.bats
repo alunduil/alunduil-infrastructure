@@ -21,7 +21,7 @@ workflow_paths() {
   ' "$1"
 }
 
-# Echo each pattern detect-plan-changes.sh matches files against.
+# Echo the patterns detect-plan-changes.sh plans for.
 planned_patterns() {
   awk '
     /if grep -Eq/ { on = 1; next }
@@ -44,7 +44,7 @@ planned_patterns() {
 
   for path in "${paths[@]}"; do
     grep -qxF "${path}" <<<"${held}" && continue
-    # A file the glob matches, with each wildcard standing for one name.
+    # A regex can't match a glob, so match a file the glob covers.
     grep -qEf <(printf '%s\n' "${planned}") <<<"${path//\*/x}" && continue
     missing+=("${path}")
   done
