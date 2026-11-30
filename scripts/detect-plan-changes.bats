@@ -6,12 +6,24 @@ bats_require_minimum_version 1.5.0
 
 setup() {
   script="${BATS_TEST_DIRNAME}/detect-plan-changes.sh"
-  export PLAN_TOOLS='terraform promtool'
+  PLAN_TOOLS="$(awk '/^  PLAN_TOOLS:/ { sub(/^  PLAN_TOOLS: */, ""); print }' \
+    "${BATS_TEST_DIRNAME}/../.github/workflows/terraform-plan.yml")"
+  [[ -n ${PLAN_TOOLS} ]]
+  export PLAN_TOOLS
+
   cd "${BATS_TEST_TMPDIR}" || return
   git init -q -b main
   git config user.email test@example.com
   git config user.name test
-  printf '[tools]\nprek = "0.5.11"\nterraform = "1.17.2"\n' >mise.toml
+  cat >mise.toml <<'EOF'
+[settings]
+locked = true
+
+[tools]
+prek = "0.5.11"
+promtool = "3.16.0"
+terraform = "1.17.2"
+EOF
   echo readme >README.md
   git add . && git commit -qm base
   base="$(git rev-parse HEAD)"
@@ -36,13 +48,43 @@ detect() {
 }
 
 @test "a bump to a tool plan never installs plans nothing" {
-  sed -i 's/^prek = .*/prek = "0.5.12"/' mise.toml
+  sed -i 's/^prek = .*/prek = "0.5.12"/; $a just = "1.59.0"' mise.toml
+  detect
+  [[ ${output} == false ]]
+}
+
+@test "reordering plan tools plans nothing" {
+  sed -i '/^promtool =/{h;d}; /^terraform =/G' mise.toml
   detect
   [[ ${output} == false ]]
 }
 
 @test "a bump to a plan tool plans" {
-  sed -i 's/^terraform = .*/terraform = "1.18.0"/' mise.toml
+  sed -i 's/^promtool = .*/promtool = "3.17.0"/' mise.toml
+  detect
+  [[ ${output} == true ]]
+}
+
+@test "a settings change plans" {
+  sed -i 's/^locked = true/locked = false/' mise.toml
+  detect
+  [[ ${output} == true ]]
+}
+
+@test "renaming a plan tool to its backend-qualified key plans" {
+  sed -i 's/^terraform =/"aqua:hashicorp\/terraform" =/' mise.toml
+  detect
+  [[ ${output} == true ]]
+}
+
+@test "adding a backend-qualified key beside a plan tool plans" {
+  echo '"aqua:hashicorp/terraform" = "1.0.0"' >>mise.toml
+  detect
+  [[ ${output} == true ]]
+}
+
+@test "a mise file that fails to parse plans" {
+  echo '[tools' >>mise.toml
   detect
   [[ ${output} == true ]]
 }
@@ -71,6 +113,13 @@ detect() {
 
 @test "a base commit outside the repository fails" {
   run "${script}" 0000000000000000000000000000000000000000 HEAD
+  [[ ${status} -ne 0 ]]
+  [[ ${output} != *false* ]]
+}
+
+@test "an empty PLAN_TOOLS fails" {
+  sed -i 's/^terraform = .*/terraform = "1.18.0"/' mise.toml
+  PLAN_TOOLS='' detect
   [[ ${status} -ne 0 ]]
   [[ ${output} != *false* ]]
 }

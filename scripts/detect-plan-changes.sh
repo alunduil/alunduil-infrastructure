@@ -14,8 +14,8 @@ if [[ $# -ne 2 ]]; then
   echo "usage: ${0##*/} <base-sha> <head-sha>" >&2
   exit 2
 fi
+: "${PLAN_TOOLS:?names the tools plan installs}"
 
-compare="$(dirname "${BASH_SOURCE[0]}")/lib/compare-mise-plan-tools.py"
 base="$1"
 head="$2"
 merge_base="$(git merge-base "${base}" "${head}")"
@@ -26,12 +26,30 @@ trap 'rm -rf "${work}"' EXIT
 # Without rename detection, a rename lists both its old and new paths.
 files="$(git diff --name-only --no-renames "${merge_base}" "${head}")"
 
+# Keeps only the tools in PLAN_TOOLS and every backend-qualified key, since a
+# key such as "aqua:hashicorp/terraform" can name one of them. Sorting keys
+# makes reordering compare equal.
+plan_filter="$(
+  cat <<'EOF'
+(strenv(PLAN_TOOLS) | split(" ")) as $plan
+| .tools |= with_entries(select(
+    (.key as $k | $plan | any_c(. == $k)) or (.key | test(":"))))
+| sort_keys(..)
+EOF
+)"
+
+# Writes a mise config or lockfile at a commit as JSON, filtered for plan.
+plan_view() {
+  git show "$1:$2" >"${work}/view.toml" || return 1
+  yq -p toml -o json "${plan_filter}" "${work}/view.toml" >"$3"
+}
+
 same_for_plan_tools() {
   local path
   while read -r -u 3 path; do
-    git show "${merge_base}:${path}" >"${work}/base.toml" || return 1
-    git show "${head}:${path}" >"${work}/head.toml" || return 1
-    python3 -I "${compare}" "${work}/base.toml" "${work}/head.toml" || return 1
+    plan_view "${merge_base}" "${path}" "${work}/base.json" || return 1
+    plan_view "${head}" "${path}" "${work}/head.json" || return 1
+    cmp -s "${work}/base.json" "${work}/head.json" || return 1
   done 3< <(grep -xE "${mise_files}" <<<"${files}")
 }
 
@@ -46,7 +64,6 @@ if grep -Eq \
   -e '^\.github/actions/mise/' \
   -e '^\.github/actions/terraform-providers/' \
   -e '^scripts/detect-plan-changes\.sh$' \
-  -e '^scripts/lib/compare-mise-plan-tools\.py$' \
   -e '^scripts/export-terraform-credentials\.sh$' \
   -e '^scripts/eval-recording-rules\.sh$' \
   -e '^scripts/test-dora-alert\.sh$' \
