@@ -52,10 +52,22 @@ same_for_plan_tools() {
   done 3< <(grep -xE "${mise_files}" <<<"${files}")
 }
 
+# Drops lock sidecars under .mise/locks/<tool>/ for tools outside PLAN_TOOLS:
+# only installing <tool> reads them. Backend-qualified names stay, since one
+# can name a PLAN_TOOLS entry.
+drop_unplanned_sidecars() {
+  awk -F / -v plan=" ${PLAN_TOOLS} " '
+    !($1 == ".mise" && $2 == "locks" && NF > 3 && $3 !~ /:/ \
+      && index(plan, " " $3 " ") == 0)
+  '
+}
+
 if same_for_plan_tools; then
-  files="$(grep -vxE "${mise_files}" <<<"${files}" || true)"
+  files="$(grep -vxE "${mise_files}" <<<"${files}" | drop_unplanned_sidecars || true)"
 fi
 
+# mise reads config files in every directory from the repository root down to
+# a step's working directory.
 if grep -Eq \
   -e '^terraform/alunduil/' \
   -e '^terraform/modules/' \
@@ -66,8 +78,10 @@ if grep -Eq \
   -e '^scripts/export-terraform-credentials\.sh$' \
   -e '^scripts/eval-recording-rules\.sh$' \
   -e '^scripts/test-dora-alert\.sh$' \
-  -e '^mise\.toml$' \
-  -e '^mise\.lock$' \
+  -e '(^|/)\.?mise(\.[^/]+)?\.(toml|lock)$' \
+  -e '(^|/)\.?mise/' \
+  -e '(^|/)\.?miserc(\.local)?\.toml$' \
+  -e '(^|/)\.tool-versions$' \
   <<<"${files}"; then
   echo true
 else

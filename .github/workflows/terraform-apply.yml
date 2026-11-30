@@ -15,8 +15,18 @@ on:
       - '.github/actions/mise/**'
       - '.github/actions/terraform-providers/**'
       - 'scripts/export-terraform-credentials.sh'
-      - 'mise.toml'
-      - 'mise.lock'
+      - '**/mise.toml'
+      - '**/.mise.toml'
+      - '**/mise.*.toml'
+      - '**/.mise.*.toml'
+      - '**/mise.lock'
+      - '**/mise.*.lock'
+      - '**/mise/**'
+      - '**/.mise/**'
+      - '**/.miserc.toml'
+      - '**/.miserc.local.toml'
+      - '**/miserc.toml'
+      - '**/.tool-versions'
 
 permissions:
   contents: read

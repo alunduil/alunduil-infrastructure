@@ -39,6 +39,11 @@ change_terraform() {
   mkdir -p terraform/alunduil && echo '# x' >terraform/alunduil/main.tf
 }
 
+# Usage: change_sidecar <tool>
+change_sidecar() {
+  mkdir -p ".mise/locks/$1/1.0.0" && echo x >".mise/locks/$1/1.0.0/uv.lock"
+}
+
 @test "a change outside the planned paths plans nothing" {
   echo changed >README.md
   detect
@@ -102,6 +107,39 @@ change_terraform() {
 
 @test "a mise file missing at the merge base plans" {
   echo 'lockfile_version = 3' >mise.lock
+  detect
+  [[ ${output} == true ]]
+}
+
+@test "adding any mise config, lock, or rc file plans" {
+  for file in mise.local.toml .mise.toml .config/mise.toml .config/mise/conf.d/x.toml \
+    mise.ci.toml mise.local.lock .tool-versions .miserc.toml terraform/mise.toml \
+    .mise/config.toml; do
+    git reset -q --hard "${base}"
+    mkdir -p "$(dirname "${file}")"
+    echo '[tools]' >"${file}"
+    detect
+    [[ ${output} == true ]] || {
+      echo "not held: ${file}" >&2
+      return 1
+    }
+  done
+}
+
+@test "a lock sidecar for a tool that plan never installs plans nothing" {
+  change_sidecar ansible-core
+  detect
+  [[ ${output} == false ]]
+}
+
+@test "a lock sidecar for a PLAN_TOOLS entry plans" {
+  change_sidecar terraform
+  detect
+  [[ ${output} == true ]]
+}
+
+@test "a lock sidecar for a backend-qualified tool plans" {
+  change_sidecar pypi:terraform
   detect
   [[ ${output} == true ]]
 }
