@@ -21,8 +21,8 @@ workflow_paths() {
   ' "$1"
 }
 
-# Echo each path terraform-plan.yml's change detection matches, as a plain
-# path rather than its anchored pattern.
+# Echo each path detect-plan-changes.sh matches, as a plain path rather than
+# its anchored pattern.
 planned_paths() {
   awk '
     /if grep -Eq/ { on = 1; next }
@@ -37,7 +37,7 @@ planned_paths() {
   local held planned missing=()
   held="$(jq -r '.packageRules[] | select(.automerge == false) | .matchFileNames[]?' \
     "${repo_root}/renovate.json")"
-  planned="$(planned_paths "${repo_root}/.github/workflows/terraform-plan.yml")"
+  planned="$(planned_paths "${repo_root}/scripts/detect-plan-changes.sh")"
   # An empty read would pass vacuously.
   [[ -n ${planned} ]]
 

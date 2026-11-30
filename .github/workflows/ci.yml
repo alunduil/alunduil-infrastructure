@@ -40,7 +40,7 @@ jobs:
       - name: Run pre-commit hooks
         uses: j178/prek-action@7b101f8338a08d2bd6fdb3625e4e7692428763a3 # v3.1.1
         with:
-          prek-version: 'v0.5.11'
+          prek-version: 'v0.5.12'
         env:
           # no-commit-to-branch is a local guard that fails every push to main.
           SKIP: no-commit-to-branch
@@ -54,7 +54,7 @@ jobs:
       id-token: write
     # A SHA-pinned reusable workflow can't be wrapped.
     # yamllint disable rule:line-length
-    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@12e67c26444a898064265b36a08bc8b86f85756d # main
+    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@cb5b070142965d70565fb0845d7e751d9819da7b # main
     # yamllint enable rule:line-length
     with:
       hook-runner: prek
