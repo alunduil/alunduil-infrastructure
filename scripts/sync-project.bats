@@ -2,10 +2,9 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
 #
-# Unit tests for classify, the pure rule engine in sync-project.sh.
-# Network-touching code paths are not exercised — they're covered by
-# running the script against the live Inbox project, which alunduil
-# performs out-of-band.
+# Unit tests for sync-project.sh: classify, the pure rule engine, and the
+# script's handling of failed GitHub reads against a stub gh. Live board
+# behaviour is covered by the hourly run against the Inbox project.
 
 # shellcheck disable=SC2034 # these globals are read by the sourced helpers
 setup() {
@@ -14,6 +13,8 @@ setup() {
   STATUS_FIELD_NAME='Status'
   # shellcheck source=sync-project.sh disable=SC1091
   source "${BATS_TEST_DIRNAME}/sync-project.sh"
+  # shellcheck disable=SC2329 # called by retry between attempts
+  sleep() { :; }
 }
 
 # Board item node around content $1. Content defaults to an open item by
@@ -185,4 +186,75 @@ column_of() {
 @test "classify skips items without a content url (draft items)" {
   run rows '{"id": "d1", "content": {}, "fieldValues": {"nodes": []}}'
   [[ -z $output ]]
+}
+
+# Put stub gh and sleep on PATH, and write a spec for the stub board. The
+# stub answers the project lookup and the field query, then answers the
+# board read with $1 and each search with $2: "ok" for an empty result,
+# anything else for the failure the sync met in CI.
+stub_gh() {
+  local bin=${BATS_TEST_TMPDIR}/bin
+  mkdir -p "${bin}"
+  jq -nc '[{id: "F", name: "Filed by"},
+    {id: "S", name: "Status", options: [$ARGS.positional[] | {id: ., name: .}]}]' \
+    --args "${STATUSES[@]}" >"${BATS_TEST_TMPDIR}/fields.json"
+  cat >"${bin}/gh" <<STUB
+#!/usr/bin/env bash
+case "\$*" in
+  "project list"*) echo '[{"id": "P", "number": 1, "title": "Inbox"}]' ;;
+  *cursor=*)
+    [[ $1 == ok ]] || { echo 'gh: HTTP 502' >&2; exit 1; }
+    echo '{"data": {"node": {"items": {"pageInfo": {"hasNextPage": false}, "nodes": []}}}}' ;;
+  "api graphql"*) cat "${BATS_TEST_TMPDIR}/fields.json" ;;
+  search*)
+    [[ $2 == ok ]] || { echo 'HTTP 403: You have exceeded a secondary rate limit.' >&2; exit 1; } ;;
+  *) echo "unexpected: gh \$*" >&2; exit 1 ;;
+esac
+STUB
+  printf '#!/bin/sh\n' >"${bin}/sleep"
+  chmod +x "${bin}/gh" "${bin}/sleep"
+  PATH=${bin}:${PATH}
+  jq -n '{owner: "me", title: "Inbox", login: "me", filed_by_field: "Filed by",
+    status_field: "Status", sources: [{type: "author", login: "me"}]}' \
+    >"${BATS_TEST_TMPDIR}/spec.json"
+}
+
+sync() {
+  "${BATS_TEST_DIRNAME}/sync-project.sh" "${BATS_TEST_TMPDIR}/spec.json"
+}
+
+@test "retry returns the output of the attempt that succeeds" {
+  # Each attempt runs in a subshell, so the count lives in a file.
+  flaky() {
+    local attempts
+    attempts=$(($(cat "${BATS_TEST_TMPDIR}/attempts" 2>/dev/null || echo 0) + 1))
+    echo "${attempts}" >"${BATS_TEST_TMPDIR}/attempts"
+    echo "attempt ${attempts}"
+    ((attempts == 3))
+  }
+  run retry flaky
+  [[ $status -eq 0 && $output == *"attempt 3" && $output != *"attempt 2"* ]]
+}
+
+@test "retry fails after its last attempt fails" {
+  run retry false
+  [[ $status -ne 0 ]]
+}
+
+@test "the sync finishes when every read succeeds" {
+  stub_gh ok ok
+  run sync
+  [[ $status -eq 0 && $output == *"done: added=0"* ]]
+}
+
+@test "a failed board read fails the sync" {
+  stub_gh fail ok
+  run sync
+  [[ $status -ne 0 && $output != *"done:"* ]]
+}
+
+@test "a failed search fails the sync" {
+  stub_gh ok fail
+  run sync
+  [[ $status -ne 0 && $output != *"done:"* ]]
 }

@@ -51,7 +51,10 @@
 
 # -E (errtrace) propagates the ERR trap set in the executable body into the
 # helper functions and the search subshells so a failure anywhere is located.
+# inherit_errexit keeps -e on inside command substitutions, so a failed read
+# fails the run instead of leaving a partial result.
 set -Eeuo pipefail
+shopt -s inherit_errexit
 
 STATUSES=("Blocked" "In progress" "Drafts" "Needs me" "Waiting on others" "Backlog" "Closed")
 
@@ -126,12 +129,31 @@ classify() {
     | join("\u001f")'
 }
 
+# retry <command...>: run a GitHub API call, retrying with backoff on any
+# failure. The failures the sync meets are transient: GraphQL 502/504 when
+# a page nears GitHub's 10-second timeout, and the search API's secondary
+# rate limit, which clears after about a minute. Output is printed only
+# from the attempt that succeeds.
+retry() {
+  local delay out
+  for delay in 30 60 120; do
+    if out=$("$@"); then
+      if [[ -n $out ]]; then printf '%s\n' "$out"; fi
+      return 0
+    fi
+    echo "retrying in ${delay}s: $*" >&2
+    sleep "${delay}"
+  done
+  out=$("$@") || return
+  if [[ -n $out ]]; then printf '%s\n' "$out"; fi
+}
+
 # Run the paginated board query $1 and emit each item node as a compact
 # JSON line.
 board_pages() {
   local query=$1 cursor="" resp
   while :; do
-    resp=$(gh api graphql -F id="${PROJECT_ID}" -F cursor="${cursor}" -f query="${query}")
+    resp=$(retry gh api graphql -F id="${PROJECT_ID}" -F cursor="${cursor}" -f query="${query}")
     jq -c '.data.node.items.nodes[]' <<<"${resp}"
     [[ $(jq -r '.data.node.items.pageInfo.hasNextPage' <<<"${resp}") == true ]] || break
     cursor=$(jq -r '.data.node.items.pageInfo.endCursor' <<<"${resp}")
@@ -152,13 +174,15 @@ BOARD_URLS_QUERY='
   }'
 
 # The item state classify reads. latestOpinionatedReviews holds one review
-# per reviewer, so first: 20 covers any realistic reviewer count.
+# per reviewer, so first: 20 covers any realistic reviewer count. Pages stay
+# at 50 items: pages of 100 PR-heavy items near GitHub's 10-second GraphQL
+# timeout and fail as 502s.
 # shellcheck disable=SC2016 # $id/$cursor are GraphQL variables, not shell
 BOARD_ITEMS_QUERY='
   query($id: ID!, $cursor: String) {
     node(id: $id) {
       ... on ProjectV2 {
-        items(first: 100, after: $cursor) {
+        items(first: 50, after: $cursor) {
           pageInfo { hasNextPage endCursor }
           nodes {
             id
@@ -332,31 +356,39 @@ for name in "${STATUSES[@]}"; do
   fi
 done
 
+# Each read lands in a variable before its loop: a failure inside a
+# `< <(...)` process substitution doesn't stop the script.
+board_urls=$(board_pages "${BOARD_URLS_QUERY}" | jq -r '.content.url // empty')
 declare -A on_board
 while IFS= read -r url; do
   [[ -n $url ]] && on_board[$url]=1
-done < <(board_pages "${BOARD_URLS_QUERY}" | jq -r '.content.url // empty')
+done <<<"${board_urls}"
 
 added=0
 updated=0
 removed=0
 skipped=0
 
+legs=$(search_legs)
+search_urls=$(
+  while IFS= read -r leg; do
+    # shellcheck disable=SC2086 # $leg holds jq-controlled gh-search arguments
+    retry gh search ${leg} --state=open --archived=false \
+      --limit "${SEARCH_LIMIT}" --json url --jq '.[].url'
+  done <<<"${legs}" | sort -u
+)
+
 while IFS= read -r url; do
-  [[ -n ${on_board[$url]:-} ]] && continue
+  [[ -z $url || -n ${on_board[$url]:-} ]] && continue
   printf 'adding %s\n' "$url"
   gh project item-add "${PROJECT_NUMBER}" \
     --owner "${PROJECT_OWNER}" --url "$url" >/dev/null
   added=$((added + 1))
-done < <(
-  while IFS= read -r leg; do
-    # shellcheck disable=SC2086 # $leg holds jq-controlled gh-search arguments
-    gh search ${leg} --state=open --archived=false \
-      --limit "${SEARCH_LIMIT}" --json url --jq '.[].url'
-  done < <(search_legs) | sort -u
-)
+done <<<"${search_urls}"
 
+rows=$(board_pages "${BOARD_ITEMS_QUERY}" | jq -s . | classify "${LOGIN}" "${OWNED_LOGINS}")
 while IFS=$'\x1f' read -r item_id url filed want_filed status want_status; do
+  [[ -n $item_id ]] || continue
   if [[ $want_status == REMOVE ]]; then
     printf 'removing %s (archived repo)\n' "$url"
     gh project item-delete "${PROJECT_NUMBER}" \
@@ -384,7 +416,7 @@ while IFS=$'\x1f' read -r item_id url filed want_filed status want_status; do
   else
     skipped=$((skipped + 1))
   fi
-done < <(board_pages "${BOARD_ITEMS_QUERY}" | jq -s . | classify "${LOGIN}" "${OWNED_LOGINS}")
+done <<<"${rows}"
 
 printf 'done: added=%d updated=%d removed=%d skipped=%d\n' \
   "$added" "$updated" "$removed" "$skipped"
