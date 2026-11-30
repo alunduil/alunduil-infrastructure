@@ -35,6 +35,10 @@ detect() {
   run --separate-stderr "${script}" "${base}" "$(git rev-parse HEAD)"
 }
 
+change_terraform() {
+  mkdir -p terraform/alunduil && echo '# x' >terraform/alunduil/main.tf
+}
+
 @test "a change outside the planned paths plans nothing" {
   echo changed >README.md
   detect
@@ -42,24 +46,24 @@ detect() {
 }
 
 @test "a Terraform change plans" {
-  mkdir -p terraform/alunduil && echo '# x' >terraform/alunduil/main.tf
+  change_terraform
   detect
   [[ ${output} == true ]]
 }
 
-@test "a bump to a tool plan never installs plans nothing" {
+@test "a bump to a tool that plan never installs plans nothing" {
   sed -i 's/^prek = .*/prek = "0.5.12"/; $a just = "1.59.0"' mise.toml
   detect
   [[ ${output} == false ]]
 }
 
-@test "reordering plan tools plans nothing" {
+@test "reordering PLAN_TOOLS entries plans nothing" {
   sed -i '/^promtool =/{h;d}; /^terraform =/G' mise.toml
   detect
   [[ ${output} == false ]]
 }
 
-@test "a bump to a plan tool plans" {
+@test "a bump to a PLAN_TOOLS entry plans" {
   sed -i 's/^promtool = .*/promtool = "3.17.0"/' mise.toml
   detect
   [[ ${output} == true ]]
@@ -71,13 +75,13 @@ detect() {
   [[ ${output} == true ]]
 }
 
-@test "renaming a plan tool to its backend-qualified key plans" {
+@test "renaming a PLAN_TOOLS entry to its backend-qualified key plans" {
   sed -i 's/^terraform =/"aqua:hashicorp\/terraform" =/' mise.toml
   detect
   [[ ${output} == true ]]
 }
 
-@test "adding a backend-qualified key beside a plan tool plans" {
+@test "adding a backend-qualified key beside a PLAN_TOOLS entry plans" {
   echo '"aqua:hashicorp/terraform" = "1.0.0"' >>mise.toml
   detect
   [[ ${output} == true ]]
@@ -91,7 +95,7 @@ detect() {
 
 @test "a tool bump beside a Terraform change plans" {
   sed -i 's/^prek = .*/prek = "0.5.12"/' mise.toml
-  mkdir -p terraform/alunduil && echo '# x' >terraform/alunduil/main.tf
+  change_terraform
   detect
   [[ ${output} == true ]]
 }
@@ -103,7 +107,7 @@ detect() {
 }
 
 @test "moving a file out of the planned paths plans" {
-  mkdir -p terraform/alunduil && echo '# x' >terraform/alunduil/main.tf
+  change_terraform
   git add -A && git commit -qm planned
   base="$(git rev-parse HEAD)"
   git mv terraform/alunduil/main.tf main.tf

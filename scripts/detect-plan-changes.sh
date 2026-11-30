@@ -14,7 +14,7 @@ if [[ $# -ne 2 ]]; then
   echo "usage: ${0##*/} <base-sha> <head-sha>" >&2
   exit 2
 fi
-: "${PLAN_TOOLS:?names the tools plan installs}"
+: "${PLAN_TOOLS:?names the tools that plan installs}"
 
 base="$1"
 head="$2"
