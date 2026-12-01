@@ -48,6 +48,8 @@ locals {
           "Check prose",
           "Run pinned tools",
           "Bootstrap a fresh Debian host",
+          "Preview stale pull request pruning",
+          "Preview external link check",
         ]
         renovate_automerge = true
       }
