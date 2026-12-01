@@ -98,6 +98,7 @@ locals {
           "Build the site",
           "Review dependencies",
           "Check workflow dry runs",
+          "Check every feed's items are unchanged",
         ]
         renovate_automerge = true
       }
