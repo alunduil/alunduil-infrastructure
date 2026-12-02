@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 name: Prune stale pull requests
-description: Label pull requests quiet for 30 days as stale and close them 14 days later.
+description: Label quiet pull requests as stale, then close them.
 
 # The calling job needs `issues: write` and `pull-requests: write`. With
 # `debug-only`, read access is enough.
