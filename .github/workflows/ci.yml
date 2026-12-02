@@ -185,6 +185,27 @@ jobs:
           --extra-vars ansible_connection=community.docker.docker
           --extra-vars ansible_host=ansible-stand-in
 
+  # daily.yml runs actions/stale only on a schedule, so a breaking release
+  # has to fail here first.
+  stale-pull-requests-preview:
+    name: Preview stale pull request pruning
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Preview stale pull request pruning
+        uses: ./.github/actions/prune-stale-pull-requests
+        with:
+          debug-only: 'true'
+
   # The default-branch ruleset requires this check by name, so renaming the
   # job breaks the merge gate.
   results:
@@ -197,6 +218,7 @@ jobs:
       - terraform-test
       - ansible-check
       - dependency-review
+      - stale-pull-requests-preview
     if: always()
     steps:
       # Pull-request-only jobs skip on a push to main.
