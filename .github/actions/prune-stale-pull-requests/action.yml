@@ -17,18 +17,17 @@ inputs:
 runs:
   using: composite
   steps:
-    # An issue already carrying the label would otherwise stay eligible for
-    # closing.
     - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11
       with:
         debug-only: ${{ inputs.debug-only }}
         days-before-issue-stale: -1
+        # Issues already labelled stale would still close without this.
         days-before-issue-close: -1
         days-before-pr-stale: 30
         days-before-pr-close: 14
         # Closing a Renovate pull request tells Renovate the version is
-        # unwanted and it will not re-offer it. Renovate labels nothing by
-        # default, so this depends on renovate.json applying the label.
+        # unwanted, so it never re-offers it. The shared Renovate preset
+        # applies this label.
         exempt-pr-labels: dependencies
         stale-pr-message: >-
           This has been quiet for 30 days, so it's picked up a stale label. A
