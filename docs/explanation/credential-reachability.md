@@ -199,7 +199,7 @@ controls stops them:
   match by name, so an App that can report checks, such as Codecov (P-9), could
   satisfy one (#429).
 - `renovate.json` holds back updates to the Terraform configuration and to the
-  local actions and scripts `terraform-apply.yml` runs. It judges only the
+  local actions and scripts that `terraform-apply.yml` runs. It judges only the
   files Renovate's upgrade changes, so it doesn't hold a later commit on the
   branch.
 
