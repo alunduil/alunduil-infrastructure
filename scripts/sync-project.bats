@@ -188,9 +188,10 @@ column_of() {
 }
 
 # Put stub gh and sleep on PATH and write a spec for the stub board. The
-# stub answers board reads per $1 and searches per $2: "ok" returns the item
-# nodes in $3 (default none) or an empty search, anything else a 502 or a
-# secondary rate limit. It logs each item write to $BATS_TEST_TMPDIR/writes.
+# stub answers board reads per $1 and searches per $2. "ok" answers a board
+# read with the item nodes in $3 (default none) and a search with no results.
+# Anything else fails with a 502 or a secondary rate limit. The stub logs each
+# item write to $BATS_TEST_TMPDIR/writes.
 stub_gh() {
   local bin=${BATS_TEST_TMPDIR}/bin
   mkdir -p "${bin}"
@@ -263,7 +264,7 @@ sync() {
   [[ $status -ne 0 && $output != *"done:"* ]]
 }
 
-# A REDACTED placeholder item with the given isArchived.
+# Board item nodes holding one REDACTED item whose isArchived is $1.
 redacted() {
   jq -nc --argjson archived "$1" \
     '[{id: "r1", type: "REDACTED", isArchived: $archived, content: null,

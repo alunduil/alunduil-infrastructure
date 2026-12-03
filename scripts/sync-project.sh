@@ -23,8 +23,8 @@
 # `login` is whose move the board tracks; owner-source repos are the ones
 # they merge in. The status field must declare every option in STATUSES.
 # Every run recomputes every item's Status, so hand moves don't stick, and
-# items from archived repos leave the board. REDACTED placeholders, left
-# when an item's content is deleted or unreadable, are archived.
+# items from archived repos leave the board. Each run also archives the
+# REDACTED placeholders GitHub leaves for deleted or unreadable content.
 #
 # An open issue or PR whose body carries a line
 #
@@ -61,17 +61,17 @@ STATUSES=("Blocked" "In progress" "Drafts" "Needs me" "Waiting on others" "Backl
 
 # classify <login> <owned-logins-json> [today]: read a JSON array of
 # BOARD_ITEMS_QUERY item nodes on stdin and emit one row per item with a
-# content URL or a REDACTED placeholder GitHub hasn't archived:
+# content URL, and one per unarchived REDACTED item:
 #
 #   item-id  url  filed  want-filed  status  want-status
 #
 # Fields are split on the ASCII unit separator (0x1f) because `read` merges
 # runs of whitespace separators such as tab, dropping empty fields.
 # `today` (YYYY-MM-DD) defaults to the current UTC date. want-status is
-# REMOVE for an item whose repo is archived. A REDACTED item, left behind when
-# its content or repo is deleted or the token loses read access, gets an empty
-# url and want-status ARCHIVE: archiving can be undone if access returns,
-# deleting can't. Dependencies block only issues:
+# REMOVE for an item whose repo is archived, and ARCHIVE, with an empty url,
+# for a REDACTED item. GitHub leaves a REDACTED item when content is deleted
+# or the token can't read it. Archiving, unlike deleting, can be undone if
+# access returns. Dependencies block only issues:
 # GitHub has none on PRs. An issue's linked PR is looked up among the board's
 # PRs, so one missing from the board is ignored. Drafts holds PRs only.
 classify() {
@@ -118,20 +118,21 @@ classify() {
     # Filed by uses the search spelling.
     def filed_by: if .author.__typename == "Bot" then .author.login + "[bot]" else .author.login // "unknown" end;
     def value($field; $key): [.fieldValues.nodes[]? | select(.field.name == $field) | .[$key]] | first // "";
+    def item_row($prs):
+      [ .id,
+        .content.url,
+        value($filed; "text"),
+        (.content | filed_by),
+        value($status; "name"),
+        (.content | column($prs)) ];
+    def unarchived_placeholder: .type == "REDACTED" and (.isArchived | not);
+    def placeholder_row: [.id, "", "", "", value($status; "name"), "ARCHIVE"];
 
     map(select(.content.url)) as $items
     | ($items
        | map(.content | select(.__typename == "PullRequest" and .state == "OPEN") | {key: .url, value: issue_column})
        | from_entries) as $prs
-    | ( ($items[]
-         | [ .id,
-             .content.url,
-             value($filed; "text"),
-             (.content | filed_by),
-             value($status; "name"),
-             (.content | column($prs)) ]),
-        (.[] | select(.type == "REDACTED" and (.isArchived | not))
-         | [.id, "", "", "", value($status; "name"), "ARCHIVE"]) )
+    | ($items[] | item_row($prs)), (.[] | select(unarchived_placeholder) | placeholder_row)
     | join("\u001f")'
 }
 
