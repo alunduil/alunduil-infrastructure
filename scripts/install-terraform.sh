@@ -9,12 +9,11 @@ set -euo pipefail
 
 PLATFORM="linux-x64"
 MISE_LOCK="$(dirname "${BASH_SOURCE[0]}")/../mise.lock"
-TERRAFORM_LOCK_ENTRY="$(dirname "${BASH_SOURCE[0]}")/lib/terraform_lock_entry.py"
 
 # Echo LOCK's Terraform URL and sha256 for PLATFORM, space-separated.
 terraform_lock_entry() {
   local lock="$1" platform="$2"
-  python3 "${TERRAFORM_LOCK_ENTRY}" "${lock}" "${platform}"
+  python3 "$(dirname "${BASH_SOURCE[0]}")/lib/terraform_lock_entry.py" "${lock}" "${platform}"
 }
 
 # Stop here when sourced, so the bats suite loads only the functions.
