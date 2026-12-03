@@ -267,8 +267,7 @@ sync() {
 # Board item nodes holding one REDACTED item whose isArchived is $1.
 redacted() {
   jq -nc --argjson archived "$1" \
-    '[{id: "r1", type: "REDACTED", isArchived: $archived, content: null,
-       fieldValues: {nodes: [{name: "Needs me", field: {name: "Status"}}]}}]'
+    '[{id: "r1", type: "REDACTED", isArchived: $archived, content: null}]'
 }
 
 @test "an unarchived REDACTED item is archived and counted" {

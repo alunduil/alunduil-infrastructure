@@ -23,8 +23,8 @@
 # `login` is whose move the board tracks; owner-source repos are the ones
 # they merge in. The status field must declare every option in STATUSES.
 # Every run recomputes every item's Status, so hand moves don't stick, and
-# items from archived repos leave the board. Each run also archives the
-# REDACTED placeholders GitHub leaves for deleted or unreadable content.
+# items from archived repos leave the board. Each run also archives REDACTED
+# items, which GitHub leaves for deleted or unreadable content.
 #
 # An open issue or PR whose body carries a line
 #
@@ -43,7 +43,7 @@
 # Steady-state cost: two paginated reads of the board node (a lean URL read
 # to find additions, then an enriched read the rules run over) plus one
 # search per source-leg. Mutations fire only for new URLs, stale field
-# values, archived-repo items, and REDACTED placeholders.
+# values, archived-repo items, and REDACTED items.
 #
 # Reads go through hand-written GraphQL rather than `gh project
 # field-list`/`item-list`: the porcelain over-fetches every field of every
@@ -125,14 +125,14 @@ classify() {
         (.content | filed_by),
         value($status; "name"),
         (.content | column($prs)) ];
-    def unarchived_placeholder: .type == "REDACTED" and (.isArchived | not);
-    def placeholder_row: [.id, "", "", "", value($status; "name"), "ARCHIVE"];
+    def unarchived_redacted: .type == "REDACTED" and (.isArchived | not);
+    def redacted_row: [.id, "", "", "", value($status; "name"), "ARCHIVE"];
 
     map(select(.content.url)) as $items
     | ($items
        | map(.content | select(.__typename == "PullRequest" and .state == "OPEN") | {key: .url, value: issue_column})
        | from_entries) as $prs
-    | ($items[] | item_row($prs)), (.[] | select(unarchived_placeholder) | placeholder_row)
+    | ($items[] | item_row($prs)), (.[] | select(unarchived_redacted) | redacted_row)
     | join("\u001f")'
 }
 
