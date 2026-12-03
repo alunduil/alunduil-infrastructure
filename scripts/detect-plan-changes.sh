@@ -72,6 +72,7 @@ if grep -Eq \
   -e '^terraform/alunduil/' \
   -e '^terraform/modules/' \
   -e '^\.github/workflows/terraform-plan\.yml$' \
+  -e '^\.github/workflows/terraform-apply\.yml$' \
   -e '^\.github/actions/mise/' \
   -e '^\.github/actions/terraform-providers/' \
   -e '^scripts/detect-plan-changes\.sh$' \

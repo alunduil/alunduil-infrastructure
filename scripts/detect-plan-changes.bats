@@ -56,6 +56,12 @@ change_sidecar() {
   [[ ${output} == true ]]
 }
 
+@test "a terraform-apply.yml change plans" {
+  mkdir -p .github/workflows && echo '# x' >.github/workflows/terraform-apply.yml
+  detect
+  [[ ${output} == true ]]
+}
+
 @test "a bump to a tool that plan never installs plans nothing" {
   sed -i 's/^prek = .*/prek = "0.5.12"/; $a just = "1.59.0"' mise.toml
   detect
