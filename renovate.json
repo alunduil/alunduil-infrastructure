@@ -97,7 +97,7 @@
       "automerge": false
     },
     {
-      "description": "Only devcontainer.yml runs this action, and its paths filter keeps its check from being required, so a broken major can merge with every required check green",
+      "description": "Only devcontainer.yml runs this action, and its paths filter keeps that check optional, so a broken major would pass every required check",
       "matchDepNames": ["devcontainers/ci"],
       "matchUpdateTypes": ["major"],
       "automerge": false
