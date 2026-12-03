@@ -2,7 +2,8 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>alunduil/renovate-config",
-    "github>alunduil/renovate-config:automerge-minor"
+    "github>alunduil/renovate-config:automerge-minor",
+    "github>alunduil/renovate-config:automerge-workflow-majors"
   ],
   "customManagers": [
     {
@@ -93,6 +94,12 @@
     {
       "description": "terraform/truenas/ applies only through just truenas, so merging changes nothing on the box",
       "matchFileNames": ["terraform/truenas/**"],
+      "automerge": false
+    },
+    {
+      "description": "Only devcontainer.yml runs this action, and its paths filter keeps its check from being required, so a broken major can merge with every required check green",
+      "matchDepNames": ["devcontainers/ci"],
+      "matchUpdateTypes": ["major"],
       "automerge": false
     },
     {
