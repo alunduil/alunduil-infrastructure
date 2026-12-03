@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
-"""Print LOCK's Terraform URL and sha256 for PLATFORM, space-separated."""
 
 import sys
 import tomllib
