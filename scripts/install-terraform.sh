@@ -9,27 +9,12 @@ set -euo pipefail
 
 PLATFORM="linux-x64"
 MISE_LOCK="$(dirname "${BASH_SOURCE[0]}")/../mise.lock"
+TERRAFORM_LOCK_ENTRY="$(dirname "${BASH_SOURCE[0]}")/lib/terraform_lock_entry.py"
 
 # Echo LOCK's Terraform URL and sha256 for PLATFORM, space-separated.
 terraform_lock_entry() {
   local lock="$1" platform="$2"
-  python3 - "${lock}" "${platform}" <<'EOF'
-import sys
-import tomllib
-
-lock, platform = sys.argv[1:]
-with open(lock, "rb") as f:
-    tools = tomllib.load(f).get("tools", {})
-try:
-    entry = tools["terraform"][0][f"platforms.{platform}"]
-    url, checksum = entry["url"], entry["checksum"]
-except (KeyError, IndexError):
-    sys.exit(f"no terraform {platform} entry in {lock}")
-algorithm, _, digest = checksum.partition(":")
-if algorithm != "sha256":
-    sys.exit(f"terraform {platform} checksum in {lock} is not sha256")
-print(url, digest)
-EOF
+  python3 "${TERRAFORM_LOCK_ENTRY}" "${lock}" "${platform}"
 }
 
 # Stop here when sourced, so the bats suite loads only the functions.
