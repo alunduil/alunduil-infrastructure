@@ -23,7 +23,8 @@
 # `login` is whose move the board tracks; owner-source repos are the ones
 # they merge in. The status field must declare every option in STATUSES.
 # Every run recomputes every item's Status, so hand moves don't stick, and
-# items from archived repos leave the board.
+# items from archived repos leave the board. REDACTED placeholders, left
+# when an item's content is deleted or unreadable, are archived.
 #
 # An open issue or PR whose body carries a line
 #
@@ -42,7 +43,7 @@
 # Steady-state cost: two paginated reads of the board node (a lean URL read
 # to find additions, then an enriched read the rules run over) plus one
 # search per source-leg. Mutations fire only for new URLs, stale field
-# values, and archived-repo items.
+# values, archived-repo items, and REDACTED placeholders.
 #
 # Reads go through hand-written GraphQL rather than `gh project
 # field-list`/`item-list`: the porcelain over-fetches every field of every
@@ -60,14 +61,17 @@ STATUSES=("Blocked" "In progress" "Drafts" "Needs me" "Waiting on others" "Backl
 
 # classify <login> <owned-logins-json> [today]: read a JSON array of
 # BOARD_ITEMS_QUERY item nodes on stdin and emit one row per item with a
-# content URL:
+# content URL or a REDACTED placeholder GitHub hasn't archived:
 #
 #   item-id  url  filed  want-filed  status  want-status
 #
 # Fields are split on the ASCII unit separator (0x1f) because `read` merges
 # runs of whitespace separators such as tab, dropping empty fields.
 # `today` (YYYY-MM-DD) defaults to the current UTC date. want-status is
-# REMOVE for an item whose repo is archived. Dependencies block only issues:
+# REMOVE for an item whose repo is archived. A REDACTED item, left behind when
+# its content or repo is deleted or the token loses read access, gets an empty
+# url and want-status ARCHIVE: archiving can be undone if access returns,
+# deleting can't. Dependencies block only issues:
 # GitHub has none on PRs. An issue's linked PR is looked up among the board's
 # PRs, so one missing from the board is ignored. Drafts holds PRs only.
 classify() {
@@ -119,13 +123,15 @@ classify() {
     | ($items
        | map(.content | select(.__typename == "PullRequest" and .state == "OPEN") | {key: .url, value: issue_column})
        | from_entries) as $prs
-    | $items[]
-    | [ .id,
-        .content.url,
-        value($filed; "text"),
-        (.content | filed_by),
-        value($status; "name"),
-        (.content | column($prs)) ]
+    | ( ($items[]
+         | [ .id,
+             .content.url,
+             value($filed; "text"),
+             (.content | filed_by),
+             value($status; "name"),
+             (.content | column($prs)) ]),
+        (.[] | select(.type == "REDACTED" and (.isArchived | not))
+         | [.id, "", "", "", value($status; "name"), "ARCHIVE"]) )
     | join("\u001f")'
 }
 
@@ -180,7 +186,7 @@ BOARD_ITEMS_QUERY='
         items(first: 50, after: $cursor) {
           pageInfo { hasNextPage endCursor }
           nodes {
-            id
+            id type isArchived
             content {
               __typename
               ... on Issue {
@@ -372,6 +378,7 @@ done <<<"${board_urls}"
 added=0
 updated=0
 removed=0
+archived=0
 skipped=0
 
 search_urls=$(open_urls)
@@ -391,6 +398,13 @@ while IFS=$'\x1f' read -r item_id url filed want_filed status want_status; do
     gh project item-delete "${PROJECT_NUMBER}" \
       --owner "${PROJECT_OWNER}" --id "$item_id" >/dev/null
     removed=$((removed + 1))
+    continue
+  fi
+  if [[ $want_status == ARCHIVE ]]; then
+    printf 'archiving %s (content deleted or unreadable)\n' "$item_id"
+    gh project item-archive "${PROJECT_NUMBER}" \
+      --owner "${PROJECT_OWNER}" --id "$item_id" >/dev/null
+    archived=$((archived + 1))
     continue
   fi
 
@@ -415,5 +429,5 @@ while IFS=$'\x1f' read -r item_id url filed want_filed status want_status; do
   fi
 done <<<"${rows}"
 
-printf 'done: added=%d updated=%d removed=%d skipped=%d\n' \
-  "$added" "$updated" "$removed" "$skipped"
+printf 'done: added=%d updated=%d removed=%d archived=%d skipped=%d\n' \
+  "$added" "$updated" "$removed" "$archived" "$skipped"
