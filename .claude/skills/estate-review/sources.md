@@ -25,8 +25,9 @@ Probe: `list-monitors`.
   and retry once.
 - Report each monitor's status, and its uptime computed from incident
   durations — the stats call returns only an aggregate.
-- UptimeRobot records no incidents for the Saturday restart while its "Weekly
-  Deco Restart" maintenance window is active.
+- The "Weekly Deco Restart" maintenance window runs Saturday 06:00–06:15
+  in GMT+0, all year. An incident inside it is a suppression failure, not a
+  misaligned window.
 - Read the resolved IP from each Plex incident's request log, then classify:
   - All timeouts, and the IP moves from the fibre range to the mobile
     backup range: failover. DDNS then publishes a CGNAT address.
@@ -101,7 +102,8 @@ What ships where:
   scraped by alloy.
 - Home Assistant: Loki `{hostname="homeassistant"}`; Prometheus `hass_*`.
 - slzb-mr4u: Loki, a heartbeat about every 30 minutes.
-- penguin: Loki `{host="penguin"}`; Prometheus `integrations/unix`.
+- penguin: Loki `{host="penguin"}`; Prometheus `integrations/unix`. It
+  runs on a laptop, so gaps while it sleeps are expected.
 - NanoPi-NEO3: Loki `{instance="NanoPi-NEO3"}`; Prometheus
   `up{job="integrations/alloy"}` and `alloy_build_info`.
 
