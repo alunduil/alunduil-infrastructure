@@ -85,6 +85,12 @@ repos:
       - id: shfmt
         args: [-i, '2', -ci, -bn, -d]
 
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+
   # Terraform formatting and validation
   - repo: https://github.com/antonbabenko/pre-commit-terraform
     rev: v1.109.5
