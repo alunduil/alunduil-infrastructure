@@ -80,10 +80,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up bats
+      - name: Set up bats and yq
         uses: ./.github/actions/mise
         with:
-          install_args: bats
+          install_args: bats yq
 
       # Apt mirrors can stall, so this step fails well before the job timeout.
       # apt's default output tells a slow mirror from a lock wait.
