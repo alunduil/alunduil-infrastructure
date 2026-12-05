@@ -24,7 +24,8 @@
 # they merge in. The status field must declare every option in STATUSES.
 # Every run recomputes every item's Status, so hand moves don't stick, and
 # items from archived repos leave the board. Each run also archives REDACTED
-# items, which GitHub leaves for deleted or unreadable content.
+# items. GitHub gives a board item that type when it won't show the linked
+# issue or PR, because it was deleted or the token can't read it.
 #
 # An open issue or PR whose body carries a line
 #
@@ -69,9 +70,8 @@ STATUSES=("Blocked" "In progress" "Drafts" "Needs me" "Waiting on others" "Backl
 # runs of whitespace separators such as tab, dropping empty fields.
 # `today` (YYYY-MM-DD) defaults to the current UTC date. want-status is
 # REMOVE for an item whose repo is archived, and ARCHIVE, with an empty url,
-# for a REDACTED item. GitHub leaves a REDACTED item when content is deleted
-# or the token can't read it. Archiving, unlike deleting, can be undone if
-# access returns. Dependencies block only issues:
+# for a REDACTED item. Archiving, unlike deleting, can be undone if access
+# returns. Dependencies block only issues:
 # GitHub has none on PRs. An issue's linked PR is looked up among the board's
 # PRs, so one missing from the board is ignored. Drafts holds PRs only.
 classify() {
