@@ -33,9 +33,9 @@ Probe: `list-monitors`.
   - `connection timed out` on a stable fibre IP:
     - Starting Saturday 06:00 local (05:00Z in BST, 06:00Z in GMT) and
       lasting up to 8 minutes: the Deco's weekly restart. The "Weekly Deco
-      Restart" maintenance window runs 06:00–06:15 in GMT+0 all year, so
-      it covers the restart only in GMT. An incident inside the window is a suppression
-      failure; a BST restart outside it is a misaligned window.
+      Restart" maintenance window runs 06:00–06:15 GMT+0, so it covers the
+      restart only in GMT. A GMT restart that opens an incident means
+      suppression failed.
     - 1–4 minutes at any other time: a WAN blip.
   - Cause `100001`: DNS resolution.
   - Anything else: unclassified.
@@ -109,8 +109,7 @@ What ships where:
 Report:
 
 - Gaps in `up` and silences in log volume, each matched to a cause (app
-  upgrade, reboot, power-off, penguin sleeping) or left unexplained.
-  penguin is a laptop, so its gaps go under working.
+  upgrade, reboot, power-off) or left unexplained.
 - Error volume per host per day, and the top recurring messages per host
   with counts.
 - DNS failures: `|~ "(?i)i/o timeout|SERVFAIL|no such host"`, and the
@@ -129,6 +128,7 @@ Report:
 
 Under working:
 
+- Gaps from penguin sleeping. It's a laptop.
 - The NanoPi-NEO3's `rclone-backup` Drive quota errors, until #671 retires
   that backup.
 
