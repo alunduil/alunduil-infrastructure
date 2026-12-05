@@ -188,22 +188,29 @@ column_of() {
 }
 
 # Put stub gh and sleep on PATH and write a spec for the stub board. The
-# stub answers board reads per $1 and searches per $2: "ok" returns an empty
-# result, anything else a 502 or a secondary rate limit.
+# stub answers board reads per $1 and searches per $2. "ok" answers a board
+# read with the item nodes in $3 (default none) and a search with no results.
+# Anything else fails with a 502 or a secondary rate limit. The stub logs each
+# item write to $BATS_TEST_TMPDIR/writes.
 stub_gh() {
   local bin=${BATS_TEST_TMPDIR}/bin
   mkdir -p "${bin}"
   jq -nc '[{id: "F", name: "Filed by"},
     {id: "S", name: "Status", options: [$ARGS.positional[] | {id: ., name: .}]}]' \
     --args "${STATUSES[@]}" >"${BATS_TEST_TMPDIR}/fields.json"
+  jq -nc --argjson nodes "${3:-[]}" \
+    '{data: {node: {items: {pageInfo: {hasNextPage: false}, nodes: $nodes}}}}' \
+    >"${BATS_TEST_TMPDIR}/items.json"
+  : >"${BATS_TEST_TMPDIR}/writes"
   cat >"${bin}/gh" <<STUB
 #!/usr/bin/env bash
 case "\$*" in
   "project list"*) echo '[{"id": "P", "number": 1, "title": "Inbox"}]' ;;
   *cursor=*)
     [[ $1 == ok ]] || { echo 'gh: HTTP 502' >&2; exit 1; }
-    echo '{"data": {"node": {"items": {"pageInfo": {"hasNextPage": false}, "nodes": []}}}}' ;;
+    cat "${BATS_TEST_TMPDIR}/items.json" ;;
   "api graphql"*) cat "${BATS_TEST_TMPDIR}/fields.json" ;;
+  "project item-"*) echo "\$*" >>"${BATS_TEST_TMPDIR}/writes" ;;
   search*)
     [[ $2 == ok ]] || { echo 'HTTP 403: You have exceeded a secondary rate limit.' >&2; exit 1; } ;;
   *) echo "unexpected: gh \$*" >&2; exit 1 ;;
@@ -255,4 +262,24 @@ sync() {
   stub_gh ok fail
   run sync
   [[ $status -ne 0 && $output != *"done:"* ]]
+}
+
+# Board item nodes holding one REDACTED item whose isArchived is $1.
+redacted() {
+  jq -nc --argjson archived "$1" \
+    '[{id: "r1", type: "REDACTED", isArchived: $archived, content: null}]'
+}
+
+@test "an unarchived REDACTED item is archived and counted" {
+  stub_gh ok ok "$(redacted false)"
+  run sync
+  [[ $status -eq 0 && $output == *"archived=1"* ]]
+  [[ $(cat "${BATS_TEST_TMPDIR}/writes") == "project item-archive 1 --owner me --id r1" ]]
+}
+
+@test "an archived REDACTED item causes no write" {
+  stub_gh ok ok "$(redacted true)"
+  run sync
+  [[ $status -eq 0 && $output == *"archived=0"* ]]
+  [[ ! -s ${BATS_TEST_TMPDIR}/writes ]]
 }
