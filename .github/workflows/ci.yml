@@ -40,7 +40,7 @@ jobs:
       - name: Run pre-commit hooks
         uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
         with:
-          prek-version: 'v0.5.12'
+          prek-version: 'v0.6.0'
         env:
           # no-commit-to-branch is a local guard that fails every push to main.
           SKIP: no-commit-to-branch
@@ -54,7 +54,7 @@ jobs:
       id-token: write
     # A SHA-pinned reusable workflow can't be wrapped.
     # yamllint disable rule:line-length
-    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@888e88aa8ad72f9e16ff07e4afbbed7f68c9049f # main
+    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@05b7f8e7bbc9b900d58eba90201fccfae0d70bb7 # main
     # yamllint enable rule:line-length
     with:
       hook-runner: prek
@@ -80,10 +80,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up bats
+      - name: Set up bats and yq
         uses: ./.github/actions/mise
         with:
-          install_args: bats
+          install_args: bats yq
 
       # Apt mirrors can stall, so this step fails well before the job timeout.
       # apt's default output tells a slow mirror from a lock wait.
