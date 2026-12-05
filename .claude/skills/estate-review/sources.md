@@ -25,9 +25,6 @@ Probe: `list-monitors`.
   and retry once.
 - Report each monitor's status, and its uptime computed from incident
   durations — the stats call returns only an aggregate.
-- The "Weekly Deco Restart" maintenance window runs Saturday 06:00–06:15
-  in GMT+0, all year. An incident inside it is a suppression failure, not a
-  misaligned window.
 - Read the resolved IP from each Plex incident's request log, then classify:
   - All timeouts, and the IP moves from the fibre range to the mobile
     backup range: failover. DDNS then publishes a CGNAT address.
@@ -35,7 +32,10 @@ Probe: `list-monitors`.
     TrueNAS restarting.
   - `connection timed out` on a stable fibre IP:
     - Starting Saturday 06:00 local (05:00Z in BST, 06:00Z in GMT) and
-      lasting up to 8 minutes: the Deco's weekly restart.
+      lasting up to 8 minutes: the Deco's weekly restart. The "Weekly Deco
+      Restart" maintenance window runs 06:00–06:15 in GMT+0 all year, so
+      it covers the restart only in GMT. An incident inside the window is a suppression
+      failure; a BST restart outside it is a misaligned window.
     - 1–4 minutes at any other time: a WAN blip.
   - Cause `100001`: DNS resolution.
   - Anything else: unclassified.
@@ -102,15 +102,15 @@ What ships where:
   scraped by alloy.
 - Home Assistant: Loki `{hostname="homeassistant"}`; Prometheus `hass_*`.
 - slzb-mr4u: Loki, a heartbeat about every 30 minutes.
-- penguin: Loki `{host="penguin"}`; Prometheus `integrations/unix`. It
-  runs on a laptop, so gaps while it sleeps are expected.
+- penguin: Loki `{host="penguin"}`; Prometheus `integrations/unix`.
 - NanoPi-NEO3: Loki `{instance="NanoPi-NEO3"}`; Prometheus
   `up{job="integrations/alloy"}` and `alloy_build_info`.
 
 Report:
 
 - Gaps in `up` and silences in log volume, each matched to a cause (app
-  upgrade, reboot, power-off) or left unexplained.
+  upgrade, reboot, power-off, penguin sleeping) or left unexplained.
+  penguin is a laptop, so its gaps go under working.
 - Error volume per host per day, and the top recurring messages per host
   with counts.
 - DNS failures: `|~ "(?i)i/o timeout|SERVFAIL|no such host"`, and the
