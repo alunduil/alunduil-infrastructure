@@ -11,6 +11,7 @@ on:
       - 'mise.toml'
       - 'mise.lock'
       - '.pre-commit-config.yaml'
+      - 'github/projects/**'
       - 'scripts/**'
       - '.github/workflows/devcontainer.yml'
   pull_request:
