@@ -53,6 +53,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - uses: ./.github/actions/mise
+        with:
+          install_args: yq
+
       - id: diff
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
