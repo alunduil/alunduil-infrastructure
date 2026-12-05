@@ -7,7 +7,7 @@ lockfile_platforms = ["linux-x64"]
 
 [tools]
 # ansible-core comes from the pypi backend, which needs python and uv pinned too.
-ansible-core = "2.22.0"
+ansible-core = "2.22.1"
 bats = "1.14.0"
 just = "1.59.0"
 prek = "0.6.0"
