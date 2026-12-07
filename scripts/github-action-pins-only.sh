@@ -18,58 +18,31 @@ if [[ $# -ne 2 ]]; then
   exit 2
 fi
 
-merge_base="$(git merge-base "$1" "$2")"
-raw="$(git diff --raw --no-renames "${merge_base}" "$2")"
-numstat="$(git diff --numstat --no-renames "${merge_base}" "$2")"
-patch="$(git diff -U0 --no-renames --no-ext-diff --no-color "${merge_base}" "$2")"
+head="$2"
+merge_base="$(git merge-base "$1" "${head}")"
+raw="$(git diff --raw --no-renames "${merge_base}" "${head}")"
+work="$(mktemp -d)"
+trap 'rm -rf "${work}"' EXIT
 
-# A swap keeps the indentation, list marker, and action; only the SHA and its
-# comment change.
-pin='^( *(- )?)uses: (actions/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*)@[0-9a-f]{40}( +#.*)?$'
+# Usage: unpinned <commit> <path> <out>
+#
+# Replaces the SHA and comment of each GitHub-owned action's pin, so two files
+# that differ only in those pins come out the same.
+unpinned() {
+  git show "$1:$2" \
+    | sed -E 's/^( *(- )?uses: actions(\/[A-Za-z0-9_.-]+)+)@[0-9a-f]{40}( +#.*)?$/\1@pin/' >"$3"
+}
 
 only_pin_swaps() {
-  local line key swaps=0 in_hunk=false
-  local -a removed=() added=()
-
-  # Each path must be a text file modified in place, with its mode kept.
+  local path
+  [[ -n ${raw} ]] || return 1
+  # Each path must be modified in place, with its mode kept.
   awk '{ if (substr($1, 2) != $2 || $5 != "M") exit 1 }' <<<"${raw}" || return 1
-  ! grep -q '^-' <<<"${numstat}" || return 1
-
-  # Pairs a hunk's removed lines with its added lines in order.
-  flush() {
-    local i
-    [[ ${#removed[@]} -eq ${#added[@]} ]] || return 1
-    for i in "${!removed[@]}"; do
-      [[ ${removed[i]} == "${added[i]}" ]] || return 1
-    done
-    swaps=$((swaps + ${#added[@]}))
-    removed=() added=()
-  }
-
-  while IFS= read -r line; do
-    case ${line} in
-      'diff --git '*)
-        flush || return 1
-        in_hunk=false
-        ;;
-      @@*)
-        flush || return 1
-        in_hunk=true
-        ;;
-      *)
-        [[ ${in_hunk} == true ]] || continue
-        [[ ${line:1} =~ ${pin} ]] || return 1
-        key="${BASH_REMATCH[1]}${BASH_REMATCH[3]}"
-        case ${line:0:1} in
-          -) removed+=("${key}") ;;
-          +) added+=("${key}") ;;
-          *) return 1 ;;
-        esac
-        ;;
-    esac
-  done <<<"${patch}"
-  flush || return 1
-  [[ ${swaps} -gt 0 ]]
+  while IFS=$'\t' read -r _ path; do
+    unpinned "${merge_base}" "${path}" "${work}/base" || return 1
+    unpinned "${head}" "${path}" "${work}/head" || return 1
+    cmp -s "${work}/base" "${work}/head" || return 1
+  done <<<"${raw}"
 }
 
 if only_pin_swaps; then
