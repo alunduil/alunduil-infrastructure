@@ -74,18 +74,13 @@ jobs:
 
       # Plan runs an update's actions, tools, and providers with plan's
       # credentials. Approving starts pull-request-review.yml, which re-runs
-      # this job and plan. An update that only swaps GitHub-owned action pins
-      # skips the hold.
+      # this job and plan.
       - name: Hold a Renovate update until the admin approves it
         if: steps.diff.outputs.changed == 'true' && startsWith(github.head_ref, 'renovate/')
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           OWNER: ${{ github.repository_owner }}
         run: |
-          if [[ $(scripts/github-action-pins-only.sh "${BASE_SHA}" "${HEAD_SHA}") == true ]]; then
-            exit 0
-          fi
           state="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}/reviews" \
             --jq '.[] | select(.user.login == env.OWNER and .commit_id == env.HEAD_SHA)
               | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED") | .state' \

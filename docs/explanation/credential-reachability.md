@@ -190,8 +190,7 @@ App (C-10).
 Renovate updates bring third-party code, so a moved tag or a compromised
 release reaches those credentials with no compromise at Mend. Until the admin
 approves an update's head commit, `Detect Terraform changes` keeps plan from
-running it. An update that only swaps GitHub-owned action pins runs without
-that approval.
+running it.
 
 Hook-fix commits cross this boundary without review, and neither of these
 controls stops them:

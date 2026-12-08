@@ -80,7 +80,7 @@
       "automerge": false
     },
     {
-      "description": "Merging a change to these terraform-apply.yml paths applies it. One matching file holds the whole pull request, because Renovate automerges a branch only when every upgrade in it qualifies. GitHub-owned actions are exempt: every job already trusts GitHub for its runner and OIDC token, and minimumReleaseAge covers tampering. terraform-apply.yml, mise.toml, and mise.lock are apply paths that terraform-plan.yml gates instead: an update to them automerges once the admin approves its head commit and the plan changes nothing. Plan runs every action that terraform-apply.yml uses, at the same pin. An update that changes only tools outside PLAN_TOOLS skips the plan and automerges",
+      "description": "Merging a change to these terraform-apply.yml paths applies it. One matching file holds the whole pull request, because Renovate automerges a branch only when every upgrade in it qualifies. GitHub-owned actions are exempt, because terraform-plan.yml holds an update to them until the admin approves its head commit. terraform-apply.yml, mise.toml, and mise.lock are apply paths that terraform-plan.yml gates the same way: an update to them automerges once the admin approves its head commit and the plan changes nothing. Plan runs every action that terraform-apply.yml uses, at the same pin. An update that changes only tools outside PLAN_TOOLS skips the plan and automerges",
       "matchPackageNames": ["!actions/**"],
       "matchFileNames": [
         "terraform/alunduil/**",
