@@ -43,7 +43,7 @@ resource "google_iam_workload_identity_pool_provider" "github" {
     "attribute.repository"       = "assertion.repository"
     "attribute.repository_owner" = "assertion.repository_owner"
     "attribute.environment"      = "assertion.environment"
-    "attribute.deployer"         = "assertion.job_workflow_ref in ${jsonencode(local.deployer_rw_workflow_refs)} ? '${local.deployer_rw}' : assertion.job_workflow_ref.startsWith('${local.deployer_ro_workflow}@') ? '${local.deployer_ro}' : 'none'"
+    "attribute.deployer"         = local.deployer_mapping
   }
 
   attribute_condition = "assertion.repository == '${local.repository}'"
@@ -72,6 +72,12 @@ locals {
   deployer_rw_workflow_refs = [
     "${local.repository}/.github/workflows/terraform-apply.yml@refs/heads/main",
   ]
+
+  deployer_mapping = join(" : ", [
+    "assertion.job_workflow_ref in ${jsonencode(local.deployer_rw_workflow_refs)} ? '${local.deployer_rw}'",
+    "assertion.job_workflow_ref.startsWith('${local.deployer_ro_workflow}@') ? '${local.deployer_ro}'",
+    "'none'",
+  ])
 
   wif_principal_deployer_ro = "${local.wif_pool_prefix}/github/attribute.deployer/${local.deployer_ro}"
   wif_principal_deployer_rw = "${local.wif_pool_prefix}/github/attribute.deployer/${local.deployer_rw}"
