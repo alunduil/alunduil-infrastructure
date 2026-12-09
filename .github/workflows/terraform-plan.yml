@@ -4,8 +4,8 @@
 
 name: Terraform Plan
 
-# The read-only Tailscale credential matches this file's path in
-# job_workflow_ref, so the plan keeps its own workflow.
+# The plan service account and the read-only Tailscale credential match this
+# file's path in job_workflow_ref, so the plan keeps its own workflow.
 on:
   pull_request:
 

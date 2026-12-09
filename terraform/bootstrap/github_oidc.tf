@@ -43,7 +43,7 @@ resource "google_iam_workload_identity_pool_provider" "github" {
     "attribute.repository"       = "assertion.repository"
     "attribute.repository_owner" = "assertion.repository_owner"
     "attribute.environment"      = "assertion.environment"
-    "attribute.deployer"         = "assertion.job_workflow_ref in ${jsonencode(local.deployer_rw_workflow_refs)} ? '${local.deployer_rw}' : 'none'"
+    "attribute.deployer"         = "assertion.job_workflow_ref in ${jsonencode(local.deployer_rw_workflow_refs)} ? '${local.deployer_rw}' : assertion.job_workflow_ref.startsWith('${local.deployer_ro_workflow}@') ? '${local.deployer_ro}' : 'none'"
   }
 
   attribute_condition = "assertion.repository == '${local.repository}'"
@@ -53,8 +53,10 @@ resource "google_iam_workload_identity_pool_provider" "github" {
   }
 }
 
-# Any job in this repository can request an OIDC token, so the RW deployer
-# binds on job_workflow_ref, which names the repository, workflow file, and ref.
+# Any job in this repository can request an OIDC token, so each deployer binds
+# on job_workflow_ref, which names the repository, workflow file, and ref. The
+# RO deployer admits its workflow at any ref, because a pull request runs it at
+# refs/pull/<number>/merge.
 #
 # The bindings must match the provider's mapping and condition. A mismatch
 # fails the exchange silently.
@@ -62,12 +64,15 @@ locals {
   wif_pool_prefix = "principalSet://iam.googleapis.com/projects/${google_project.env.number}/locations/global/workloadIdentityPools"
 
   repository  = "alunduil/alunduil-infrastructure"
+  deployer_ro = "ro"
   deployer_rw = "rw"
+
+  deployer_ro_workflow = "${local.repository}/.github/workflows/terraform-plan.yml"
 
   deployer_rw_workflow_refs = [
     "${local.repository}/.github/workflows/terraform-apply.yml@refs/heads/main",
   ]
 
-  wif_principal             = "${local.wif_pool_prefix}/github/attribute.repository/${local.repository}"
+  wif_principal_deployer_ro = "${local.wif_pool_prefix}/github/attribute.deployer/${local.deployer_ro}"
   wif_principal_deployer_rw = "${local.wif_pool_prefix}/github/attribute.deployer/${local.deployer_rw}"
 }
