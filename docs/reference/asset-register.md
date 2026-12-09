@@ -328,8 +328,8 @@ Google Cloud's other credentials.
 - Kind: Google Cloud service account
 - Scope: the `githubDeployerPlanner` custom role, and object read on
   the state bucket
-- Consumer: `terraform plan` in CI, through workload identity
-  federation
+- Consumer: `terraform plan` in CI, restricted to
+  `.github/workflows/terraform-plan.yml` at any ref
 - Grants: P-2
 - Created by: Terraform
 - Source: `terraform/bootstrap/service_account_github_deployer_ro.tf`
