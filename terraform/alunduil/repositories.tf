@@ -168,6 +168,7 @@ locals {
           "Review dependencies",
           "Bundle is current",
           "Action loads and exits clean",
+          "Check workflow dry runs",
         ]
         renovate_automerge = true
       }
