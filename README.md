@@ -24,10 +24,8 @@ Install the tools CI uses with `mise install`, or open the repository
 in its devcontainer, which runs it for you. Then run `prek install`
 to enable the commit hooks.
 
-To check the devcontainer, run `scripts/smoke-test-devcontainer.sh`
-in its terminal. CI runs the same test. It checks that mise installed
-every pinned tool, the hooks and shell tests pass, and a commit runs
-the hooks.
+To check the devcontainer, run `prek run --all-files && just test` in
+its terminal. CI runs the same checks.
 
 The five operator entrypoints:
 

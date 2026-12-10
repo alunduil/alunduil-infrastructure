@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 name: Smoke-test the devcontainer
-description: Build the devcontainer and run its smoke test inside it.
+description: Build the devcontainer and run the hooks and tests inside it.
 
 runs:
   using: composite
@@ -11,4 +11,4 @@ runs:
     - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
       with:
         push: never
-        runCmd: scripts/smoke-test-devcontainer.sh
+        runCmd: prek run --all-files --show-diff-on-failure && just test
