@@ -71,9 +71,11 @@ jobs:
           echo "changed=${changed}" >> "$GITHUB_OUTPUT"
 
       # Plan runs the branch's code with plan's credentials. Renovate's own
-      # commits may reach them, but a hook fix waits. Approving starts
-      # pull-request-review.yml, which re-runs this job and plan.
-      - name: Hold a hook fix until the admin approves it
+      # commits may reach them once a release has aged, so a hook fix waits,
+      # and so does lock file maintenance, which skips the release-age wait.
+      # Approving starts pull-request-review.yml, which re-runs this job and
+      # plan.
+      - name: Hold hook fixes and lock file maintenance until the admin approves
         if: steps.diff.outputs.changed == 'true' && startsWith(github.head_ref, 'renovate/')
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -82,7 +84,8 @@ jobs:
         run: |
           comparison="${RUNNER_TEMP}/comparison.json"
           gh api "repos/${GITHUB_REPOSITORY}/compare/${BASE_SHA}...${HEAD_SHA}" > "${comparison}"
-          if scripts/check-renovate-commits.sh "${comparison}"; then
+          if [[ ${GITHUB_HEAD_REF} != *lock-file-maintenance* ]] \
+            && scripts/check-renovate-commits.sh "${comparison}"; then
             exit 0
           fi
 
@@ -91,8 +94,8 @@ jobs:
               | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED") | .state' \
             | tail -n 1)"
           if [[ ${state} != APPROVED ]]; then
-            echo "::error::Commits that Renovate didn't make would run with plan's credentials."
-            echo "::notice::Read those commits, then approve ${HEAD_SHA} to run the plan."
+            echo "::error::A hook fix or lock file maintenance would run with plan's credentials."
+            echo "::notice::Read the changes, then approve ${HEAD_SHA} to run the plan."
             exit 1
           fi
 

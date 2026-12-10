@@ -125,7 +125,7 @@ flowchart LR
   other --> job
 
   pr -->|"plan runs the branch's script"| p2
-  branch -->|"plan runs updates, and hook fixes once approved"| p2
+  branch -->|"plan runs updates, some only once approved"| p2
   infra -->|"terraform-apply.yml runs"| p3
   infra -->|"Hourly job reads, #1069"| c13
   job --> tokens
@@ -189,9 +189,10 @@ App (C-10).
 
 Renovate updates bring third-party code, so a moved tag or a compromised
 release reaches those credentials with no compromise at Mend ([accepted
-risk](#why-plan-runs-updates-unreviewed)). For any commit that Renovate didn't
-make, `Detect Terraform changes` keeps plan from running the branch until the
-admin approves its head commit.
+risk](#why-plan-runs-updates-unreviewed)). For lock file
+maintenance, and for any commit that Renovate didn't make, `Detect Terraform
+changes` keeps plan from running the branch until the admin approves its head
+commit.
 
 Hook-fix commits that don't reach plan cross this boundary without review, and
 required checks don't stop them. Required checks don't inspect who wrote a
@@ -242,9 +243,11 @@ merge to `main` reaches C-13, because the hourly job runs its script from
 
 A tampered release that nobody reports within three days can use CI plan's
 credentials unattended. If its plan changes nothing, it merges and can use the
-write credentials of `terraform-apply.yml` too. Lock file maintenance skips
-Renovate's release-age wait, so a tampered provider in it needs no three days.
-A reviewer sees only a version number, so approval wouldn't stop either one.
+write credentials of `terraform-apply.yml` too. A reviewer sees only a version
+number, so approval wouldn't stop it.
+
+Lock file maintenance skips Renovate's release-age wait, so it needs the
+admin's approval before plan runs it.
 
 A plan that changes a resource stops the merge. That catches a broken update,
 not a tampered one.

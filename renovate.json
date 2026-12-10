@@ -92,7 +92,7 @@
       "automerge": false
     },
     {
-      "description": "Lock file maintenance merges only when terraform-plan.yml confirms its plan changes nothing. Keep this rule last so it overrides every hold above",
+      "description": "Lock file maintenance that reaches the plan merges only when the admin approves its head commit and terraform-plan.yml confirms its plan changes nothing. Keep this rule last so it overrides every hold above",
       "matchUpdateTypes": ["lockFileMaintenance"],
       "automerge": true
     }

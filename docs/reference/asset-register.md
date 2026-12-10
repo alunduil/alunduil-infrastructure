@@ -253,10 +253,10 @@ every private IPv4 range, so a client already in T-2 reaches it without
 signing in.
 
 E-04 reaches P-2's credentials, because `terraform-plan.yml` triggers on
-`pull_request` with no environment gate. On a Renovate branch carrying commits
-that Renovate didn't make, plan waits until the admin approves the head commit.
-A fork's token matches nothing, because the pool in
-`terraform/bootstrap/github_oidc.tf` requires this repository.
+`pull_request` with no environment gate. For lock file maintenance, and for
+a Renovate branch carrying commits that Renovate didn't make, plan waits until
+the admin approves the head commit. A fork's token matches nothing, because the
+pool in `terraform/bootstrap/github_oidc.tf` requires this repository.
 
 ## External dependencies
 
