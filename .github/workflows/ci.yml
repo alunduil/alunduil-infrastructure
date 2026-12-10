@@ -40,7 +40,7 @@ jobs:
       - name: Run pre-commit hooks
         uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
         with:
-          prek-version: 'v0.6.0'
+          prek-version: 'v0.6.1'
         env:
           # no-commit-to-branch is a local guard that fails every push to main.
           SKIP: no-commit-to-branch
