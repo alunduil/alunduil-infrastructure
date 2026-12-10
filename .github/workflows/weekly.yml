@@ -18,7 +18,7 @@ concurrency:
   group: ${{ github.workflow }}
 
 jobs:
-  # Dev container features float on major tags, so the build can break without
+  # Devcontainer features float on major tags, so the build can break without
   # a commit here.
   devcontainer-rebuild:
     name: Rebuild the devcontainer

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 
-# Checks the dev container from inside it: mise installed every tool, the
+# Checks the devcontainer from inside it: mise installed every tool, the
 # hooks and tests pass, and a commit runs the hooks.
 #
 # Usage: scripts/smoke-test-devcontainer.sh
@@ -41,5 +41,5 @@ export MISE_TRUSTED_CONFIG_PATHS="${MISE_TRUSTED_CONFIG_PATHS:+${MISE_TRUSTED_CO
 (
   cd "${work}/tree"
   git -c user.name='Smoke test' -c user.email=smoke-test@invalid -c commit.gpgsign=false \
-    commit --allow-empty --message 'Smoke-test the dev container'
+    commit --allow-empty --message 'Smoke-test the devcontainer'
 )

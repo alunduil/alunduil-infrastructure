@@ -20,9 +20,14 @@ Changes reach the `alunduil` environment through CI. Opening a PR runs
 `main` applies it automatically. Review the plan comment before
 approving a merge.
 
-Install the tools CI uses with `mise install`, or [use the
-devcontainer](#use-the-devcontainer), which runs it for you. Then run
-`prek install` to enable the commit hooks.
+Install the tools CI uses with `mise install`, or open the repository
+in its devcontainer, which runs it for you. Then run `prek install`
+to enable the commit hooks.
+
+To check the devcontainer, run `scripts/smoke-test-devcontainer.sh`
+in its terminal. CI runs the same test. It checks that mise installed
+every pinned tool, the hooks and shell tests pass, and a commit runs
+the hooks.
 
 The five operator entrypoints:
 
@@ -41,21 +46,6 @@ The five operator entrypoints:
   connecting, run `tailscale ssh nanopi-neo3 true` and complete the
   browser login it asks for. See
   [docs/how-to/configure-the-nanopi-neo3.md](docs/how-to/configure-the-nanopi-neo3.md).
-
-### Use the devcontainer
-
-Open the repository in a
-[Codespace](https://codespaces.new/alunduil/alunduil-infrastructure),
-or in a local devcontainer. To check the container, run the smoke test
-in its terminal:
-
-```console
-scripts/smoke-test-devcontainer.sh
-```
-
-It checks that mise installed every pinned tool, that the hooks and
-the shell tests pass, and that a commit runs the hooks. CI runs the
-same test.
 
 ## Documentation
 
