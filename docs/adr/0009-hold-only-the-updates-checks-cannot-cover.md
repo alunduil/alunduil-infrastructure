@@ -40,15 +40,16 @@ decides whether it merges unattended:
    layers, the NanoPi-NEO3, and TrueNAS by hand. `alunduil-chezmoi` isn't in
    this group, because `chezmoi update` tries out each change.
 2. **Risk no required check sees: hold.** Any of these counts:
-   - The updated code can reach a credential before review. A tool that runs
-     with the operator's credentials only after the merge doesn't count.
+   - The updated code can reach a credential before review. What a Terraform
+     plan runs counts, including `actions/*`. A tool that runs with the
+     operator's credentials only after the merge doesn't count.
    - A release bundles the updated code and has consumers.
    - Someone other than Renovate or the hook-fix bot committed to the branch.
    - No required check exercises the dependency. Prefer adding a dry run or
      a required check to holding it.
-3. **Own source: merge without the wait.** The source is in alunduil,
-   dungeon-studio, or qua-world, or is built as a shared dependency for all
-   three.
+3. **Own source: merge without the wait.** alunduil, dungeon-studio,
+   or qua-world publishes the source, or the operator built the dependency for
+   use across organizations.
 4. **GitHub's own `actions/*`: merge after the wait.**
 5. **Development, CI, and test dependencies: merge.** One with a release date
    waits first.
@@ -69,6 +70,8 @@ approval hold.
   knows about.
 - A stolen admin credential can publish a release that merges everywhere
   without the wait.
-- Acceptance replaces ADR 0004's automerge rules. Updates to what a release
-  job runs stop waiting, and bundled code waits only where a release has
-  consumers. ADR 0004's release approval stays.
+- Once accepted, this record supersedes ADR 0004's automerge rules. An update
+  to what a release job runs no longer waits for review, and bundled code
+  waits only where a release has consumers. ADR 0004's release approval stays.
+- [ADR 0005](0005-configure-remote-hosts-with-ansible.md) says every tool bump
+  waits for review. Now a bump waits only when a rule holds it.

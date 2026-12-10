@@ -71,5 +71,8 @@ GitHub's automatic merging starts applying ruleset bypasses.
   still come about twice a day (`alunduil/renovate-config#151`).
 - The bypass trusts Renovate itself, as the [Renovate path threat
   model](../explanation/threat-model-renovate.md) already accepts. It doesn't
-  trust every update: GitHub lets Renovate merge any green pull request, so
-  only Renovate's configuration enforces ADR 0009's holds.
+  trust every update: Renovate's configuration and the required checks
+  enforce ADR 0009's holds.
+- Renovate merges a branch that carries the hook-fix bot's commits, because
+  Renovate's configuration counts them as its own. A commit by anyone else
+  stops Renovate, so a code owner has to approve the last push.
