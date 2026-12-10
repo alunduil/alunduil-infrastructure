@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
+# SPDX-License-Identifier: MIT
+
+# Renovate's minimum release age needs release timestamps. Docker Hub provides
+# them, and GHCR doesn't.
+FROM jdxcode/mise:2026.11.14@sha256:7178a0bc7eb30d5090f81237fc0a7830f57e52126b9d8df656e24547437a1e53 AS mise
+
+FROM mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu@sha256:e15941f70f26542ef9b0ef4bb64f88b8ecdfe8c3372e730ab6e405792805e742
+
+# The mise dev container feature calls GitHub's API without a token, even at a
+# pinned version, and shared runners hit the rate limit.
+COPY --from=mise /usr/local/bin/mise /usr/local/bin/

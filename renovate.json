@@ -16,13 +16,9 @@
     },
     {
       "customType": "regex",
-      "description": "Renovate's built-in managers skip the version inputs of the mise feature and mise-action",
-      "managerFilePatterns": [
-        "/^\\.devcontainer/devcontainer\\.json$/",
-        "/^\\.github/actions/mise/action\\.yml$/"
-      ],
+      "description": "Renovate's built-in managers skip mise-action's version input",
+      "managerFilePatterns": ["/^\\.github/actions/mise/action\\.yml$/"],
       "matchStrings": [
-        "\"ghcr\\.io/devcontainers-extra/features/mise:[^\"]+\":\\s*\\{[^}]*\"version\":\\s*\"(?<currentValue>[^\"]+)\"",
         "uses: jdx/mise-action@\\S+[^\\n]*\\n\\s+with:\\n\\s+version: (?<currentValue>\\S+)"
       ],
       "depNameTemplate": "mise",
@@ -65,7 +61,7 @@
     },
     {
       "description": "The devcontainer and CI must run the same mise, so one pull request bumps every pin",
-      "matchDepNames": ["mise"],
+      "matchDepNames": ["mise", "jdxcode/mise"],
       "groupName": "mise"
     },
     {
