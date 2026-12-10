@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 
-# Fails unless a Renovate branch may run the plan without the admin's approval.
+# Fails when a Renovate branch needs approval before plan runs.
 #
 # Usage: scripts/check-unattended-plan.sh <head-ref> <comparison.json>
 #
@@ -23,11 +23,11 @@ if [[ ${head_ref} == *lock-file-maintenance* ]]; then
   exit 1
 fi
 
-# GitHub verifies a commit by renovate[bot] only when Renovate's App made it.
-# The response can leave out commits, so total_commits must match.
 jq -ne '
+  # GitHub verifies a renovate[bot] commit only if the Renovate App made it.
   def by_renovate:
     .author.login == "renovate[bot]" and .commit.verification.verified == true;
+  # GitHub can leave commits out of the response.
   def complete: (.commits | length) == .total_commits and .total_commits > 0;
 
   input | complete and all(.commits[]; by_renovate)

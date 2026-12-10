@@ -70,12 +70,12 @@ check() {
   [[ ${status} -eq 1 ]]
 }
 
-@test "rejects a commit GitHub matches to no account" {
+@test "rejects a commit with no GitHub account" {
   check "${renovate}" "$(commit null true)"
   [[ ${status} -eq 1 ]]
 }
 
-@test "rejects a comparison with commits left out" {
+@test "rejects an incomplete comparison" {
   write_comparison 2 "${renovate}"
   check_branch renovate/grafana-4.x-lockfile
   [[ ${status} -eq 1 ]]
@@ -86,7 +86,7 @@ check() {
   [[ ${status} -eq 1 ]]
 }
 
-@test "rejects a comparison that reads as empty" {
+@test "rejects an empty response" {
   : >"${comparison}"
   check_branch renovate/grafana-4.x-lockfile
   [[ ${status} -ne 0 ]]

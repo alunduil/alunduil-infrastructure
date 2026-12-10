@@ -29,8 +29,8 @@ jobs:
   # filtering inside it would hold every pull request behind an in-flight
   # apply.
   #
-  # This job runs its scripts from the base commit, so neither an update nor
-  # the hook-fix App's edit to them can change its result.
+  # This job runs its scripts from the base commit, so a branch can't edit
+  # them to change its result.
   changes:
     name: Detect Terraform changes
     runs-on: ubuntu-26.04
@@ -70,12 +70,11 @@ jobs:
           fi
           echo "changed=${changed}" >> "$GITHUB_OUTPUT"
 
-      # Plan runs the branch's code with plan's credentials. Renovate's own
-      # commits may reach them once a release has aged, so a hook fix waits,
-      # and so does lock file maintenance, which skips the release-age wait.
-      # Approving starts pull-request-review.yml, which re-runs this job and
-      # plan.
-      - name: Hold hook fixes and lock file maintenance until the admin approves
+      # Plan runs the branch's code with plan's credentials. Nobody has
+      # reviewed a hook fix, and lock file maintenance skips the release-age
+      # wait. Approving starts pull-request-review.yml, which re-runs this job
+      # and plan.
+      - name: Require approval for hook fixes and lock file maintenance
         if: steps.diff.outputs.changed == 'true' && startsWith(github.head_ref, 'renovate/')
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -93,7 +92,7 @@ jobs:
               | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED") | .state' \
             | tail -n 1)"
           if [[ ${state} != APPROVED ]]; then
-            echo "::error::A hook fix or lock file maintenance would run with plan's credentials."
+            echo "::error::Hook fixes and lock file maintenance need approval to plan."
             echo "::notice::Read the changes, then approve ${HEAD_SHA} to run the plan."
             exit 1
           fi

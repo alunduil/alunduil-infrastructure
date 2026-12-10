@@ -60,23 +60,23 @@
       "allowedVersions": "<3.15"
     },
     {
-      "description": "The devcontainer and CI must run the same mise, so one pull request bumps every pin. The plan runs mise too, so it must not merge on a plan older than main",
+      "description": "The devcontainer and CI must run the same mise, so one pull request bumps every pin. The plan runs mise, and a plan older than main can't show what a merge applies",
       "matchDepNames": ["mise", "jdxcode/mise"],
       "groupName": "mise",
       "rebaseWhen": "auto"
     },
     {
-      "description": "terraform-plan.yml's plan gates the merge, so an update it plans must not merge on a plan older than main. Renovate takes rebaseWhen from a branch's first upgrade alone, so this rule can't pick out the files that reach the plan",
+      "description": "A plan older than main can't show what a merge applies. Renovate reads rebaseWhen from only one of a branch's updates, so a rule for the plan's files alone could miss",
       "matchManagers": ["github-actions"],
       "rebaseWhen": "auto"
     },
     {
-      "description": "Bootstrap runs the Terraform that mise pins, CI never plans bootstrap, and a newer Terraform can write state that an older one can't read",
+      "description": "Bootstrap runs this Terraform, and CI never plans bootstrap. A newer Terraform can write state that an older one can't read",
       "matchDepNames": ["terraform", "hashicorp/terraform"],
       "automerge": false
     },
     {
-      "description": "terraform/truenas/ applies only through just truenas, so merging changes nothing on the box. Its own branch keeps this hold off the same provider's update elsewhere",
+      "description": "terraform/truenas/ applies only through just truenas, so merging changes nothing on the box. A separate branch lets the same provider's update merge elsewhere",
       "matchFileNames": ["terraform/truenas/**"],
       "additionalBranchPrefix": "truenas-",
       "automerge": false
@@ -88,7 +88,7 @@
       "automerge": false
     },
     {
-      "description": "Lock file maintenance that reaches the plan merges only when the admin approves its head commit and terraform-plan.yml confirms its plan changes nothing. Keep this rule last so it overrides every hold above",
+      "description": "If lock file maintenance reaches the plan, terraform-plan.yml requires the admin's approval and a plan that changes nothing. Keep this rule last so it overrides every hold above",
       "matchUpdateTypes": ["lockFileMaintenance"],
       "automerge": true
     }
