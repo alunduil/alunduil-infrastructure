@@ -125,7 +125,7 @@ flowchart LR
   other --> job
 
   pr -->|"plan runs the branch's script"| p2
-  branch -->|"plan runs it once the admin approves"| p2
+  branch -->|"plan runs updates, and hook fixes once approved"| p2
   infra -->|"terraform-apply.yml runs"| p3
   infra -->|"Hourly job reads, #1069"| c13
   job --> tokens
@@ -188,20 +188,15 @@ credentials. CI plan still holds Grafana stack Admin (C-06) and the Git Sync
 App (C-10).
 
 Renovate updates bring third-party code, so a moved tag or a compromised
-release reaches those credentials with no compromise at Mend. Until the admin
-approves an update's head commit, `Detect Terraform changes` keeps plan from
-running it.
+release reaches those credentials with no compromise at Mend ([accepted
+risk](#why-plan-runs-updates-unreviewed)). For any commit that Renovate didn't
+make, `Detect Terraform changes` keeps plan from running the branch until the
+admin approves its head commit.
 
-Hook-fix commits cross this boundary without review, and neither of these
-controls stops them:
-
-- Required checks don't inspect who wrote a commit or what it means. They also
-  match by name, so an App that can report checks, such as Codecov (P-9), could
-  satisfy one (#429).
-- `renovate.json` holds back updates to the Terraform configuration and to the
-  local actions and scripts that `terraform-apply.yml` runs. It judges only the
-  files Renovate's upgrade changes, so it doesn't hold a later commit on the
-  branch.
+Hook-fix commits that don't reach plan cross this boundary without review, and
+required checks don't stop them. Required checks don't inspect who wrote a
+commit or what it means. They also match by name, so an App that can report
+checks, such as Codecov (P-9), could satisfy one (#429).
 
 ### Tagging
 
@@ -242,6 +237,17 @@ role's ruleset bypass exempts a classic token such as C-13 ([not
 established](../reference/release-control-behaviour.md#not-established)). Any
 merge to `main` reaches C-13, because the hourly job runs its script from
 `main`, and no review hold covers that script.
+
+## Why plan runs updates unreviewed
+
+A tampered release that nobody reports within three days can use CI plan's
+credentials unattended. If its plan changes nothing, it merges and can use the
+write credentials of `terraform-apply.yml` too. Lock file maintenance skips
+Renovate's release-age wait, so a tampered provider in it needs no three days.
+A reviewer sees only a version number, so approval wouldn't stop either one.
+
+A plan that changes a resource stops the merge. That catches a broken update,
+not a tampered one.
 
 ## Why Renovate and the Claude App are accepted
 

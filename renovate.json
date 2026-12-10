@@ -65,31 +65,24 @@
       "groupName": "mise"
     },
     {
-      "description": "Provider and Terraform updates change every later plan, bootstrap's included",
-      "matchManagers": ["terraform"],
+      "description": "terraform-plan.yml's plan gates the merge, so an update it plans must not merge on a plan older than main. Renovate takes rebaseWhen from a branch's first upgrade alone, so this rule can't pick out the files that reach the plan",
+      "matchManagers": ["github-actions"],
+      "rebaseWhen": "auto"
+    },
+    {
+      "description": "mise runs in the plan, so its update must not merge on a plan older than main either",
+      "matchDepNames": ["mise", "jdxcode/mise", "jdx/mise"],
+      "rebaseWhen": "auto"
+    },
+    {
+      "description": "Bootstrap runs the Terraform that mise pins, CI never plans bootstrap, and a newer Terraform can write state that an older one can't read",
+      "matchDepNames": ["terraform", "hashicorp/terraform"],
       "automerge": false
     },
     {
-      "description": "Bootstrap runs the Terraform mise pins, and CI never plans bootstrap",
-      "matchManagers": ["mise"],
-      "matchDepNames": ["terraform"],
-      "automerge": false
-    },
-    {
-      "description": "Merging a change to these terraform-apply.yml paths applies it. One matching file holds the whole pull request, because Renovate automerges a branch only when every upgrade in it qualifies. terraform-plan.yml gates two kinds of update instead: GitHub-owned actions in these paths, and the apply paths terraform-apply.yml, mise.toml, and mise.lock. Such an update automerges once the admin approves its head commit and the plan changes nothing. Plan runs every action that terraform-apply.yml uses, at the same pin. An update that changes only tools outside PLAN_TOOLS skips the plan and automerges",
-      "matchPackageNames": ["!actions/**"],
-      "matchFileNames": [
-        "terraform/alunduil/**",
-        "terraform/modules/**",
-        ".github/actions/mise/**",
-        ".github/actions/terraform-providers/**",
-        "scripts/export-terraform-credentials.sh"
-      ],
-      "automerge": false
-    },
-    {
-      "description": "terraform/truenas/ applies only through just truenas, so merging changes nothing on the box",
+      "description": "terraform/truenas/ applies only through just truenas, so merging changes nothing on the box. Its own branch keeps this hold off the same provider's update elsewhere",
       "matchFileNames": ["terraform/truenas/**"],
+      "additionalBranchPrefix": "truenas-",
       "automerge": false
     },
     {

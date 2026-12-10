@@ -29,10 +29,8 @@ jobs:
   # filtering inside it would hold every pull request behind an in-flight
   # apply.
   #
-  # This job runs its script from the base commit, so neither an update under
-  # review nor the hook-fix App's edit to it can change its result. An
-  # actions/checkout update still runs here before review, and that risk is
-  # accepted.
+  # This job runs its scripts from the base commit, so neither an update nor
+  # the hook-fix App's edit to them can change its result.
   changes:
     name: Detect Terraform changes
     runs-on: ubuntu-26.04
@@ -72,22 +70,29 @@ jobs:
           fi
           echo "changed=${changed}" >> "$GITHUB_OUTPUT"
 
-      # Plan runs an update's actions, tools, and providers with plan's
-      # credentials. Approving starts pull-request-review.yml, which re-runs
-      # this job and plan.
-      - name: Hold a Renovate update until the admin approves it
+      # Plan runs the branch's code with plan's credentials. Renovate's own
+      # commits may reach them, but a hook fix waits. Approving starts
+      # pull-request-review.yml, which re-runs this job and plan.
+      - name: Hold a hook fix until the admin approves it
         if: steps.diff.outputs.changed == 'true' && startsWith(github.head_ref, 'renovate/')
         env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           OWNER: ${{ github.repository_owner }}
         run: |
+          comparison="${RUNNER_TEMP}/comparison.json"
+          gh api "repos/${GITHUB_REPOSITORY}/compare/${BASE_SHA}...${HEAD_SHA}" > "${comparison}"
+          if scripts/check-renovate-commits.sh "${comparison}"; then
+            exit 0
+          fi
+
           state="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}/reviews" \
             --jq '.[] | select(.user.login == env.OWNER and .commit_id == env.HEAD_SHA)
               | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED") | .state' \
             | tail -n 1)"
           if [[ ${state} != APPROVED ]]; then
-            echo "::error::This update's code would run with plan's credentials."
-            echo "::notice::Read the update, then approve ${HEAD_SHA} to run the plan."
+            echo "::error::Commits that Renovate didn't make would run with plan's credentials."
+            echo "::notice::Read those commits, then approve ${HEAD_SHA} to run the plan."
             exit 1
           fi
 
