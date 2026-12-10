@@ -1,0 +1,32 @@
+---
+# SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
+# SPDX-License-Identifier: MIT
+
+name: Weekly
+
+# On-the-hour schedules queue behind platform peak load.
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+      timezone: Europe/London
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  # Dev container features float on major tags, so the build can break without
+  # a commit here.
+  devcontainer-rebuild:
+    name: Rebuild the devcontainer
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/smoke-test-devcontainer

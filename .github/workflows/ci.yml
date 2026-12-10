@@ -185,6 +185,40 @@ jobs:
           --extra-vars ansible_connection=community.docker.docker
           --extra-vars ansible_host=ansible-stand-in
 
+  devcontainer:
+    name: Build the devcontainer
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      # Fetches HEAD's first parent, which is the base branch on a pull
+      # request and the previous commit on a push to main.
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # `Check CI results` fails a pull request on a skipped job, so this job
+      # always runs and skips its build step instead. A diff that errors
+      # counts as a change.
+      - name: Detect devcontainer changes
+        id: diff
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- \
+            .devcontainer .mise mise.toml mise.lock .pre-commit-config.yaml \
+            .github/actions/smoke-test-devcontainer \
+            github/projects justfile scripts
+          then
+            echo "::notice::Nothing the devcontainer check covers changed."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the devcontainer and run checks in it
+        if: steps.diff.outputs.changed == 'true'
+        uses: ./.github/actions/smoke-test-devcontainer
+
   # daily.yml runs actions/stale only on a schedule, so a breaking release
   # has to fail here first.
   stale-pull-requests-preview:
@@ -217,6 +251,7 @@ jobs:
       - bats
       - terraform-test
       - ansible-check
+      - devcontainer
       - dependency-review
       - stale-pull-requests-preview
     if: always()

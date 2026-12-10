@@ -97,12 +97,6 @@
       "automerge": false
     },
     {
-      "description": "Only devcontainer.yml runs this action, and its paths filter keeps that check optional, so a broken major would pass every required check",
-      "matchDepNames": ["devcontainers/ci"],
-      "matchUpdateTypes": ["major"],
-      "automerge": false
-    },
-    {
       "description": "Lock file maintenance merges only when terraform-plan.yml confirms its plan changes nothing. Keep this rule last so it overrides every hold above",
       "matchUpdateTypes": ["lockFileMaintenance"],
       "automerge": true
