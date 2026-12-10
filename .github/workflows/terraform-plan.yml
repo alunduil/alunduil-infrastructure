@@ -84,8 +84,7 @@ jobs:
         run: |
           comparison="${RUNNER_TEMP}/comparison.json"
           gh api "repos/${GITHUB_REPOSITORY}/compare/${BASE_SHA}...${HEAD_SHA}" > "${comparison}"
-          if [[ ${GITHUB_HEAD_REF} != *lock-file-maintenance* ]] \
-            && scripts/check-renovate-commits.sh "${comparison}"; then
+          if scripts/check-unattended-plan.sh "${GITHUB_HEAD_REF}" "${comparison}"; then
             exit 0
           fi
 
