@@ -59,7 +59,7 @@ repos:
       - id: ansible-lint
         args: [ansible/]
         language: python
-        additional_dependencies: [ansible-core==2.22.0]
+        additional_dependencies: [ansible-core==2.22.1]
         always_run: false
         files: ^ansible/
 
