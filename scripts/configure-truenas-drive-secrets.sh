@@ -2,10 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
 #
-# Populates TrueNAS's Google Drive credential (C-16) in the Secret Manager
-# shells terraform/bootstrap/truenas.tf declares: the OAuth client's ID and
-# secret, then a token from a browser consent that `rclone authorize` runs.
-# Supplying TRUENAS_DRIVE_CLIENT_ID or TRUENAS_DRIVE_CLIENT_SECRET rotates the
+# Stores TrueNAS's Google Drive credential (C-16) in Secret Manager: the OAuth
+# client's ID and secret, then the token from a browser consent. Supplying TRUENAS_DRIVE_CLIENT_ID or TRUENAS_DRIVE_CLIENT_SECRET rotates the
 # client; TRUENAS_DRIVE_REAUTHORIZE=1 replaces only the token.
 
 set -euo pipefail
@@ -29,9 +27,8 @@ check_client_secret() {
   printf '%s' "${1}"
 }
 
-# rclone prints the token between these markers and its progress around them.
-# The progress goes to stderr so the operator sees the consent link; only the
-# token reaches stdout.
+# rclone surrounds the token with progress output, which includes the consent
+# link the operator has to see.
 extract_token() {
   awk '
     /^Paste the following into your remote machine --->$/ { grab = 1; next }
@@ -52,8 +49,8 @@ stored() {
     --project "${PROJECT_ID}"
 }
 
-# The client reaches rclone through its environment, not its arguments, so the
-# secret stays out of the process list. An empty value would let rclone fall
+# The environment, unlike the arguments, keeps the secret out of the process
+# list. An empty value would let rclone fall
 # back to its own client, whose token TrueNAS can't refresh.
 authorize() {
   local id secret
@@ -69,7 +66,7 @@ rotating_client() {
 }
 
 # A client ID and secret only work as a pair, so a rotation supplies both.
-# Supplying one would leave the new client beside the old client's token.
+# Supplying one would pair the new client with the old client's token.
 check_rotation() {
   ! rotating_client \
     || [[ -n ${TRUENAS_DRIVE_CLIENT_ID:-} && -n ${TRUENAS_DRIVE_CLIENT_SECRET:-} ]] \
@@ -125,7 +122,8 @@ check_rotation
 ensure_secret "${NAME_PREFIX}-client-id" "TrueNAS Google Drive OAuth client ID" \
   "${TRUENAS_DRIVE_CLIENT_ID:-}" check_client_id
 
-# Hide only the secret's answer: lib/secret-manager.sh reads it through this.
+# Hides the client secret as it's typed. Defined after the client ID prompt,
+# which stays visible.
 read_answer() {
   local value
   read -r -s -p "${1} (input hidden, Enter to skip): " value

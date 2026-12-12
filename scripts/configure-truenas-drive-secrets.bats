@@ -10,8 +10,8 @@ setup() {
   source "${BATS_TEST_DIRNAME}/configure-truenas-drive-secrets.sh"
   unset TRUENAS_DRIVE_CLIENT_ID TRUENAS_DRIVE_CLIENT_SECRET TRUENAS_DRIVE_REAUTHORIZE
 
-  # Every secret reads as stored. The sourced script calls this stub, and the
-  # linter can't follow that.
+  # Every secret reads as stored. The linter can't see that the sourced script
+  # calls this.
   # shellcheck disable=SC2329
   secret_is_populated() { return 0; }
 
@@ -86,7 +86,7 @@ Paste the following into your remote machine --->
 }
 
 @test "an unreadable client stops before rclone runs" {
-  # Reached only through authorize; the linter can't follow that.
+  # The linter can't see that authorize calls these.
   # shellcheck disable=SC2329
   stored() { return 1; }
   run authorize

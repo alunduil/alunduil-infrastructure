@@ -3,10 +3,9 @@
 
 # Configure TrueNAS's Google Drive credential
 
-TrueNAS's Cloud Sync tasks reach Google Drive through C-16, an OAuth grant
-to a client in the `alunduil` Google Cloud project. Follow this guide to
-create that client, authorize it, and give it to TrueNAS. Run it again
-when the grant stops working.
+TrueNAS's Cloud Sync tasks reach Google Drive through an OAuth client in
+the `alunduil` Google Cloud project. Set the client up once. When the
+grant stops working, repeat the last two sections.
 
 ## Prerequisites
 
@@ -16,9 +15,9 @@ when the grant stops working.
 
 ## Create the client
 
-Google offers no API for creating OAuth clients, so this step happens in
-the Cloud console. An app left in Testing expires its grants after seven
-days, so publish it.
+Google allows creating OAuth clients only in the Cloud console. An app
+left in Testing expires its grants after seven days, so step 2 publishes
+it.
 
 1. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview?project=alunduil).
 2. Under **Audience**, select **Publish app** and confirm, so the
@@ -36,8 +35,8 @@ just configure-truenas-drive
 ```
 
 Paste the client ID and secret at the prompts, then approve access in the
-browser that opens. Google warns that it hasn't verified the app; continue
-past the warning, since you own the app.
+browser that opens. Continue past Google's warning that it hasn't
+verified the app, since the app is yours.
 
 To replace the client, supply both values:
 
@@ -71,5 +70,5 @@ TRUENAS_DRIVE_REAUTHORIZE=1 just configure-truenas-drive
 4. Run a Cloud Sync task that uses the credential, and confirm it
    succeeds.
 
-Revoke the previous grant at
-<https://myaccount.google.com/connections> once the task succeeds.
+Once the task succeeds, revoke the previous grant at
+<https://myaccount.google.com/connections>.
