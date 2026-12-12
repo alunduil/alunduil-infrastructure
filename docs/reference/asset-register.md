@@ -447,7 +447,8 @@ Google Cloud's other credentials.
 
 ### C-16: Google Drive credential
 
-- Kind: OAuth grant
+- Kind: OAuth grant through a Google OAuth client, desktop app, in
+  A-07. Not agentic
 - Scope: Drive read and write
 - Consumer: A-01's Cloud Sync tasks
 - Grants: P-4
