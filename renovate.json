@@ -71,11 +71,6 @@
       "rebaseWhen": "auto"
     },
     {
-      "description": "Bootstrap runs this Terraform, and CI never plans bootstrap. A newer Terraform can write state that an older one can't read",
-      "matchDepNames": ["terraform", "hashicorp/terraform"],
-      "automerge": false
-    },
-    {
       "description": "terraform/truenas/ applies only through just truenas, so merging changes nothing on the box. A separate branch lets the same provider's update merge elsewhere",
       "matchFileNames": ["terraform/truenas/**"],
       "additionalBranchPrefix": "truenas-",
