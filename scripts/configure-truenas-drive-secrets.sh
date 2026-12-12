@@ -52,17 +52,28 @@ stored() {
 }
 
 # The client reaches rclone through its environment, not its arguments, so the
-# secret stays out of the process list.
+# secret stays out of the process list. An empty value would let rclone fall
+# back to its own client, whose token TrueNAS can't refresh.
 authorize() {
   local id secret
-  id="$(stored client-id)"
-  secret="$(stored client-secret)"
+  id="$(stored client-id)" || return
+  secret="$(stored client-secret)" || return
+  [[ -n ${id} && -n ${secret} ]] || die "the stored client is empty"
   RCLONE_DRIVE_CLIENT_ID="${id}" RCLONE_DRIVE_CLIENT_SECRET="${secret}" \
     rclone authorize drive | extract_token
 }
 
-# A grant belongs to the client that requested it, so a new client needs a new
-# token.
+# A client ID and secret only work as a pair, so a rotation supplies both.
+# Supplying one would leave the new client beside the old client's token.
+check_rotation() {
+  [[ -z ${TRUENAS_DRIVE_CLIENT_ID:-} && -z ${TRUENAS_DRIVE_CLIENT_SECRET:-} ]] \
+    || [[ -n ${TRUENAS_DRIVE_CLIENT_ID:-} && -n ${TRUENAS_DRIVE_CLIENT_SECRET:-} ]] \
+    || die "set TRUENAS_DRIVE_CLIENT_ID and TRUENAS_DRIVE_CLIENT_SECRET together"
+}
+
+# A new client needs a new token, since a grant belongs to the client that
+# requested it.
+
 needs_token() {
   [[ ${TRUENAS_DRIVE_REAUTHORIZE:-} == 1 ]] \
     || [[ -n ${TRUENAS_DRIVE_CLIENT_ID:-}${TRUENAS_DRIVE_CLIENT_SECRET:-} ]] \
@@ -81,6 +92,9 @@ ensure_token() {
     return 0
   fi
 
+  command -v rclone >/dev/null || die "rclone not found in PATH"
+  command -v jq >/dev/null || die "jq not found in PATH"
+
   echo "Approve Drive access for the TrueNAS backups in the browser that opens." >&2
   local token
   token="$(authorize)"
@@ -98,8 +112,7 @@ if [[ ${BASH_SOURCE[0]} != "${0}" ]]; then
 fi
 
 command -v gcloud >/dev/null || die "gcloud CLI not found in PATH"
-command -v rclone >/dev/null || die "rclone not found in PATH"
-command -v jq >/dev/null || die "jq not found in PATH"
+check_rotation
 
 ensure_secret truenas-google-drive-client-id "TrueNAS Google Drive OAuth client ID" \
   "${TRUENAS_DRIVE_CLIENT_ID:-}" check_client_id

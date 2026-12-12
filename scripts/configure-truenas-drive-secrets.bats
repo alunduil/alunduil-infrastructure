@@ -69,3 +69,36 @@ Paste the following into your remote machine --->
   TRUENAS_DRIVE_REAUTHORIZE=1 run needs_token
   [[ ${status} -eq 0 ]]
 }
+
+@test "a rotation supplying only the client ID is rejected" {
+  TRUENAS_DRIVE_CLIENT_ID=new.apps.googleusercontent.com run check_rotation
+  [[ ${status} -eq 1 ]]
+  [[ ${output} == *"together"* ]]
+}
+
+@test "a rotation supplying both client values passes" {
+  TRUENAS_DRIVE_CLIENT_ID=new.apps.googleusercontent.com TRUENAS_DRIVE_CLIENT_SECRET=s \
+    run check_rotation
+  [[ ${status} -eq 0 ]]
+}
+
+@test "an unreadable client stops before rclone runs" {
+  # Reached only through authorize; the linter can't follow that.
+  # shellcheck disable=SC2329
+  stored() { return 1; }
+  # shellcheck disable=SC2329
+  rclone() { echo "rclone ran"; }
+  run authorize
+  [[ ${status} -ne 0 ]]
+  [[ ${output} != *"rclone ran"* ]]
+}
+
+@test "an empty client stops before rclone runs" {
+  # shellcheck disable=SC2329
+  stored() { :; }
+  # shellcheck disable=SC2329
+  rclone() { echo "rclone ran"; }
+  run authorize
+  [[ ${status} -eq 1 ]]
+  [[ ${output} == *"the stored client is empty"* ]]
+}
