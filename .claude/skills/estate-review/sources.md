@@ -68,7 +68,9 @@ RUNNING and WAITING), `query_pools`, `get_scrub_status`, `query_apps`,
 - The MCP server has no cloud-sync or rsync configuration reader. Job error
   strings are the evidence; the per-task log in the UI holds the detail.
 - A `Software NMI` IPMI alert within minutes of a boot marks a reboot. One
-  with no reboot near it is the hang warning.
+  with no reboot near it is the hang warning. Date each NMI alert by its
+  creation time: every NMI alert carries the same `last_occurrence`, the
+  time TrueNAS last re-read the IPMI event log.
 - Certificates: report the `truenas-acme-cert` expiry from its alerts.
 
 ## Grafana Cloud
