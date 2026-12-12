@@ -14,6 +14,10 @@ setup() {
   # linter can't follow that.
   # shellcheck disable=SC2329
   secret_is_populated() { return 0; }
+
+  # Lets a test see whether the consent would have started.
+  # shellcheck disable=SC2329
+  rclone() { echo "rclone ran"; }
 }
 
 @test "a Google client ID passes through unchanged" {
@@ -27,14 +31,13 @@ setup() {
   [[ ${output} == *"must end in .apps.googleusercontent.com"* ]]
 }
 
-@test "a token carrying a refresh token passes through unchanged" {
-  token='{"access_token":"a","refresh_token":"r","expiry":"2026-12-12T00:00:00Z"}'
-  result="$(check_token "${token}")"
-  [[ ${result} == "${token}" ]]
+@test "a token carrying a refresh token is accepted" {
+  run require_refresh_token '{"access_token":"a","refresh_token":"r","expiry":"2026-12-12T00:00:00Z"}'
+  [[ ${status} -eq 0 ]]
 }
 
 @test "a token without a refresh token is rejected" {
-  run check_token '{"access_token":"a","expires_in":3599}'
+  run require_refresh_token '{"access_token":"a","expires_in":3599}'
   [[ ${status} -eq 1 ]]
   [[ ${output} == *"no refresh token"* ]]
 }
@@ -86,8 +89,6 @@ Paste the following into your remote machine --->
   # Reached only through authorize; the linter can't follow that.
   # shellcheck disable=SC2329
   stored() { return 1; }
-  # shellcheck disable=SC2329
-  rclone() { echo "rclone ran"; }
   run authorize
   [[ ${status} -ne 0 ]]
   [[ ${output} != *"rclone ran"* ]]
@@ -96,8 +97,6 @@ Paste the following into your remote machine --->
 @test "an empty client stops before rclone runs" {
   # shellcheck disable=SC2329
   stored() { :; }
-  # shellcheck disable=SC2329
-  rclone() { echo "rclone ran"; }
   run authorize
   [[ ${status} -eq 1 ]]
   [[ ${output} == *"the stored client is empty"* ]]

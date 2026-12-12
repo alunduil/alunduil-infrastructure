@@ -16,13 +16,15 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/secret-manager.sh"
 # shellcheck disable=SC2034 # read by lib/secret-manager.sh
 SETUP_DOC="docs/how-to/configure-truenas-google-drive.md"
 
+NAME_PREFIX="truenas-google-drive"
+
 check_client_id() {
   [[ ${1} == *.apps.googleusercontent.com ]] \
     || die "the client ID must end in .apps.googleusercontent.com"
   printf '%s' "${1}"
 }
 
-check_no_whitespace() {
+check_client_secret() {
   [[ ${1} != *[[:space:]]* ]] || die "the client secret must not contain whitespace"
   printf '%s' "${1}"
 }
@@ -40,14 +42,13 @@ extract_token() {
 }
 
 # Without a refresh token, the syncs stop when the first access token expires.
-check_token() {
+require_refresh_token() {
   jq -e '.refresh_token | type == "string" and length > 0' <<<"${1}" >/dev/null 2>&1 \
     || die "rclone returned no refresh token"
-  printf '%s' "${1}"
 }
 
 stored() {
-  gcloud secrets versions access latest --secret "truenas-google-drive-${1}" \
+  gcloud secrets versions access latest --secret "${NAME_PREFIX}-${1}" \
     --project "${PROJECT_ID}"
 }
 
@@ -63,32 +64,39 @@ authorize() {
     rclone authorize drive | extract_token
 }
 
+rotating_client() {
+  [[ -n ${TRUENAS_DRIVE_CLIENT_ID:-}${TRUENAS_DRIVE_CLIENT_SECRET:-} ]]
+}
+
 # A client ID and secret only work as a pair, so a rotation supplies both.
 # Supplying one would leave the new client beside the old client's token.
 check_rotation() {
-  [[ -z ${TRUENAS_DRIVE_CLIENT_ID:-} && -z ${TRUENAS_DRIVE_CLIENT_SECRET:-} ]] \
+  ! rotating_client \
     || [[ -n ${TRUENAS_DRIVE_CLIENT_ID:-} && -n ${TRUENAS_DRIVE_CLIENT_SECRET:-} ]] \
     || die "set TRUENAS_DRIVE_CLIENT_ID and TRUENAS_DRIVE_CLIENT_SECRET together"
 }
 
+client_is_stored() {
+  secret_is_populated "${NAME_PREFIX}-client-id" \
+    && secret_is_populated "${NAME_PREFIX}-client-secret"
+}
+
 # A new client needs a new token, since a grant belongs to the client that
 # requested it.
-
 needs_token() {
   [[ ${TRUENAS_DRIVE_REAUTHORIZE:-} == 1 ]] \
-    || [[ -n ${TRUENAS_DRIVE_CLIENT_ID:-}${TRUENAS_DRIVE_CLIENT_SECRET:-} ]] \
-    || ! secret_is_populated truenas-google-drive-token
+    || rotating_client \
+    || ! secret_is_populated "${NAME_PREFIX}-token"
 }
 
 ensure_token() {
-  needs_token || {
-    echo "truenas-google-drive-token already set."
+  if ! needs_token; then
+    echo "${NAME_PREFIX}-token already set."
     return 0
-  }
+  fi
 
-  if ! secret_is_populated truenas-google-drive-client-id \
-    || ! secret_is_populated truenas-google-drive-client-secret; then
-    echo "Leaving truenas-google-drive-token empty until the client is stored; see ${SETUP_DOC}" >&2
+  if ! client_is_stored; then
+    echo "Leaving ${NAME_PREFIX}-token empty until the client is stored; see ${SETUP_DOC}" >&2
     return 0
   fi
 
@@ -98,8 +106,8 @@ ensure_token() {
   echo "Approve Drive access for the TrueNAS backups in the browser that opens." >&2
   local token
   token="$(authorize)"
-  token="$(check_token "${token}")"
-  printf '%s' "${token}" | add_secret_version truenas-google-drive-token
+  require_refresh_token "${token}"
+  printf '%s' "${token}" | add_secret_version "${NAME_PREFIX}-token"
 
   echo "Stored a new token. Update TrueNAS's credential; see ${SETUP_DOC}" >&2
 }
@@ -114,9 +122,10 @@ fi
 command -v gcloud >/dev/null || die "gcloud CLI not found in PATH"
 check_rotation
 
-ensure_secret truenas-google-drive-client-id "TrueNAS Google Drive OAuth client ID" \
+ensure_secret "${NAME_PREFIX}-client-id" "TrueNAS Google Drive OAuth client ID" \
   "${TRUENAS_DRIVE_CLIENT_ID:-}" check_client_id
 
+# Hide only the secret's answer: lib/secret-manager.sh reads it through this.
 read_answer() {
   local value
   read -r -s -p "${1} (input hidden, Enter to skip): " value
@@ -124,7 +133,7 @@ read_answer() {
   printf '%s' "${value}"
 }
 
-ensure_secret truenas-google-drive-client-secret "TrueNAS Google Drive OAuth client secret" \
-  "${TRUENAS_DRIVE_CLIENT_SECRET:-}" check_no_whitespace
+ensure_secret "${NAME_PREFIX}-client-secret" "TrueNAS Google Drive OAuth client secret" \
+  "${TRUENAS_DRIVE_CLIENT_SECRET:-}" check_client_secret
 
 ensure_token
