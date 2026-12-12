@@ -453,7 +453,9 @@ Google Cloud's other credentials.
 - Consumer: A-01's Cloud Sync tasks
 - Grants: P-4
 - Created by: Operator
-- Source: `None`
+- Source: [`configure-truenas-google-drive.md`](../how-to/configure-truenas-google-drive.md),
+  stored in the secrets `terraform/bootstrap/truenas.tf` declares
+- Tracked by: #1347
 
 ### C-17: Tailscale auth keys
 

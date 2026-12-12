@@ -29,6 +29,8 @@ scratch or rotating the core credentials.
   [create-grafana-github-app.md](create-grafana-github-app.md).
 - Two Tailscale trust credentials—see
   [create-tailscale-trust-credential.md](create-tailscale-trust-credential.md).
+- TrueNAS's Google Drive OAuth client—see
+  [configure-truenas-google-drive.md](configure-truenas-google-drive.md).
 - `gh` authenticated with the `project` scope: `gh auth refresh -s project`.
 
 ## Run
@@ -85,6 +87,12 @@ to answer without the prompt, or press Enter to defer until the App exists.
 After the apply, [set the webhook
 secret](create-release-gate-github-app.md#set-the-webhook-secret) in the
 App.
+
+It then prompts for TrueNAS's Google Drive OAuth client ID and secret, and
+opens a browser to authorize the client. Later runs skip whatever is
+stored. Press Enter at each prompt to defer until the client exists.
+After a new authorization, [give the credential to
+TrueNAS](configure-truenas-google-drive.md#give-the-credential-to-truenas).
 
 The blog's Pages build needs wiring to the federation once, in
 `blog.alunduil.com`.

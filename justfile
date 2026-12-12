@@ -5,7 +5,7 @@
 # Cloudflare tokens are created by hand, so every run needs a fresh pair — see
 # docs/how-to/bootstrap.md.
 [doc("Manual surface: state bucket → bootstrap layer → App credentials → CI secrets (here, blog.alunduil.com) → Projects v2 board fields.")]
-bootstrap: && configure-hook-fix configure-hook-fix-selftest configure-release-gate projects
+bootstrap: && configure-hook-fix configure-hook-fix-selftest configure-release-gate configure-truenas-drive projects
     scripts/bootstrap-terraform-state.sh
     terraform -chdir=terraform/bootstrap init
     terraform -chdir=terraform/bootstrap apply
@@ -27,6 +27,10 @@ configure-hook-fix-selftest:
 [doc("Store the release gate App's private key in Secret Manager.")]
 configure-release-gate:
     scripts/configure-release-gate-secrets.sh
+
+[doc("Store TrueNAS's Google Drive OAuth client in Secret Manager and authorize it in the browser.")]
+configure-truenas-drive:
+    scripts/configure-truenas-drive-secrets.sh
 
 [doc("Apply the Projects v2 board fields declared in github/projects/*.json.")]
 projects:
