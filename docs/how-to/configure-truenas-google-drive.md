@@ -22,7 +22,9 @@ see the last section.
    select **Publish app** and confirm: grants to an app in Testing
    expire after seven days.
 3. Under **Data Access**, add the scope
-   `https://www.googleapis.com/auth/drive`.
+   `https://www.googleapis.com/auth/drive` and save. Leave the
+   verification fields empty and don't submit the app for verification:
+   an unverified app still serves your own account.
 4. Under **Clients**, create a client of type **Desktop app**, named
    `truenas-cloud-sync`. Leave it non-agentic.
 5. Copy the client ID and the client secret from the dialog that follows.
