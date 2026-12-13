@@ -71,16 +71,19 @@
       "rebaseWhen": "auto"
     },
     {
-      "description": "terraform/truenas/ applies only through just truenas, so merging changes nothing on the box. A separate branch lets the same provider's update merge elsewhere",
-      "matchFileNames": ["terraform/truenas/**"],
-      "additionalBranchPrefix": "truenas-",
+      "description": "These layers apply only through a just recipe the admin runs, and CI never plans them, so merging an update changes nothing and no check exercises it",
+      "matchFileNames": ["terraform/truenas/**", "terraform/bootstrap/**"],
       "automerge": false
     },
     {
-      "description": "terraform/bootstrap/ runs only through just bootstrap, and CI never plans it, so no check exercises its providers. A separate branch lets the same provider's update merge elsewhere",
+      "description": "A separate branch lets the same provider's update merge outside the held layer",
+      "matchFileNames": ["terraform/truenas/**"],
+      "additionalBranchPrefix": "truenas-"
+    },
+    {
+      "description": "A separate branch lets the same provider's update merge outside the held layer",
       "matchFileNames": ["terraform/bootstrap/**"],
-      "additionalBranchPrefix": "bootstrap-",
-      "automerge": false
+      "additionalBranchPrefix": "bootstrap-"
     },
     {
       "description": "Only devcontainer.yml runs this action, and its paths filter keeps that check optional, so a broken major would pass every required check",
