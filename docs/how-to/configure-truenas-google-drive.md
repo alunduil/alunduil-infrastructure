@@ -4,8 +4,9 @@
 # Configure TrueNAS's Google Drive credential
 
 TrueNAS's Cloud Sync tasks reach Google Drive through an OAuth client in
-the `alunduil` Google Cloud project. Set the client up once. When the
-grant stops working, repeat the last two sections.
+the `alunduil` Google Cloud project. Set the client up once, then give
+its credential to TrueNAS. To replace the client or authorize it again,
+see the last section.
 
 ## Prerequisites
 
@@ -15,14 +16,11 @@ grant stops working, repeat the last two sections.
 
 ## Create the client
 
-Google allows creating OAuth clients only in the Cloud console. An app
-left in Testing expires its grants after seven days, so step 2 makes sure
-it's published.
-
 1. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview?project=alunduil).
 2. Under **Audience**, check that the user type is **External** and the
    publishing status reads **In production**. If it reads **Testing**,
-   select **Publish app** and confirm.
+   select **Publish app** and confirm: grants to an app in Testing
+   expire after seven days.
 3. Under **Data Access**, add the scope
    `https://www.googleapis.com/auth/drive`.
 4. Under **Clients**, create a client of type **Desktop app**, named
@@ -39,18 +37,6 @@ Paste the client ID and secret at the prompts, then approve access in the
 browser that opens. Continue past Google's warning that it hasn't verified
 the app, since the app is yours. The command then prints the values for
 TrueNAS.
-
-To replace the client, supply both values:
-
-```sh
-TRUENAS_DRIVE_CLIENT_ID=<id> TRUENAS_DRIVE_CLIENT_SECRET=<secret> just configure-truenas-drive
-```
-
-To authorize the stored client again after the grant is revoked:
-
-```sh
-TRUENAS_DRIVE_REAUTHORIZE=1 just configure-truenas-drive
-```
 
 ## Give the credential to TrueNAS
 
@@ -70,6 +56,22 @@ TRUENAS_DRIVE_REAUTHORIZE=1 just configure-truenas-drive
 
 4. Run a Cloud Sync task that uses the credential, and confirm it
    succeeds.
+5. Revoke the previous grant at
+   <https://myaccount.google.com/connections>.
 
-Once the task succeeds, revoke the previous grant at
-<https://myaccount.google.com/connections>.
+## Replace or reauthorize the client
+
+To replace the client, create a new one as in
+[Create the client](#create-the-client), then supply both values:
+
+```sh
+TRUENAS_DRIVE_CLIENT_ID=<id> TRUENAS_DRIVE_CLIENT_SECRET=<secret> just configure-truenas-drive
+```
+
+To authorize the stored client again after the grant is revoked:
+
+```sh
+TRUENAS_DRIVE_REAUTHORIZE=1 just configure-truenas-drive
+```
+
+Then [give the credential to TrueNAS](#give-the-credential-to-truenas).
