@@ -71,17 +71,17 @@
       "rebaseWhen": "auto"
     },
     {
-      "description": "These layers apply only through a just recipe the admin runs, and CI never plans them, so merging an update changes nothing and no check exercises it",
+      "description": "Only the admin's just run applies these layers, and CI never plans them, so no check exercises an update",
       "matchFileNames": ["terraform/truenas/**", "terraform/bootstrap/**"],
       "automerge": false
     },
     {
-      "description": "A separate branch lets the same provider's update merge outside the held layer",
+      "description": "Its own branch leaves the same provider's update elsewhere free to automerge",
       "matchFileNames": ["terraform/truenas/**"],
       "additionalBranchPrefix": "truenas-"
     },
     {
-      "description": "A separate branch lets the same provider's update merge outside the held layer",
+      "description": "Its own branch leaves the same provider's update elsewhere free to automerge",
       "matchFileNames": ["terraform/bootstrap/**"],
       "additionalBranchPrefix": "bootstrap-"
     },
