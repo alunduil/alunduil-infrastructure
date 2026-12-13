@@ -16,12 +16,13 @@ grant stops working, repeat the last two sections.
 ## Create the client
 
 Google allows creating OAuth clients only in the Cloud console. An app
-left in Testing expires its grants after seven days, so step 2 publishes
-it.
+left in Testing expires its grants after seven days, so step 2 makes sure
+it's published.
 
 1. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview?project=alunduil).
-2. Under **Audience**, select **Publish app** and confirm, so the
-   publishing status reads **In production**.
+2. Under **Audience**, check that the user type is **External** and the
+   publishing status reads **In production**. If it reads **Testing**,
+   select **Publish app** and confirm.
 3. Under **Data Access**, add the scope
    `https://www.googleapis.com/auth/drive`.
 4. Under **Clients**, create a client of type **Desktop app**, named
