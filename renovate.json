@@ -77,6 +77,12 @@
       "automerge": false
     },
     {
+      "description": "terraform/bootstrap/ runs only through just bootstrap, and CI never plans it, so no check exercises its providers. A separate branch lets the same provider's update merge elsewhere",
+      "matchFileNames": ["terraform/bootstrap/**"],
+      "additionalBranchPrefix": "bootstrap-",
+      "automerge": false
+    },
+    {
       "description": "Only devcontainer.yml runs this action, and its paths filter keeps that check optional, so a broken major would pass every required check",
       "matchDepNames": ["devcontainers/ci"],
       "matchUpdateTypes": ["major"],
