@@ -88,9 +88,10 @@ After the apply, [set the webhook
 secret](create-release-gate-github-app.md#set-the-webhook-secret) in the
 App.
 
-It then prompts for TrueNAS's Google Drive OAuth client ID and secret, and
-opens a browser to authorize the client. Later runs skip whatever is
-stored. Press Enter at each prompt to defer until the client exists.
+It then prompts for TrueNAS's Google Drive OAuth client, as the path to
+its JSON file, and opens a browser to authorize the client. Later runs
+skip whatever is stored. Set `TRUENAS_DRIVE_CLIENT_FILE` to answer without
+the prompt, or press Enter to defer until the client exists.
 After a new authorization, it prints the values to [give to
 TrueNAS](configure-truenas-google-drive.md#give-the-credential-to-truenas).
 

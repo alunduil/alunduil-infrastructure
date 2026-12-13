@@ -8,7 +8,8 @@
 setup() {
   # shellcheck source=configure-truenas-drive-secrets.sh disable=SC1091
   source "${BATS_TEST_DIRNAME}/configure-truenas-drive-secrets.sh"
-  unset TRUENAS_DRIVE_CLIENT_ID TRUENAS_DRIVE_CLIENT_SECRET TRUENAS_DRIVE_REAUTHORIZE
+  unset TRUENAS_DRIVE_CLIENT_ID TRUENAS_DRIVE_CLIENT_SECRET TRUENAS_DRIVE_REAUTHORIZE \
+    TRUENAS_DRIVE_CLIENT_FILE
 
   # Every secret reads as stored. The linter can't see that the sourced script
   # calls this.
@@ -123,4 +124,45 @@ Paste the following into your remote machine --->
   run authorize
   [[ ${status} -eq 1 ]]
   [[ ${output} == *"the stored client is empty"* ]]
+}
+
+@test "a Desktop app client's JSON file supplies both values" {
+  file="${BATS_TEST_TMPDIR}/client.json"
+  echo '{"installed":{"client_id":"1-a.apps.googleusercontent.com","client_secret":"s"}}' >"${file}"
+  load_client_file "${file}"
+  [[ ${TRUENAS_DRIVE_CLIENT_ID} == "1-a.apps.googleusercontent.com" ]]
+  [[ ${TRUENAS_DRIVE_CLIENT_SECRET} == "s" ]]
+}
+
+@test "a JSON file for another client type is rejected" {
+  file="${BATS_TEST_TMPDIR}/client.json"
+  echo '{"web":{"client_id":"1-a.apps.googleusercontent.com","client_secret":"s"}}' >"${file}"
+  run load_client_file "${file}"
+  [[ ${status} -eq 1 ]]
+  [[ ${output} == *"not a Desktop app client's JSON file"* ]]
+}
+
+@test "a path at the prompt loads the client from the file" {
+  file="${BATS_TEST_TMPDIR}/client.json"
+  echo '{"installed":{"client_id":"1-a.apps.googleusercontent.com","client_secret":"s"}}' >"${file}"
+  # shellcheck disable=SC2329
+  read_answer() { printf '%s' "${file}"; }
+  ask_for_client 2>/dev/null
+  [[ ${TRUENAS_DRIVE_CLIENT_SECRET} == "s" ]]
+}
+
+@test "a client ID at the prompt leaves the secret to its own prompt" {
+  # shellcheck disable=SC2329
+  read_answer() { printf '%s' "1-a.apps.googleusercontent.com"; }
+  ask_for_client 2>/dev/null
+  [[ ${TRUENAS_DRIVE_CLIENT_ID} == "1-a.apps.googleusercontent.com" ]]
+  [[ -z ${TRUENAS_DRIVE_CLIENT_SECRET:-} ]]
+}
+
+@test "an empty answer at the prompt defers the client" {
+  # shellcheck disable=SC2329
+  read_answer() { :; }
+  ask_for_client 2>/dev/null
+  # shellcheck disable=SC2154 # set by the sourced script
+  [[ ${deferred} == yes ]]
 }

@@ -27,7 +27,7 @@ see the last section.
    an unverified app still serves your own account.
 4. Under **Clients**, create a client of type **Desktop app**, named
    `truenas-cloud-sync`. Leave it non-agentic.
-5. Copy the client ID and the client secret from the dialog that follows.
+5. Download the client's JSON file from the dialog that follows.
 
 ## Store and authorize the client
 
@@ -35,10 +35,11 @@ see the last section.
 just configure-truenas-drive
 ```
 
-Paste the client ID and secret at the prompts, then approve access in the
-browser that opens. Continue past Google's warning that it hasn't verified
+At the first prompt, give the path to the JSON file. Then approve access
+in the browser that opens. Continue past Google's warning that it hasn't verified
 the app, since the app is yours. The command then prints the values for
-TrueNAS.
+TrueNAS. Delete the JSON file afterwards, since it holds the client
+secret.
 
 ## Give the credential to TrueNAS
 
@@ -64,10 +65,10 @@ TrueNAS.
 ## Replace or reauthorize the client
 
 To replace the client, create a new one as in
-[Create the client](#create-the-client), then supply both values:
+[Create the client](#create-the-client), then supply its JSON file:
 
 ```sh
-TRUENAS_DRIVE_CLIENT_ID=<id> TRUENAS_DRIVE_CLIENT_SECRET=<secret> just configure-truenas-drive
+TRUENAS_DRIVE_CLIENT_FILE=<path> just configure-truenas-drive
 ```
 
 To authorize the stored client again after the grant is revoked:

@@ -3,8 +3,10 @@
 # SPDX-License-Identifier: MIT
 #
 # Stores TrueNAS's Google Drive credential (C-16) in Secret Manager: the OAuth
-# client's ID and secret, then the token from a browser consent. Supplying TRUENAS_DRIVE_CLIENT_ID or TRUENAS_DRIVE_CLIENT_SECRET rotates the
-# client; TRUENAS_DRIVE_REAUTHORIZE=1 replaces only the token.
+# client's ID and secret, then the token from a browser consent. Supplying
+# TRUENAS_DRIVE_CLIENT_FILE, or TRUENAS_DRIVE_CLIENT_ID and
+# TRUENAS_DRIVE_CLIENT_SECRET, rotates the client; TRUENAS_DRIVE_REAUTHORIZE=1
+# replaces only the token.
 
 set -euo pipefail
 
@@ -62,6 +64,8 @@ authorize() {
 }
 
 pointer_shown=""
+client_file=""
+deferred=""
 
 # The client can only be created by hand, so the first prompt says where.
 announce_pointer() {
@@ -73,9 +77,36 @@ announce_pointer() {
 The next values belong to TrueNAS's Google Drive OAuth client. Create it as a
 Desktop app client at
 https://console.cloud.google.com/auth/clients?project=${PROJECT_ID}
-following ${SETUP_DOC}, or press Enter at each prompt to defer.
+following ${SETUP_DOC}, or press Enter to defer.
 
 EOF
+}
+
+# Google's download for a Desktop app client nests both values under
+# "installed".
+load_client_file() {
+  command -v jq >/dev/null || die "jq not found in PATH"
+  client_file="$1"
+  TRUENAS_DRIVE_CLIENT_ID="$(jq -er '.installed.client_id' "${1}" 2>/dev/null)" \
+    || die "${1} is not a Desktop app client's JSON file"
+  TRUENAS_DRIVE_CLIENT_SECRET="$(jq -er '.installed.client_secret' "${1}" 2>/dev/null)" \
+    || die "${1} is not a Desktop app client's JSON file"
+}
+
+# Sets globals, so call it directly rather than in a command substitution.
+ask_for_client() {
+  announce_pointer
+  local answer
+  answer="$(read_answer "TrueNAS Google Drive OAuth client ID, or the path to its JSON file")"
+  answer="${answer/#\~/${HOME}}"
+
+  if [[ -z ${answer} ]]; then
+    deferred=yes
+  elif [[ -f ${answer} ]]; then
+    load_client_file "${answer}"
+  else
+    TRUENAS_DRIVE_CLIENT_ID="${answer}"
+  fi
 }
 
 print_for_truenas() {
@@ -152,6 +183,17 @@ fi
 command -v gcloud >/dev/null || die "gcloud CLI not found in PATH"
 check_rotation
 
+if [[ -n ${TRUENAS_DRIVE_CLIENT_FILE:-} ]]; then
+  load_client_file "${TRUENAS_DRIVE_CLIENT_FILE}"
+elif ! rotating_client && ! secret_is_populated "${NAME_PREFIX}-client-id"; then
+  ask_for_client
+fi
+
+if [[ -n ${deferred} ]]; then
+  echo "Leaving the ${NAME_PREFIX} secrets empty; see ${SETUP_DOC}" >&2
+  exit 0
+fi
+
 ensure_secret "${NAME_PREFIX}-client-id" "TrueNAS Google Drive OAuth client ID" \
   "${TRUENAS_DRIVE_CLIENT_ID:-}" check_client_id
 
@@ -168,3 +210,6 @@ ensure_secret "${NAME_PREFIX}-client-secret" "TrueNAS Google Drive OAuth client 
   "${TRUENAS_DRIVE_CLIENT_SECRET:-}" check_client_secret
 
 ensure_token
+
+[[ -z ${client_file} ]] \
+  || echo "Delete ${client_file} now that Secret Manager holds its client secret." >&2
