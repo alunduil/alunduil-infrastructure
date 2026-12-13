@@ -35,8 +35,9 @@ just configure-truenas-drive
 ```
 
 Paste the client ID and secret at the prompts, then approve access in the
-browser that opens. Continue past Google's warning that it hasn't
-verified the app, since the app is yours.
+browser that opens. Continue past Google's warning that it hasn't verified
+the app, since the app is yours. The command then prints the values for
+TrueNAS.
 
 To replace the client, supply both values:
 
@@ -55,9 +56,8 @@ TRUENAS_DRIVE_REAUTHORIZE=1 just configure-truenas-drive
 1. In the TrueNAS web UI, open **Credentials → Backup Credentials**, then
    the Google Drive credential.
 2. Select **Configure manually**.
-3. Print each value and paste it into its field: `client-id` into **OAuth
-   Client ID**, `client-secret` into **OAuth Client Secret**, and `token`
-   into **Access Token**. Then save.
+3. Paste each value `just configure-truenas-drive` printed into the field
+   of the same name, and save. To print the values again:
 
    ```sh
    for field in client-id client-secret token; do

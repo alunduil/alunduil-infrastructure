@@ -61,6 +61,39 @@ authorize() {
     rclone authorize drive | extract_token
 }
 
+pointer_shown=""
+
+# The client can only be created by hand, so the first prompt says where.
+announce_pointer() {
+  [[ -z ${pointer_shown} ]] || return 0
+
+  pointer_shown=yes
+  cat >&2 <<EOF
+
+The next values belong to TrueNAS's Google Drive OAuth client. Create it as a
+Desktop app client at
+https://console.cloud.google.com/auth/clients?project=${PROJECT_ID}
+following ${SETUP_DOC}, or press Enter at each prompt to defer.
+
+EOF
+}
+
+print_for_truenas() {
+  local token="$1" id secret
+  id="$(stored client-id)" || return
+  secret="$(stored client-secret)" || return
+
+  cat <<EOF
+
+Fill TrueNAS's Google Drive credential under Credentials > Backup Credentials >
+Configure manually, then save:
+
+OAuth Client ID:     ${id}
+OAuth Client Secret: ${secret}
+Access Token:        ${token}
+EOF
+}
+
 rotating_client() {
   [[ -n ${TRUENAS_DRIVE_CLIENT_ID:-}${TRUENAS_DRIVE_CLIENT_SECRET:-} ]]
 }
@@ -106,7 +139,7 @@ ensure_token() {
   require_refresh_token "${token}"
   printf '%s' "${token}" | add_secret_version "${NAME_PREFIX}-token"
 
-  echo "Stored a new token. Update TrueNAS's credential; see ${SETUP_DOC}" >&2
+  print_for_truenas "${token}"
 }
 
 # Skip the executable body when sourced (e.g. by

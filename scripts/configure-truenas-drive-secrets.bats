@@ -73,6 +73,29 @@ Paste the following into your remote machine --->
   [[ ${status} -eq 0 ]]
 }
 
+@test "the values for TrueNAS are labelled with its field names" {
+  # shellcheck disable=SC2329
+  stored() { echo "stored-${1}"; }
+  run print_for_truenas '{"refresh_token":"r"}'
+  [[ ${output} == *'OAuth Client ID:     stored-client-id'* ]]
+  [[ ${output} == *'OAuth Client Secret: stored-client-secret'* ]]
+  [[ ${output} == *'Access Token:        {"refresh_token":"r"}'* ]]
+}
+
+@test "an unreadable client prints nothing for TrueNAS" {
+  # shellcheck disable=SC2329
+  stored() { return 1; }
+  run print_for_truenas '{"refresh_token":"r"}'
+  [[ ${status} -ne 0 ]]
+  [[ ${output} != *"Access Token"* ]]
+}
+
+@test "the pointer to the Console shows once" {
+  run bash -c 'source "$1"; announce_pointer; announce_pointer' _ \
+    "${BATS_TEST_DIRNAME}/configure-truenas-drive-secrets.sh"
+  [[ $(grep -c "Desktop app client" <<<"${output}") -eq 1 ]]
+}
+
 @test "a rotation supplying only the client ID is rejected" {
   TRUENAS_DRIVE_CLIENT_ID=new.apps.googleusercontent.com run check_rotation
   [[ ${status} -eq 1 ]]

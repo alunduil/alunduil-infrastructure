@@ -91,7 +91,7 @@ App.
 It then prompts for TrueNAS's Google Drive OAuth client ID and secret, and
 opens a browser to authorize the client. Later runs skip whatever is
 stored. Press Enter at each prompt to defer until the client exists.
-After a new authorization, [give the credential to
+After a new authorization, it prints the values to [give to
 TrueNAS](configure-truenas-google-drive.md#give-the-credential-to-truenas).
 
 The blog's Pages build needs wiring to the federation once, in
