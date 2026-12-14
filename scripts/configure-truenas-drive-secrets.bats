@@ -92,9 +92,11 @@ Paste the following into your remote machine --->
 }
 
 @test "the pointer to the Console shows once" {
-  run bash -c 'source "$1"; announce_pointer; announce_pointer' _ \
-    "${BATS_TEST_DIRNAME}/configure-truenas-drive-secrets.sh"
-  [[ $(grep -c "Desktop app client" <<<"${output}") -eq 1 ]]
+  # In this shell, not a subshell, so the first call's flag reaches the second.
+  announce_pointer 2>"${BATS_TEST_TMPDIR}/first"
+  announce_pointer 2>"${BATS_TEST_TMPDIR}/second"
+  grep -q "Desktop app client" "${BATS_TEST_TMPDIR}/first"
+  [[ ! -s "${BATS_TEST_TMPDIR}/second" ]]
 }
 
 @test "a rotation supplying only the client ID is rejected" {
