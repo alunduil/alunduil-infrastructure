@@ -71,10 +71,19 @@
       "rebaseWhen": "auto"
     },
     {
-      "description": "terraform/truenas/ applies only through just truenas, so merging changes nothing on the box. A separate branch lets the same provider's update merge elsewhere",
-      "matchFileNames": ["terraform/truenas/**"],
-      "additionalBranchPrefix": "truenas-",
+      "description": "Only the admin's just run applies these layers, and CI never plans them, so no check exercises an update",
+      "matchFileNames": ["terraform/truenas/**", "terraform/bootstrap/**"],
       "automerge": false
+    },
+    {
+      "description": "Its own branch leaves the same provider's update elsewhere free to automerge",
+      "matchFileNames": ["terraform/truenas/**"],
+      "additionalBranchPrefix": "truenas-"
+    },
+    {
+      "description": "Its own branch leaves the same provider's update elsewhere free to automerge",
+      "matchFileNames": ["terraform/bootstrap/**"],
+      "additionalBranchPrefix": "bootstrap-"
     },
     {
       "description": "Only devcontainer.yml runs this action, and its paths filter keeps that check optional, so a broken major would pass every required check",
