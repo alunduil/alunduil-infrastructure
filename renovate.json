@@ -92,8 +92,9 @@
       "automerge": false
     },
     {
-      "description": "If lock file maintenance reaches the plan, terraform-plan.yml requires the admin's approval and a plan that changes nothing. Keep this rule last so it overrides every hold above",
+      "description": "If lock file maintenance reaches the plan, terraform-plan.yml requires the admin's approval and a plan that changes nothing. Keep this rule last so it overrides every hold above except the admin-applied layers",
       "matchUpdateTypes": ["lockFileMaintenance"],
+      "matchFileNames": ["!terraform/bootstrap/**", "!terraform/truenas/**"],
       "automerge": true
     }
   ]
