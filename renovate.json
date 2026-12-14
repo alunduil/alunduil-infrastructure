@@ -71,7 +71,7 @@
       "rebaseWhen": "auto"
     },
     {
-      "description": "Only the admin's just run applies these layers, and CI never plans them, so no check exercises an update. Their own branches leave the same provider's update elsewhere free to automerge",
+      "description": "CI never plans these layers, and only `just bootstrap` or `just truenas` applies them, so no check tests an update. Separate branches stop this hold from blocking the same provider's updates in other directories",
       "matchFileNames": ["terraform/truenas/**", "terraform/bootstrap/**"],
       "additionalBranchPrefix": "{{parentDir}}-",
       "automerge": false
@@ -83,7 +83,7 @@
       "automerge": false
     },
     {
-      "description": "If lock file maintenance reaches the plan, terraform-plan.yml requires the admin's approval and a plan that changes nothing. Keep this rule last so it overrides every hold above except the admin-applied layers",
+      "description": "If lock file maintenance reaches the plan, terraform-plan.yml requires the admin's approval and a plan that changes nothing. Keep this rule last so it overrides the holds above, except on the layers that CI never plans",
       "matchUpdateTypes": ["lockFileMaintenance"],
       "matchFileNames": ["!terraform/bootstrap/**", "!terraform/truenas/**"],
       "automerge": true
