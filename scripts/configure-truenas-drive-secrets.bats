@@ -164,7 +164,6 @@ Paste the following into your remote machine --->
 @test "an empty answer at the prompt defers the client" {
   # shellcheck disable=SC2329
   read_answer() { :; }
-  ask_for_client 2>/dev/null
-  # shellcheck disable=SC2154 # set by the sourced script
-  [[ ${deferred} == yes ]]
+  run ask_for_client
+  [[ ${status} -eq 1 ]]
 }

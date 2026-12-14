@@ -35,11 +35,11 @@ see the last section.
 just configure-truenas-drive
 ```
 
-At the first prompt, give the path to the JSON file. Then approve access
-in the browser that opens. Continue past Google's warning that it hasn't verified
-the app, since the app is yours. The command then prints the values for
-TrueNAS. Delete the JSON file afterwards, since it holds the client
-secret.
+At the prompt, give the path to the JSON file. Then approve access in the
+browser that opens. Continue past Google's warning that it hasn't
+verified the app, since the app is yours. The command then prints the
+values for TrueNAS. Delete the JSON file afterwards, since it holds the
+client secret.
 
 ## Give the credential to TrueNAS
 

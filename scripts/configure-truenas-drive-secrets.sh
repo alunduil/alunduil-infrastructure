@@ -65,7 +65,6 @@ authorize() {
 
 pointer_shown=""
 client_file=""
-deferred=""
 
 # The client can only be created by hand, so the first prompt says where.
 announce_pointer() {
@@ -87,13 +86,15 @@ EOF
 load_client_file() {
   command -v jq >/dev/null || die "jq not found in PATH"
   client_file="$1"
+  local wrong_file="${1} is not a Desktop app client's JSON file"
   TRUENAS_DRIVE_CLIENT_ID="$(jq -er '.installed.client_id' "${1}" 2>/dev/null)" \
-    || die "${1} is not a Desktop app client's JSON file"
+    || die "${wrong_file}"
   TRUENAS_DRIVE_CLIENT_SECRET="$(jq -er '.installed.client_secret' "${1}" 2>/dev/null)" \
-    || die "${1} is not a Desktop app client's JSON file"
+    || die "${wrong_file}"
 }
 
 # Sets globals, so call it directly rather than in a command substitution.
+# Fails when the operator defers.
 ask_for_client() {
   announce_pointer
   local answer
@@ -101,7 +102,7 @@ ask_for_client() {
   answer="${answer/#\~/${HOME}}"
 
   if [[ -z ${answer} ]]; then
-    deferred=yes
+    return 1
   elif [[ -f ${answer} ]]; then
     load_client_file "${answer}"
   else
@@ -186,12 +187,10 @@ check_rotation
 if [[ -n ${TRUENAS_DRIVE_CLIENT_FILE:-} ]]; then
   load_client_file "${TRUENAS_DRIVE_CLIENT_FILE}"
 elif ! rotating_client && ! secret_is_populated "${NAME_PREFIX}-client-id"; then
-  ask_for_client
-fi
-
-if [[ -n ${deferred} ]]; then
-  echo "Leaving the ${NAME_PREFIX} secrets empty; see ${SETUP_DOC}" >&2
-  exit 0
+  ask_for_client || {
+    echo "Leaving the ${NAME_PREFIX} secrets empty; see ${SETUP_DOC}" >&2
+    exit 0
+  }
 fi
 
 ensure_secret "${NAME_PREFIX}-client-id" "TrueNAS Google Drive OAuth client ID" \
