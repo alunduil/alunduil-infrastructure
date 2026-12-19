@@ -58,8 +58,8 @@ jobs:
     # yamllint enable rule:line-length
     with:
       hook-runner: prek
-      # terraform_fmt is the only fixing hook that needs a tool neither prek nor
-      # the runner provides.
+      # Of the hooks that fix files, only terraform_fmt needs a tool that prek
+      # and the runner lack.
       setup: scripts/install-terraform.sh
 
   bats:

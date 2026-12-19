@@ -2,9 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt
 # SPDX-License-Identifier: MIT
 #
-# Runs refresh-kcov-checksum.sh on a copy of install-kcov.sh, with curl
-# stubbed to serve the requested URL as the tarball's content. The checksum
-# is therefore right only when the hook downloads the pinned version.
+# The curl stub serves the requested URL as the tarball's content, so the
+# checksum matches only if the hook requests the pinned version.
 
 setup() {
   INSTALLER="${BATS_TEST_TMPDIR}/install-kcov.sh"
@@ -24,7 +23,6 @@ stub_curl() {
   chmod +x "${BATS_TEST_TMPDIR}/bin/curl"
 }
 
-# Set the installer's NAME="..." assignment to VALUE.
 set_pin() {
   local name="$1" value="$2"
   sed -i "s/^${name}=\"[^\"]*\"/${name}=\"${value}\"/" "${INSTALLER}"

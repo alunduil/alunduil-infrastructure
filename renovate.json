@@ -8,7 +8,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Renovate leaves the paired sha256 alone, so a bump fails its checksum until someone refreshes it",
+      "description": "Renovate leaves the paired sha256 alone, so the refresh-kcov-checksum hook updates it",
       "managerFilePatterns": ["/^scripts/install-.*\\.sh$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[a-zA-Z0-9-._]+?) depName=(?<depName>[^\\s]+?)(?: packageName=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?\\s+[A-Za-z0-9_]+?_VERSION=\"(?<currentValue>.+?)\""

@@ -3,12 +3,10 @@
 # SPDX-License-Identifier: MIT
 #
 # Pre-commit hook that keeps KCOV_SHA256 in step with KCOV_VERSION. Renovate
-# updates only the version, and the hook-fix App commits this hook's edit to
+# updates only the version. The hook-fix App then commits this hook's edit to
 # Renovate's branch.
 #
 # Usage: scripts/refresh-kcov-checksum.sh INSTALLER
-# Exits 1 after rewriting INSTALLER, or without touching it when the download
-# fails.
 set -euo pipefail
 
 if [[ $# -ne 1 ]]; then
@@ -30,5 +28,5 @@ if [[ ${TARBALL_SHA256} == "${KCOV_SHA256}" ]]; then
 fi
 
 sed -i "s/^KCOV_SHA256=\"[^\"]*\"/KCOV_SHA256=\"${TARBALL_SHA256}\"/" "${INSTALLER}"
-echo "${0##*/}: set KCOV_SHA256 for kcov ${KCOV_VERSION} in ${INSTALLER}" >&2
+echo "${0##*/}: updated KCOV_SHA256 in ${INSTALLER} to match kcov ${KCOV_VERSION}" >&2
 exit 1
