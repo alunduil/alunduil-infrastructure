@@ -48,14 +48,12 @@ client secret.
 2. Select **Configure manually**.
 3. Paste the **OAuth Client ID** and **OAuth Client Secret** that
    `just configure-truenas-drive` printed.
-4. Below them, select the collapsed **Access Token** row, which reads
-   **Token set**. Replace the whole value with the printed token, and
-   save.
+4. Open the collapsed **Access Token** row, which reads **Token set**.
+   Replace the whole value with the printed token, and save.
 5. Run a Cloud Sync task that uses the credential, and confirm it
    succeeds.
-6. Run the task again more than an hour later. A token from another
-   client can work until it expires, then fails with
-   `unauthorized_client`.
+6. Wait an hour, then run the task again. A token issued to a different
+   client works until it expires, then fails with `unauthorized_client`.
 7. Revoke the previous grant at
    <https://myaccount.google.com/connections>.
 

@@ -124,8 +124,8 @@ OAuth Client ID:     ${id}
 OAuth Client Secret: ${secret}
 Access Token:        ${token}
 
-Access Token is the collapsed row below the client fields that reads "Token
-set". Select it and replace the whole value.
+The Access Token row is collapsed and reads "Token set". Open it and replace
+the whole value.
 EOF
 }
 

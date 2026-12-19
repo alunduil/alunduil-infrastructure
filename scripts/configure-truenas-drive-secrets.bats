@@ -88,7 +88,7 @@ Paste the following into your remote machine --->
   stored() { echo "stored-${1}"; }
   run print_for_truenas '{"refresh_token":"r"}'
   [[ ${status} -eq 0 ]]
-  [[ ${output} == *'collapsed row'*'replace the whole value'* ]]
+  [[ ${output} == *'Access Token row is collapsed'* ]]
 }
 
 @test "an unreadable client prints nothing for TrueNAS" {
