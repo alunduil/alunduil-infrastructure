@@ -123,6 +123,9 @@ Configure manually, then save:
 OAuth Client ID:     ${id}
 OAuth Client Secret: ${secret}
 Access Token:        ${token}
+
+The Access Token row is collapsed and reads "Token set". Open it and replace
+the whole value.
 EOF
 }
 

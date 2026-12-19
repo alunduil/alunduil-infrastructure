@@ -46,21 +46,26 @@ client secret.
 1. In the TrueNAS web UI, open **Credentials → Backup Credentials**, then
    the Google Drive credential.
 2. Select **Configure manually**.
-3. Paste each value `just configure-truenas-drive` printed into the field
-   of the same name, and save. To print the values again:
-
-   ```sh
-   for field in client-id client-secret token; do
-     gcloud secrets versions access latest --project=alunduil \
-       --secret "truenas-google-drive-${field}"
-     echo
-   done
-   ```
-
-4. Run a Cloud Sync task that uses the credential, and confirm it
+3. Paste the **OAuth Client ID** and **OAuth Client Secret** that
+   `just configure-truenas-drive` printed.
+4. Open the collapsed **Access Token** row, which reads **Token set**.
+   Replace the whole value with the printed token, and save.
+5. Run a Cloud Sync task that uses the credential, and confirm it
    succeeds.
-5. Revoke the previous grant at
+6. Wait an hour, then run the task again. A token issued to a different
+   client works until it expires, then fails with `unauthorized_client`.
+7. Revoke the previous grant at
    <https://myaccount.google.com/connections>.
+
+To print the values again:
+
+```sh
+for field in client-id client-secret token; do
+  gcloud secrets versions access latest --project=alunduil \
+    --secret "truenas-google-drive-${field}"
+  echo
+done
+```
 
 ## Replace or reauthorize the client
 

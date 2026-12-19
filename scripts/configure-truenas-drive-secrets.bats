@@ -83,6 +83,14 @@ Paste the following into your remote machine --->
   [[ ${output} == *'Access Token:        {"refresh_token":"r"}'* ]]
 }
 
+@test "the output points to TrueNAS's collapsed token row" {
+  # shellcheck disable=SC2329
+  stored() { echo "stored-${1}"; }
+  run print_for_truenas '{"refresh_token":"r"}'
+  [[ ${status} -eq 0 ]]
+  [[ ${output} == *'Access Token row is collapsed'* ]]
+}
+
 @test "an unreadable client prints nothing for TrueNAS" {
   # shellcheck disable=SC2329
   stored() { return 1; }
