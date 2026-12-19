@@ -47,7 +47,9 @@ client secret.
    the Google Drive credential.
 2. Select **Configure manually**.
 3. Paste each value `just configure-truenas-drive` printed into the field
-   of the same name, and save. To print the values again:
+   of the same name, and save. **Access Token** is a collapsed row below
+   the two client fields that reads **Token set**. Select the row to open
+   it, and replace the whole value. To print the values again:
 
    ```sh
    for field in client-id client-secret token; do
@@ -58,7 +60,9 @@ client secret.
    ```
 
 4. Run a Cloud Sync task that uses the credential, and confirm it
-   succeeds.
+   succeeds. Run it again more than an hour later: a token from another
+   client can work until it expires, then fails with
+   `unauthorized_client`.
 5. Revoke the previous grant at
    <https://myaccount.google.com/connections>.
 
