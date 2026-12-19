@@ -14,7 +14,7 @@ terraform {
     }
     grafana = {
       source  = "grafana/grafana"
-      version = "< 5.3"
+      version = "< 5.4"
     }
     random = {
       source  = "hashicorp/random"
