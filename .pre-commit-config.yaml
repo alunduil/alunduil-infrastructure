@@ -140,6 +140,12 @@ repos:
         pass_filenames: false
         files: ^\.github/
 
+      - id: refresh-kcov-checksum
+        name: refresh kcov checksum
+        entry: scripts/refresh-kcov-checksum.sh
+        language: script
+        files: ^scripts/install-kcov\.sh$
+
       # justfile format and parse check
       - id: just-fmt-check
         name: just --fmt --check
