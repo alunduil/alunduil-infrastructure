@@ -19,7 +19,7 @@ terraform {
     grafana = {
       source = "grafana/grafana"
       # Git Sync (App Platform) provisioning resources landed in 4.28.1.
-      version = "< 5.3"
+      version = "< 5.4"
     }
     tailscale = {
       source  = "tailscale/tailscale"
