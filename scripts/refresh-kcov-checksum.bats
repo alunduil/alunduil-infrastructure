@@ -3,12 +3,15 @@
 # SPDX-License-Identifier: MIT
 #
 # Runs refresh-kcov-checksum.sh on a copy of install-kcov.sh, with curl
-# stubbed to serve the requested URL as the tarball's content. Each version
-# therefore has its own checksum.
+# stubbed to serve the requested URL as the tarball's content. The checksum
+# is therefore right only when the hook downloads the pinned version.
 
 setup() {
   INSTALLER="${BATS_TEST_TMPDIR}/install-kcov.sh"
   cp "${BATS_TEST_DIRNAME}/install-kcov.sh" "${INSTALLER}"
+  set_pin KCOV_VERSION v99
+  V99_SHA256="$(printf '%s' https://github.com/SimonKagstrom/kcov/archive/refs/tags/v99.tar.gz \
+    | sha256sum | cut -d' ' -f1)"
 
   mkdir "${BATS_TEST_TMPDIR}/bin"
   # shellcheck disable=SC2016 # expands in the stub
@@ -21,47 +24,49 @@ stub_curl() {
   chmod +x "${BATS_TEST_TMPDIR}/bin/curl"
 }
 
+# Set the installer's NAME="..." assignment to VALUE.
+set_pin() {
+  local name="$1" value="$2"
+  sed -i "s/^${name}=\"[^\"]*\"/${name}=\"${value}\"/" "${INSTALLER}"
+}
+
+save_expected() {
+  cp "${INSTALLER}" "${BATS_TEST_TMPDIR}/expected"
+}
+
+installer_is_as_expected() {
+  diff "${BATS_TEST_TMPDIR}/expected" "${INSTALLER}"
+}
+
 refresh() {
   run "${BATS_TEST_DIRNAME}/refresh-kcov-checksum.sh" "${INSTALLER}"
 }
 
-set_version() {
-  sed -i "s/^KCOV_VERSION=.*/KCOV_VERSION=\"$1\"/" "${INSTALLER}"
-}
-
-# The checksum the stubbed download gives kcov VERSION.
-checksum_of() {
-  printf '%s' "https://github.com/SimonKagstrom/kcov/archive/refs/tags/$1.tar.gz" \
-    | sha256sum | cut -d' ' -f1
-}
-
-@test "a changed version gets its own checksum, and nothing else changes" {
-  set_version v99
-  sed "s/^KCOV_SHA256=\"[^\"]*\"/KCOV_SHA256=\"$(checksum_of v99)\"/" \
-    "${INSTALLER}" >"${BATS_TEST_TMPDIR}/expected"
+@test "a stale checksum is replaced, and nothing else changes" {
+  set_pin KCOV_SHA256 "${V99_SHA256}"
+  save_expected
+  set_pin KCOV_SHA256 stale
 
   refresh
   [[ ${status} -eq 1 ]]
-  diff "${BATS_TEST_TMPDIR}/expected" "${INSTALLER}"
+  installer_is_as_expected
 }
 
 @test "a matching checksum passes and changes nothing" {
-  set_version v99
-  refresh
-  cp "${INSTALLER}" "${BATS_TEST_TMPDIR}/expected"
+  set_pin KCOV_SHA256 "${V99_SHA256}"
+  save_expected
 
   refresh
   [[ ${status} -eq 0 ]]
-  diff "${BATS_TEST_TMPDIR}/expected" "${INSTALLER}"
+  installer_is_as_expected
 }
 
 @test "a failed download fails and changes nothing" {
-  set_version v99
-  cp "${INSTALLER}" "${BATS_TEST_TMPDIR}/expected"
+  save_expected
   stub_curl 'printf partial; exit 22'
 
   refresh
   [[ ${status} -eq 1 ]]
   [[ ${output} == *"can't download"* ]]
-  diff "${BATS_TEST_TMPDIR}/expected" "${INSTALLER}"
+  installer_is_as_expected
 }

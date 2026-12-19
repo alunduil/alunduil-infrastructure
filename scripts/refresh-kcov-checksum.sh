@@ -20,16 +20,15 @@ INSTALLER="$1"
 # shellcheck source=scripts/install-kcov.sh disable=SC1091
 source "${INSTALLER}"
 
-if ! ACTUAL="$(curl -fsSL --retry 3 "${KCOV_TARBALL_URL}" | sha256sum)"; then
+if ! TARBALL_SHA256="$(curl -fsSL --retry 3 "${KCOV_TARBALL_URL}" | sha256sum | cut -d' ' -f1)"; then
   echo "${0##*/}: can't download ${KCOV_TARBALL_URL}" >&2
   exit 1
 fi
-ACTUAL="${ACTUAL%% *}"
 
-if [[ ${ACTUAL} == "${KCOV_SHA256}" ]]; then
+if [[ ${TARBALL_SHA256} == "${KCOV_SHA256}" ]]; then
   exit 0
 fi
 
-sed -i "s/^KCOV_SHA256=\"[^\"]*\"/KCOV_SHA256=\"${ACTUAL}\"/" "${INSTALLER}"
+sed -i "s/^KCOV_SHA256=\"[^\"]*\"/KCOV_SHA256=\"${TARBALL_SHA256}\"/" "${INSTALLER}"
 echo "${0##*/}: set KCOV_SHA256 for kcov ${KCOV_VERSION} in ${INSTALLER}" >&2
 exit 1
