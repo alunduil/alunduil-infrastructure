@@ -15,7 +15,9 @@ pull request. Several forces shape it:
   a pull request's author approve it. Any review requirement needs a
   bypass for the operator.
 - Renovate has to merge its own green pull requests unattended, while
-  required checks still bind it.
+  required checks still bind it. [ADR
+  0009](0009-hold-only-the-updates-checks-cannot-cover.md) decides which
+  ones.
 - Some repositories have write collaborators, who should be able to merge
   work a code owner approved.
 - Agents work under the operator's login, so whatever lets the operator
@@ -55,8 +57,8 @@ GitHub's automatic merging starts applying ruleset bypasses.
 - A contributor's pull request from a fork needs a code owner's approval,
   and a push after approval needs it again. The operator or an approved
   write collaborator merges it.
-- Renovate merges its own pull requests once their checks pass, on its
-  next run that doesn't push. In #1424's test that took about an hour.
+- Renovate merges a pull request that ADR 0009 doesn't hold once its checks
+  pass, on its next run that doesn't push. In #1424's test that took about an hour.
 - Agents under the operator's login share the admin bypass, and nothing
   tells their merges from the operator's.
 - An agent with its own account fits best as a fork contributor. As a
@@ -67,5 +69,10 @@ GitHub's automatic merging starts applying ruleset bypasses.
   releases about 7 times a day. No Renovate setting fixes this: every
   hold setting returns before the merge step, and x.y.0 releases alone
   still come about twice a day (`alunduil/renovate-config#151`).
-- Renovate is trusted outright, as the [Renovate path threat
-  model](../explanation/threat-model-renovate.md) already accepts.
+- The bypass trusts Renovate itself, as the [Renovate path threat
+  model](../explanation/threat-model-renovate.md) already accepts. It doesn't
+  trust every update: Renovate's configuration and the required checks
+  enforce ADR 0009's holds.
+- Renovate merges a branch that carries the hook-fix bot's commits, because
+  Renovate's configuration counts them as its own. A commit by anyone else
+  stops Renovate, so a code owner has to approve the last push.
