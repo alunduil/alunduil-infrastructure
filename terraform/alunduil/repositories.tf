@@ -67,10 +67,8 @@ locals {
       required_status_checks = {
         ci_results_check = true
         contexts = [
-          # A failed detect job or a rejected approval skips the plan, and a
-          # skipped job passes.
+          # A failed detect job skips the plan, and a skipped job passes.
           "Detect Terraform changes",
-          "Approve running the Terraform plan",
           "Plan Terraform changes",
         ]
         # The admin reads the plan before bypassing these checks.
@@ -87,9 +85,8 @@ locals {
       # branch from reaching the token. Terraform doesn't set the token.
       environments = {
         "project-sync" = { deployment_branches = ["main"] }
-        # Jobs in terraform-plan.yml wait here for the admin. Neither
-        # environment holds secrets, so any ref can use them.
-        "terraform-plan"         = { approval = local.publish_approval }
+        # terraform-plan.yml waits here for the admin. It holds no secrets,
+        # so any ref can use it.
         "terraform-plan-changes" = { approval = local.publish_approval }
       }
       allowed_action_patterns = ["devcontainers/ci@*"]

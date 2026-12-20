@@ -83,10 +83,9 @@
       "automerge": false
     },
     {
-      "description": "If lock file maintenance reaches the plan, terraform-plan.yml waits for the admin before planning, and again if the plan changes a resource. Keep this rule last so it overrides the holds above, except on the layers that CI never plans",
+      "description": "Lock file maintenance has no release date, so it skips the three-day wait and waits for review instead",
       "matchUpdateTypes": ["lockFileMaintenance"],
-      "matchFileNames": ["!terraform/bootstrap/**", "!terraform/truenas/**"],
-      "automerge": true
+      "automerge": false
     }
   ]
 }
