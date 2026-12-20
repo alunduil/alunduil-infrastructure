@@ -2,14 +2,14 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
 #
-# terraform-plan.yml waits for the admin in jobs that name an environment. A
-# job that repositories.tf doesn't require, or whose environment has no
-# approval, holds nothing.
+# terraform-plan.yml waits for the admin in jobs that name an environment. Such
+# a job holds nothing unless repositories.tf requires its check and puts an
+# approval on its environment.
 
 setup() {
   repo_root="${BATS_TEST_DIRNAME}/.."
   workflow="${repo_root}/.github/workflows/terraform-plan.yml"
-  # This repository's entry ends at the first brace on its own indentation.
+  # The entry ends at the first closing brace at its own indentation.
   entry="$(awk '
     /^    "alunduil-infrastructure" = \{/ { on = 1 }
     on { print }

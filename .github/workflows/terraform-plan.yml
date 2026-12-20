@@ -89,12 +89,11 @@ jobs:
           fi
           echo "needs_approval=${needs_approval}" >> "$GITHUB_OUTPUT"
 
-  # Waits without failing until the admin approves. A push cancels the run, so
-  # an approval covers one commit. This job stays out of the terraform-state
-  # group, where waiting would block applies.
+  # A push cancels the run, so an approval covers one commit. Waiting in the
+  # terraform-state group would block applies.
   #
   # A rejection skips the plan, and a skipped check passes, so the ruleset
-  # requires this check by name too.
+  # requires this check by name.
   approve-plan:
     name: Approve running the Terraform plan
     needs: changes
@@ -107,7 +106,7 @@ jobs:
       contents: read
 
     steps:
-      # The base commit's script, so a branch can't edit it to approve itself.
+      # A branch could edit its own copy of the script.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
@@ -129,7 +128,8 @@ jobs:
   plan:
     name: Plan Terraform changes
     needs: [changes, approve-plan]
-    # Without a status function, a skipped approval would skip this job.
+    # GitHub skips every job downstream of a skipped one, unless its if: calls
+    # a status function such as cancelled().
     if: >-
       !cancelled()
       && needs.changes.result == 'success'
@@ -281,8 +281,8 @@ jobs:
   renovate-plan:
     name: Confirm lock file maintenance plans no changes
     needs: plan
-    # Without a status function, a skipped approve-plan would skip this job too,
-    # and a skipped check passes.
+    # Without cancelled(), a skipped approve-plan would skip this job, and a
+    # skipped check passes.
     if: >-
       !cancelled()
       && needs.plan.result == 'success'
@@ -310,8 +310,8 @@ jobs:
           needs_approval="$(scripts/check-renovate-plan.sh pull_request.json "${RESOURCE_CHANGES}")"
           echo "needs_approval=${needs_approval}" >> "$GITHUB_OUTPUT"
 
-  # Waits without failing until the admin approves the plan. Its own
-  # environment keeps an approval to run the plan from covering the result.
+  # A separate environment, so approving the plan's run doesn't approve its
+  # changes.
   #
   # The admin-bypassable-checks ruleset requires this check by name.
   approve-changes:
@@ -329,7 +329,7 @@ jobs:
       contents: read
 
     steps:
-      # The base commit's script, so a branch can't edit it to approve itself.
+      # A branch could edit its own copy of the script.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}

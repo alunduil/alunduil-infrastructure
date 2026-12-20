@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 
-# Prints true when a Renovate update needs the admin's approval to merge, else
-# false. One whose plan changes resources needs it, unless Renovate holds the
-# update and auto-merge is off. Fails on input it can't read.
+# Prints true when a Renovate update needs the admin's approval, else false.
+# An update needs approval when its plan changes resources and it can merge
+# without the admin. Fails on input it can't read.
 #
 # Usage: scripts/check-renovate-plan.sh <pull-request.json> <resource-changes>
 #
@@ -40,8 +40,8 @@ case "${body}" in
     ;;
 esac
 
-# Renovate leaves auto-merge on when it holds an update, so GitHub would merge
-# the update without the admin.
+# Renovate leaves auto-merge on when it holds an update, so GitHub could still
+# merge it.
 merges_unattended=true
 if [[ ${held} == true && ${auto_merge} == false ]]; then
   merges_unattended=false

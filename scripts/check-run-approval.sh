@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 
-# Fails unless the approver approved a workflow run in an environment. GitHub
+# Fails unless <approver> approved the workflow run in <environment>. GitHub
 # creates a missing environment without protection, and its jobs start
 # unapproved.
 #
@@ -27,6 +27,6 @@ if ! jq -ne --arg environment "${environment}" --arg approver "${approver}" '
     and .user.login == $approver
     and any(.environments[]; .name == $environment))
 ' "${approvals}" >/dev/null; then
-  echo "::error::${environment} let this job start without ${approver}'s approval." >&2
+  echo "::error::This run has no approval from ${approver} in the ${environment} environment." >&2
   exit 1
 fi

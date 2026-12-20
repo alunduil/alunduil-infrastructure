@@ -189,9 +189,8 @@ App (C-10).
 
 Renovate updates bring third-party code, so a moved tag or a compromised
 release reaches those credentials with no compromise at Mend. The admin
-[accepts that risk](#why-plan-runs-updates-unreviewed). Two kinds of Renovate
-branch wait in the `terraform-plan` environment until the admin approves that
-commit's run, and only then does plan run:
+[accepts that risk](#why-plan-runs-updates-unreviewed). Plan waits for the
+admin to approve the commit on two kinds of Renovate branch:
 
 - Lock file maintenance.
 - A branch with a commit that Renovate didn't make.
@@ -252,8 +251,8 @@ only defense.
 
 A tampered release that nobody reports in time can use CI plan's credentials.
 If its plan changes nothing, it merges and can use `terraform-apply.yml`'s
-write credentials. A plan that changes a resource holds the merge until the
-admin approves, which catches broken updates rather than tampered ones.
+write credentials. An update whose plan changes a resource waits for the admin
+to approve it. That wait catches broken updates, not tampered ones.
 
 ## Why Renovate and the Claude App are accepted
 

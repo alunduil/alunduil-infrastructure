@@ -27,7 +27,7 @@ check() {
 @test "rejects a run nobody reviewed" {
   check
   [[ ${status} -eq 1 ]]
-  [[ ${output} == *"without admin's approval"* ]]
+  [[ ${output} == *"no approval from admin in the terraform-plan environment"* ]]
 }
 
 @test "rejects the approver's rejection" {
