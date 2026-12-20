@@ -3,8 +3,9 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 
-# Fails a Renovate update whose plan changes resources, unless Renovate holds
-# it and auto-merge is off.
+# Prints true when a Renovate update needs the admin's approval to merge, else
+# false. One whose plan changes resources needs it, unless Renovate holds the
+# update and auto-merge is off. Fails on input it can't read.
 #
 # Usage: scripts/check-renovate-plan.sh <pull-request.json> <resource-changes>
 #
@@ -20,7 +21,7 @@ pull_request="$1"
 resource_changes="$2"
 
 if [[ ! ${resource_changes} =~ ^[0-9]+$ ]]; then
-  echo "::error::The plan's resource change count reads as '${resource_changes}'."
+  echo "::error::The plan's resource change count reads as '${resource_changes}'." >&2
   exit 1
 fi
 
@@ -34,27 +35,15 @@ case "${body}" in
   *'**Automerge**: Enabled'*) held=false ;;
   *'**Automerge**: Disabled'*) held=true ;;
   *)
-    echo "::error::The body states neither automerge Enabled nor Disabled."
+    echo "::error::The body states neither automerge Enabled nor Disabled." >&2
     exit 1
     ;;
 esac
 
-if [[ ${resource_changes} == 0 ]]; then
-  exit 0
+# Renovate leaves auto-merge on when it holds an update, so GitHub would merge
+# the update without the admin.
+if [[ ${resource_changes} != 0 && (${held} != true || ${auto_merge} == true) ]]; then
+  echo true
+else
+  echo false
 fi
-
-if [[ ${held} != true ]]; then
-  echo "::error::Merging applies the plan's ${resource_changes} resource changes."
-  echo "::notice::After reading the plan, the admin can bypass this check."
-  exit 1
-fi
-
-# Renovate leaves auto-merge on when it holds an update, so passing here
-# would let GitHub merge the update.
-if [[ ${auto_merge} == true ]]; then
-  echo "::error::This held update changes resources and auto-merge is on."
-  echo "::notice::Turn auto-merge off, then re-run this job."
-  exit 1
-fi
-
-echo "::notice::This held update changes resources; read the plan before merging."

@@ -2,6 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
 
+bats_require_minimum_version 1.5.0
+
 setup() {
   script="${BATS_TEST_DIRNAME}/check-renovate-plan.sh"
   pull_request="${BATS_TEST_TMPDIR}/pull_request.json"
@@ -18,65 +20,70 @@ write_pull_request() {
 
 # check <resource-changes>
 check() {
-  run "${script}" "${pull_request}" "$1"
+  run --separate-stderr "${script}" "${pull_request}" "$1"
 }
 
-@test "accepts a held update that changes resources with auto-merge off" {
+@test "skips approval for a held update that changes resources with auto-merge off" {
   write_pull_request "${disabled}"
   check 3
   [[ ${status} -eq 0 ]]
-  [[ ${output} == *"::notice::"* ]]
+  [[ ${output} == false ]]
 }
 
-@test "rejects a held update that changes resources with auto-merge on" {
+@test "needs approval for a held update that changes resources with auto-merge on" {
   write_pull_request "${disabled}" "${armed}"
   check 3
-  [[ ${status} -eq 1 ]]
-  [[ ${output} == *"auto-merge is on"* ]]
+  [[ ${status} -eq 0 ]]
+  [[ ${output} == true ]]
 }
 
-@test "rejects an automerging update that changes resources" {
+@test "needs approval for an automerging update that changes resources" {
   write_pull_request "${enabled}" "${armed}"
   check 3
-  [[ ${status} -eq 1 ]]
-  [[ ${output} == *"3 resource changes"* ]]
+  [[ ${status} -eq 0 ]]
+  [[ ${output} == true ]]
 }
 
-@test "rejects an automerging update before Renovate turns auto-merge on" {
+@test "needs approval for an automerging update before Renovate turns auto-merge on" {
   write_pull_request "${enabled}"
   check 3
-  [[ ${status} -eq 1 ]]
+  [[ ${status} -eq 0 ]]
+  [[ ${output} == true ]]
 }
 
-@test "rejects an automerging update whose release notes say Disabled" {
+@test "needs approval for an automerging update whose release notes say Disabled" {
   write_pull_request "${disabled}"$'\n'"${enabled}"
   check 3
-  [[ ${status} -eq 1 ]]
-  [[ ${output} == *"resource changes"* ]]
+  [[ ${status} -eq 0 ]]
+  [[ ${output} == true ]]
 }
 
-@test "accepts an automerging update that changes nothing" {
+@test "skips approval for an automerging update that changes nothing" {
   write_pull_request "${enabled}" "${armed}"
   check 0
   [[ ${status} -eq 0 ]]
+  [[ ${output} == false ]]
 }
 
 @test "rejects a body that states neither, whatever the plan" {
   write_pull_request 'This PR contains the following updates:'
   check 0
   [[ ${status} -eq 1 ]]
-  [[ ${output} == *"neither"* ]]
+  [[ -z ${output} ]]
+  [[ ${stderr} == *"neither"* ]]
 }
 
 @test "rejects a pull request that reads as empty" {
   : >"${pull_request}"
   check 0
   [[ ${status} -ne 0 ]]
+  [[ -z ${output} ]]
 }
 
 @test "rejects a held update whose change count is empty" {
   write_pull_request "${disabled}"
   check ''
   [[ ${status} -eq 1 ]]
-  [[ ${output} == *"change count"* ]]
+  [[ -z ${output} ]]
+  [[ ${stderr} == *"change count"* ]]
 }

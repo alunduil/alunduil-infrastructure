@@ -40,8 +40,8 @@ jobs:
       pull-requests: read
     env:
       GH_TOKEN: ${{ github.token }}
-      NUMBER: ${{ github.event.pull_request.number }}
     outputs:
+      approval: ${{ steps.approval.outputs.approval }}
       changed: ${{ steps.diff.outputs.changed }}
 
     steps:
@@ -72,28 +72,52 @@ jobs:
 
       # Plan runs the branch's code with plan's credentials. Nobody has
       # reviewed a hook fix, and lock file maintenance skips the release-age
-      # wait. Approving starts pull-request-review.yml, which re-runs this job
-      # and plan.
-      - name: Require approval for hook fixes and lock file maintenance
-        if: steps.diff.outputs.changed == 'true' && startsWith(github.head_ref, 'renovate/')
+      # wait.
+      - id: approval
+        name: Decide whether the plan needs approval
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CHANGED: ${{ steps.diff.outputs.changed }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          approval=false
+          if [[ ${CHANGED} == true && ${GITHUB_HEAD_REF} == renovate/* ]]; then
+            comparison="${RUNNER_TEMP}/comparison.json"
+            gh api "repos/${GITHUB_REPOSITORY}/compare/${BASE_SHA}...${HEAD_SHA}" > "${comparison}"
+            scripts/check-unattended-plan.sh "${GITHUB_HEAD_REF}" "${comparison}" || approval=true
+          fi
+          echo "approval=${approval}" >> "$GITHUB_OUTPUT"
+
+  # Waits without failing until the admin approves. A push cancels the run, so
+  # an approval covers one commit. This job stays out of the terraform-state
+  # group, where waiting would block applies.
+  #
+  # A rejection skips the plan, and a skipped check passes, so the ruleset
+  # requires this check by name too.
+  approve-plan:
+    name: Approve running the Terraform plan
+    needs: changes
+    if: needs.changes.outputs.approval != 'false'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    environment: terraform-plan
+    permissions:
+      actions: read
+
+    steps:
+      # GitHub creates a missing environment without protection, and its jobs
+      # start unapproved.
+      - name: Confirm the admin approved this run
+        env:
+          ENVIRONMENT: terraform-plan
+          GH_TOKEN: ${{ github.token }}
           OWNER: ${{ github.repository_owner }}
         run: |
-          comparison="${RUNNER_TEMP}/comparison.json"
-          gh api "repos/${GITHUB_REPOSITORY}/compare/${BASE_SHA}...${HEAD_SHA}" > "${comparison}"
-          if scripts/check-unattended-plan.sh "${GITHUB_HEAD_REF}" "${comparison}"; then
-            exit 0
-          fi
-
-          state="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}/reviews" \
-            --jq '.[] | select(.user.login == env.OWNER and .commit_id == env.HEAD_SHA)
-              | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED") | .state' \
-            | tail -n 1)"
-          if [[ ${state} != APPROVED ]]; then
-            echo "::error::Hook fixes and lock file maintenance need approval to plan."
-            echo "::notice::Read the changes, then approve ${HEAD_SHA} to run the plan."
+          approved="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/approvals" \
+            --jq 'any(.[]; .state == "approved" and .user.login == env.OWNER
+              and any(.environments[]; .name == env.ENVIRONMENT))')"
+          if [[ ${approved} != true ]]; then
+            echo "::error::${ENVIRONMENT} let this job start without the admin's approval."
             exit 1
           fi
 
@@ -101,8 +125,14 @@ jobs:
   # job breaks the merge gate.
   plan:
     name: Plan Terraform changes
-    needs: changes
-    if: needs.changes.outputs.changed == 'true'
+    needs: [changes, approve-plan]
+    # Without a status function, a skipped approval would skip this job.
+    if: >-
+      !cancelled()
+      && needs.changes.result == 'success'
+      && needs.changes.outputs.changed == 'true'
+      && (needs.changes.outputs.approval == 'false'
+        || needs.approve-plan.result == 'success')
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     # Joins terraform-apply.yml's group so a plan waits out an in-flight
@@ -248,9 +278,16 @@ jobs:
   renovate-plan:
     name: Confirm lock file maintenance plans no changes
     needs: plan
-    if: startsWith(github.head_ref, 'renovate/')
+    # Without a status function, a skipped approve-plan would skip this job too,
+    # and a skipped check passes.
+    if: >-
+      !cancelled()
+      && needs.plan.result == 'success'
+      && startsWith(github.head_ref, 'renovate/')
     runs-on: ubuntu-26.04
     timeout-minutes: 5
+    outputs:
+      approval: ${{ steps.approval.outputs.approval }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -259,11 +296,47 @@ jobs:
 
       # Renovate pushes before it edits the body, so the event's body can be
       # stale. Reading the pull request also lets a re-run see an edited body.
-      - name: Fail on planned changes
+      - id: approval
+        name: Decide whether the planned changes need approval
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.pull_request.number }}
           RESOURCE_CHANGES: ${{ needs.plan.outputs.resource_changes }}
         run: |
           gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" > pull_request.json
-          scripts/check-renovate-plan.sh pull_request.json "${RESOURCE_CHANGES}"
+          approval="$(scripts/check-renovate-plan.sh pull_request.json "${RESOURCE_CHANGES}")"
+          echo "approval=${approval}" >> "$GITHUB_OUTPUT"
+
+  # Waits without failing until the admin approves the plan. Its own
+  # environment keeps an approval to run the plan from covering the result.
+  #
+  # The admin-bypassable-checks ruleset requires this check by name.
+  approve-changes:
+    name: Approve the planned resource changes
+    needs: renovate-plan
+    if: >-
+      !cancelled()
+      && needs.renovate-plan.result == 'success'
+      && needs.renovate-plan.outputs.approval != 'false'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    environment: terraform-plan-changes
+    permissions:
+      actions: read
+
+    steps:
+      # GitHub creates a missing environment without protection, and its jobs
+      # start unapproved.
+      - name: Confirm the admin approved this run
+        env:
+          ENVIRONMENT: terraform-plan-changes
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          approved="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/approvals" \
+            --jq 'any(.[]; .state == "approved" and .user.login == env.OWNER
+              and any(.environments[]; .name == env.ENVIRONMENT))')"
+          if [[ ${approved} != true ]]; then
+            echo "::error::${ENVIRONMENT} let this job start without the admin's approval."
+            exit 1
+          fi
