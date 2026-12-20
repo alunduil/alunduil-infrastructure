@@ -254,22 +254,20 @@ jobs:
     environment: terraform-plan-changes
     permissions:
       actions: read
-      contents: read
 
     steps:
-      # A branch could edit its own copy of the script.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          persist-credentials: false
-
+      # GitHub creates a missing environment without protection, and its jobs
+      # start unapproved.
       - name: Confirm the admin approved this run
         env:
           ENVIRONMENT: terraform-plan-changes
           GH_TOKEN: ${{ github.token }}
           OWNER: ${{ github.repository_owner }}
         run: |
-          approvals="${RUNNER_TEMP}/approvals.json"
-          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/approvals" \
-            > "${approvals}"
-          scripts/check-run-approval.sh "${ENVIRONMENT}" "${OWNER}" "${approvals}"
+          approved="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/approvals" \
+            --jq 'any(.[]; .state == "approved" and .user.login == env.OWNER
+              and any(.environments[]; .name == env.ENVIRONMENT))')"
+          if [[ ${approved} != true ]]; then
+            echo "::error::This run has no approval from ${OWNER} in ${ENVIRONMENT}."
+            exit 1
+          fi
