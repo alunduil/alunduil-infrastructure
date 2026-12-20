@@ -42,7 +42,12 @@ esac
 
 # Renovate leaves auto-merge on when it holds an update, so GitHub would merge
 # the update without the admin.
-if [[ ${resource_changes} != 0 && (${held} != true || ${auto_merge} == true) ]]; then
+merges_unattended=true
+if [[ ${held} == true && ${auto_merge} == false ]]; then
+  merges_unattended=false
+fi
+
+if [[ ${resource_changes} != 0 && ${merges_unattended} == true ]]; then
   echo true
 else
   echo false

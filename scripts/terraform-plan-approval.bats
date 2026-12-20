@@ -43,7 +43,7 @@ job_field() {
 @test "every approval job checks for an approval in its own environment" {
   local job named
   for job in "${jobs[@]}"; do
-    named="$(job="${job}" yq '.jobs[strenv(job)].steps[0].env.ENVIRONMENT' "${workflow}")"
+    named="$(job="${job}" yq '.jobs[strenv(job)].steps[-1].env.ENVIRONMENT' "${workflow}")"
     [[ ${named} == "$(job_field "${job}" environment)" ]]
   done
 }
