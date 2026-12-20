@@ -23,14 +23,14 @@ check() {
   run --separate-stderr "${script}" "${pull_request}" "$1"
 }
 
-@test "skips approval for a held update that changes resources with auto-merge off" {
+@test "skips approval when Renovate holds an update and auto-merge is off" {
   write_pull_request "${disabled}"
   check 3
   [[ ${status} -eq 0 ]]
   [[ ${output} == false ]]
 }
 
-@test "needs approval for a held update that changes resources with auto-merge on" {
+@test "needs approval when Renovate holds an update and auto-merge is on" {
   write_pull_request "${disabled}" "${armed}"
   check 3
   [[ ${status} -eq 0 ]]

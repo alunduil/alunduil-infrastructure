@@ -85,8 +85,8 @@ locals {
       # branch from reaching the token. Terraform doesn't set the token.
       environments = {
         "project-sync" = { deployment_branches = ["main"] }
-        # terraform-plan.yml waits here for the admin. It holds no secrets,
-        # so any ref can use it.
+        # terraform-plan.yml waits here for the admin. The environment holds
+        # no secrets, so any ref can use it.
         "terraform-plan-changes" = { approval = local.publish_approval }
       }
       allowed_action_patterns = ["devcontainers/ci@*"]
