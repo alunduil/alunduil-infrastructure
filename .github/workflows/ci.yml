@@ -54,7 +54,7 @@ jobs:
       id-token: write
     # A SHA-pinned reusable workflow can't be wrapped.
     # yamllint disable rule:line-length
-    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@87babd16a837610481cc827ba4b8e58f451899e8 # main
+    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@746d7f44031e3fc1acac09ccd8f22451fed6e9d5 # main
     # yamllint enable rule:line-length
     with:
       hook-runner: prek
