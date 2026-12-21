@@ -53,6 +53,11 @@ locals {
         ]
         renovate_automerge = true
       }
+      allowed_action_patterns = [
+        "bats-core/bats-action@*",
+        "lycheeverse/lychee-action@*",
+        "reviewdog/action-setup@*",
+      ]
       deploy = { class = "merge" }
     }
 
