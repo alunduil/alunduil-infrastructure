@@ -58,7 +58,8 @@ GitHub's automatic merging starts applying ruleset bypasses.
   and a push after approval needs it again. The operator or an approved
   write collaborator merges it.
 - Renovate merges a pull request that ADR 0009 doesn't hold once its checks
-  pass, on its next run that doesn't push. In #1424's test that took about an hour.
+  pass, on its next run that doesn't push. A workflow requests that run when
+  the required checks pass (`alunduil/renovate-config#296`).
 - Agents under the operator's login share the admin bypass, and nothing
   tells their merges from the operator's.
 - An agent with its own account fits best as a fork contributor. As a

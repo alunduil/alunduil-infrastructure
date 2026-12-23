@@ -29,49 +29,75 @@ and which should wait for the operator?
 
 ## Decision Outcome
 
-Chosen option: **hold what required checks can't cover.** Every pull request
-in the Inbox board's `Needs me` column is there because this policy makes it
-manual.
+Chosen option: **hold what required checks can't cover.**
 
 Required checks bind every update. The first rule that matches an update
 decides whether it merges unattended:
 
-1. **Applied by hand: hold.** The operator applies the Terraform bootstrap
-   layers, the NanoPi-NEO3, and TrueNAS by hand. `alunduil-chezmoi` isn't in
-   this group, because `chezmoi update` tries out each change.
+1. **Run by hand: hold.** The operator's manual run exercises the update:
+   `just bootstrap`, the NanoPi-NEO3 and TrueNAS runs, and the Foundry image.
+   An update that the run doesn't use follows the rules below.
 2. **Risk no required check sees: hold.** Any of these counts:
-   - The updated code can reach a credential before review. What a Terraform
-     plan runs counts, including `actions/*`. A tool that runs with the
-     operator's credentials only after the merge doesn't count.
+   - The updated code can reach a credential before review. Terraform plans
+     are an exception, described below. A tool that runs with credentials only
+     after the merge doesn't count.
    - A release bundles the updated code and has consumers.
    - Someone other than Renovate or the hook-fix bot committed to the branch.
    - No required check exercises the dependency. Prefer adding a dry run or
      a required check to holding it.
-3. **Own source: merge without the wait.** alunduil, dungeon-studio,
-   or qua-world publishes the source, or the operator built the dependency for
-   use across organizations.
+3. **Own source: merge without the wait.** alunduil, dungeon-studio, or
+   qua-world publishes the source.
 4. **GitHub's own `actions/*`: merge after the wait.**
 5. **Development, CI, and test dependencies: merge.** One with a release date
    waits first.
 6. **No release date: hold.** The wait can't apply, so review replaces it.
+   Lock file maintenance counts.
 7. **Everything else: merge after the wait.**
 
-The wait is three days from the release. A major or 0.x update follows the
-same rules as any other.
+The wait is three days from the release. An update that fixes a published
+vulnerability skips the wait, but every hold still applies. A major or 0.x
+update follows the same rules as any other.
 
-The hook-fix bot's exemption depends on two controls. A hook can't reach the
-bot's push token, and a fix to a Terraform path still triggers the plan's
-approval hold.
+### Terraform plans
+
+A plan runs an update's code with credentials before review. Rule 2 doesn't
+hold the update for that, because [a reviewer sees only a version
+number](../explanation/credential-reachability.md#why-plan-runs-updates-unreviewed).
+Unless another rule holds it, the update merges after the wait if its plan
+changes nothing. If the plan changes a resource, the update waits for the
+operator's approval.
+
+Terraform itself waits for review where a layer applied by hand runs the
+pinned version.
+
+### How a hold appears
+
+An update that only waits for the operator never shows a failed check, so red
+means broken. It waits as a pending review or, for a planned resource change,
+as a paused job. When Renovate's configuration holds an update, the pull
+request's body names the rule by its number here and says what to do.
+
+### Hook fixes
+
+The hook-fix bot's exemption depends on two controls. The job that runs the
+hooks can't reach the bot's push token. The job that pushes rejects a fix that
+touches a workflow or a local action, or that does more than edit files in
+place.
 
 ### Consequences
 
 - The operator reviews fewer updates, and knows why each one waits.
 - A broken update can merge where the required checks have a gap nobody
   knows about.
+- A tampered release that nobody reports within three days can use a Terraform
+  plan's credentials. If its plan changes nothing, it can then use the
+  credentials that apply it. Lock file maintenance reaches the plan's
+  credentials with no wait.
 - A stolen admin credential can publish a release that merges everywhere
   without the wait.
 - Once accepted, this record supersedes ADR 0004's automerge rules. An update
-  to what a release job runs no longer waits for review, and bundled code
-  waits only where a release has consumers. ADR 0004's release approval stays.
+  no longer waits for review only because a release job runs it, and bundled
+  code waits only where a release has consumers. ADR 0004's release approval
+  stays.
 - [ADR 0005](0005-configure-remote-hosts-with-ansible.md) says every tool bump
   waits for review. Now a bump waits only when a rule holds it.
