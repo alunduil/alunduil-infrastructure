@@ -9,11 +9,11 @@
 # Usage: scripts/install-kcov.sh --bin-dir DIR
 set -euo pipefail
 
-# GitHub's auto-generated tarballs carry no checksum asset, so this sha256 is
-# pinned by hand and a version bump fails verification until it is refreshed.
+# GitHub's auto-generated tarballs carry no checksum asset, so the
+# refresh-kcov-checksum hook computes this sha256 when the version changes.
 # renovate: datasource=github-releases depName=SimonKagstrom/kcov
-KCOV_VERSION="v43"
-KCOV_SHA256="4cbba86af11f72de0c7514e09d59c7927ed25df7cebdad087f6d3623213b95bf" # pragma: allowlist secret
+KCOV_VERSION="v44"
+KCOV_SHA256="b3842b5d918699e2ce428be4c8e8232dc4083e2b28a16bf3ecb1d226e25fdb85" # pragma: allowlist secret
 KCOV_TARBALL_URL="https://github.com/SimonKagstrom/kcov/archive/refs/tags/${KCOV_VERSION}.tar.gz"
 
 # $0 is the bats binary once this file is sourced, so diagnostics name the

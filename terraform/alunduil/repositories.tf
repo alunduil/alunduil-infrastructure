@@ -53,6 +53,11 @@ locals {
         ]
         renovate_automerge = true
       }
+      allowed_action_patterns = [
+        "bats-core/bats-action@*",
+        "lycheeverse/lychee-action@*",
+        "reviewdog/action-setup@*",
+      ]
       deploy = { class = "merge" }
     }
 
@@ -71,8 +76,11 @@ locals {
           "Detect Terraform changes",
           "Plan Terraform changes",
         ]
-        # The admin reads the plan before bypassing this check.
-        admin_bypassable_contexts = ["Confirm lock file maintenance plans no changes"]
+        # The admin reads the plan before bypassing these checks.
+        admin_bypassable_contexts = [
+          "Confirm lock file maintenance plans no changes",
+          "Approve the planned resource changes",
+        ]
         # An update that triggers an apply automerges only when its plan
         # changes nothing. renovate.json holds back the rest.
         renovate_automerge = true
@@ -82,6 +90,9 @@ locals {
       # branch from reaching the token. Terraform doesn't set the token.
       environments = {
         "project-sync" = { deployment_branches = ["main"] }
+        # terraform-plan.yml waits here for the admin. The environment holds
+        # no secrets, so any ref can use it.
+        "terraform-plan-changes" = { approval = local.publish_approval }
       }
       allowed_action_patterns = ["devcontainers/ci@*"]
       deploy                  = { class = "run", workflow = "terraform-apply.yml", branch = "main" }

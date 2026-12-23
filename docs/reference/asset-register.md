@@ -253,10 +253,10 @@ every private IPv4 range, so a client already in T-2 reaches it without
 signing in.
 
 E-04 reaches P-2's credentials, because `terraform-plan.yml` triggers on
-`pull_request` with no environment gate. For a Renovate update, plan waits
-until the admin approves the update's head commit. A fork's token matches
-nothing, because the pool in `terraform/bootstrap/github_oidc.tf` requires this
-repository.
+`pull_request` with no environment gate. Plan runs most Renovate updates
+[unreviewed](../explanation/credential-reachability.md#why-plan-runs-updates-unreviewed).
+A fork's token matches nothing, because the pool in
+`terraform/bootstrap/github_oidc.tf` requires this repository.
 
 ## External dependencies
 
@@ -447,12 +447,15 @@ Google Cloud's other credentials.
 
 ### C-16: Google Drive credential
 
-- Kind: OAuth grant
+- Kind: OAuth grant through a Google OAuth client, desktop app, in
+  A-07. Not agentic
 - Scope: Drive read and write
 - Consumer: A-01's Cloud Sync tasks
 - Grants: P-4
 - Created by: Operator
-- Source: `None`
+- Source: [`configure-truenas-google-drive.md`](../how-to/configure-truenas-google-drive.md).
+  Stored in Secret Manager, declared in `terraform/bootstrap/truenas.tf`
+- Tracked by: #1347
 
 ### C-17: Tailscale auth keys
 

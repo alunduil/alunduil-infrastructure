@@ -86,7 +86,6 @@ Each unmitigated row cites one of these issues.
 | Hook fixes can edit composite actions | `renovate-config#39` |
 | A write actor can delete a Renovate branch, which drops its update | #1269 |
 | A write actor can create a Renovate branch before Renovate does | #1281 |
-| Updated code in a pull request job reaches CI plan's credentials | #1063 |
 | A required check can be satisfied by any App reporting its name | #429 |
 | A self-test run can call a branch's own copy of the hook-fix workflow | #1289 |
 
@@ -135,9 +134,9 @@ shortens these sources:
 | 3.0 Run checks | Spoofing | An App reporting a required check's name satisfies it | Medium | #429 | Not Started | `main.tf`, `github_repository_ruleset.checks` |
 | 3.0 Run checks | Tampering | An updated action or hook changes the check it runs in, so it passes itself | Medium | `minimumReleaseAge`, and `renovate-config#82` for re-pointed tags | Not Started | `default.json`, `minimumReleaseAge` |
 | 3.0 Run checks | Repudiation | Run logs record each check, and a merged update stays in history | — | — | Not Applicable | register, D-09 |
-| 3.0 Run checks | Information Disclosure | In `alunduil-infrastructure`, updated code reads CI plan's credentials | High | Plan waits until the admin approves the update's head commit | Mitigated | `.github/workflows/terraform-plan.yml`, step `Hold a Renovate update until the admin approves it` |
+| 3.0 Run checks | Information Disclosure | In `alunduil-infrastructure`, updated code reads CI plan's credentials | — | — | Not Applicable | `credential-reachability.md`, Why plan runs updates unreviewed |
 | 3.0 Run checks | Denial of Service | A check never reports, which blocks the merge. The admin can bypass it only if `admin_bypassable_contexts` lists it | — | — | Not Applicable | `terraform/modules/github_repository/variables.tf`, `required_status_checks` |
-| 3.0 Run checks | Elevation of Privilege | In `alunduil-infrastructure`, updated code acts with CI plan's credentials before anyone reviews it | High | Plan waits until the admin approves the update's head commit | Mitigated | `.github/workflows/terraform-plan.yml`, step `Hold a Renovate update until the admin approves it` |
+| 3.0 Run checks | Elevation of Privilege | In `alunduil-infrastructure`, updated code acts with CI plan's credentials before anyone reviews it | — | — | Not Applicable | `credential-reachability.md`, Why plan runs updates unreviewed |
 | 4.0 Run hooks | Spoofing | A fork's pull request feeds the push | High | The job runs only when the head repository is the base | Mitigated | workflow, job `hooks`, `if` |
 | 4.0 Run hooks | Tampering | Hook code writes any in-place edit into the diff, which the push job commits | High | #1057, `renovate-config#39` | Not Started | workflow, step `Capture fixes` |
 | 4.0 Run hooks | Repudiation | Nothing ties a fix to the hook that made it once the run log expires | Low | #1057 has the operator review each fix | Not Started | workflow, step `Run hooks` |
