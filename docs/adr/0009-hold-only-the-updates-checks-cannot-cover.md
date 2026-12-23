@@ -38,14 +38,14 @@ still applies.
 The first rule that matches an update decides whether it merges unattended. A
 major or 0.x update follows the same rules as any other:
 
-1. **Run by hand: hold.** The operator's manual run exercises the update:
-   `just bootstrap`, the NanoPi-NEO3 and TrueNAS runs, and the Foundry image.
-   Terraform itself counts where a layer applied by hand runs the pinned
-   version. An update that the run doesn't use follows the rules below.
+1. **Run by hand: hold.** The operator's own run exercises the update:
+   `just bootstrap`, `just nanopi-neo3`, `just truenas`, or the Foundry image.
+   Terraform itself counts if a hand-applied layer runs the pinned version.
+   If the run doesn't use the update, the other rules decide.
 2. **Risk no required check sees: hold.** Any of these counts:
-   - The updated code can reach a credential before review. Terraform plans
-     are an exception, described below. A tool that runs with credentials only
-     after the merge doesn't count.
+   - The updated code can reach a credential before review, except in a
+     [Terraform plan](#terraform-plans). A tool that runs with credentials
+     only after the merge doesn't count.
    - A release bundles the updated code and has consumers.
    - Someone other than Renovate or the hook-fix bot committed to the branch.
    - No required check exercises the dependency. Prefer adding a dry run or
@@ -56,7 +56,7 @@ major or 0.x update follows the same rules as any other:
 5. **Development, CI, and test dependencies: merge.** One with a release date
    waits first.
 6. **No release date: hold.** The wait can't apply, so review replaces it.
-   Lock file maintenance counts.
+   Lock file maintenance counts as undated.
 7. **Everything else: merge after the wait.**
 
 ### Terraform plans
@@ -73,23 +73,24 @@ operator's approval.
 An update that only waits for the operator never shows a failed check, so red
 means broken. It waits as a pending review or, for a planned resource change,
 as a paused job. When Renovate's configuration holds an update, the pull
-request's body names the rule by its number here and says what to do.
+request's body cites the rule's number and says what to do.
 
 ### Hook fixes
 
-The hook-fix bot's exemption depends on two controls. The job that runs the
-hooks can't reach the bot's push token. The job that pushes rejects a fix that
-touches a workflow or a local action, or that does more than edit files in
-place.
+The hook-fix bot's exemption depends on two controls:
+
+- The hooks run in a job that can't reach the bot's push token.
+- The push job accepts only in-place edits to files other than workflows and
+  local actions.
 
 ### Consequences
 
 - The operator reviews fewer updates, and knows why each one waits.
-- A broken update can merge where the required checks have a gap nobody
-  knows about.
-- A tampered release that nobody reports in time can use a Terraform plan's
-  credentials, and those that apply it if the plan changes nothing. Lock file
-  maintenance reaches the plan's credentials with no wait.
+- A broken update can merge through an unknown gap in the required checks.
+- If nobody reports a tampered release within the wait, it can use a Terraform
+  plan's credentials. If its plan changes nothing, it can also use the
+  credentials that apply it. Lock file maintenance reaches the plan's
+  credentials with no wait.
 - A stolen admin credential can publish a release that merges everywhere
   without the wait.
 - Once accepted, this record supersedes ADR 0004's automerge rules. An update
@@ -97,4 +98,4 @@ place.
   code waits only where a release has consumers. ADR 0004's release approval
   stays.
 - [ADR 0005](0005-configure-remote-hosts-with-ansible.md) says every tool bump
-  waits for review. Now a bump waits only when a rule holds it.
+  waits for review. Under this record, a bump waits only when a rule holds it.
