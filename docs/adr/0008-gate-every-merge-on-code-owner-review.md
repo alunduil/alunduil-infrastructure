@@ -55,8 +55,8 @@ GitHub's automatic merging starts applying ruleset bypasses.
 - A contributor's pull request from a fork needs a code owner's approval,
   and a push after approval needs it again. The operator or an approved
   write collaborator merges it.
-- When a pull request's required checks pass, a workflow requests a Renovate
-  run. The next run that doesn't push merges the pull request, unless
+- When a Renovate pull request's required checks pass, a workflow requests a
+  Renovate run. The next run that doesn't push merges the pull request, unless
   Renovate's configuration holds it for review.
 - Agents under the operator's login share the admin bypass, and nothing
   tells their merges from the operator's.
@@ -70,7 +70,9 @@ GitHub's automatic merging starts applying ruleset bypasses.
   still come about twice a day (`alunduil/renovate-config#151`).
 - The bypass trusts Renovate, as the [Renovate path threat
   model](../explanation/threat-model-renovate.md) accepts. Renovate's
-  configuration and the required checks limit what it merges.
-- Renovate merges a branch that carries the hook-fix bot's commits, because
-  Renovate's configuration counts them as its own. A commit by anyone else
-  stops Renovate from merging, so a code owner has to approve the last push.
+  configuration and the required checks limit normal merges. They wouldn't
+  stop a compromised Renovate.
+- The hook-fix bot pushes pre-commit fixes to Renovate's branches. Renovate
+  still merges those branches, because its configuration ignores the bot's
+  commits. A commit by anyone else stops Renovate from merging, so a person has
+  to merge the pull request under the review rule.
