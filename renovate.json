@@ -74,18 +74,39 @@
       "description": "CI never plans these layers, and only `just bootstrap` or `just truenas` applies them, so no check tests an update. Separate branches stop this hold from blocking the same provider's updates in other directories",
       "matchFileNames": ["terraform/truenas/**", "terraform/bootstrap/**"],
       "additionalBranchPrefix": "{{parentDir}}-",
-      "automerge": false
+      "automerge": false,
+      "prBodyNotes": [
+        "Held under rule 1 of the Renovate merge policy (alunduil/renovate-config#292): run `just {{parentDir}}` from this branch, then merge."
+      ]
     },
     {
       "description": "Only devcontainer.yml runs this action, and its paths filter keeps that check optional, so a broken major would pass every required check",
       "matchDepNames": ["devcontainers/ci"],
       "matchUpdateTypes": ["major"],
-      "automerge": false
+      "automerge": false,
+      "prBodyNotes": [
+        "Held under rule 2 of the Renovate merge policy (alunduil/renovate-config#292): confirm that the optional `Build the devcontainer` check passed, then merge."
+      ]
     },
     {
-      "description": "Lock file maintenance has no release date, so it skips the three-day wait and waits for review instead",
+      "description": "Lock file maintenance has no release date, so it skips the three-day wait and waits for review instead. The rule for the layers that CI never plans already holds theirs",
       "matchUpdateTypes": ["lockFileMaintenance"],
-      "automerge": false
+      "matchFileNames": ["!terraform/truenas/**", "!terraform/bootstrap/**"],
+      "automerge": false,
+      "prBodyNotes": [
+        "Held under rule 6 of the Renovate merge policy (alunduil/renovate-config#292): review the lock file changes and any terraform-plan comment, then merge."
+      ]
+    },
+    {
+      "description": "The shared preset holds undated updates without a note. Keep this rule last, so it matches only a hold that no rule above explains",
+      "matchUpdateTypes": ["major", "minor", "patch", "replacement"],
+      "matchJsonata": [
+        "automerge = false and $not($exists(releaseTimestamp)) and $count(prBodyNotes) = 0"
+      ],
+      "automerge": false,
+      "prBodyNotes": [
+        "Held under rule 6 of the Renovate merge policy (alunduil/renovate-config#292): confirm that the release is at least three days old, then merge."
+      ]
     }
   ]
 }
