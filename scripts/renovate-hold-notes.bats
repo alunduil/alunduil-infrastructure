@@ -2,8 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
 #
-# A pull request that Renovate holds tells the admin which merge policy rule
-# holds it and what to do.
+# Renovate's hold notes tell the admin which merge policy rule applies and what
+# to do.
 
 setup() {
   repo_root="${BATS_TEST_DIRNAME}/.."
@@ -18,7 +18,6 @@ rules_where() {
   jq -r ".packageRules[] | select($1) | .description" "${config}"
 }
 
-# Fail, listing the rules, if any package rule meets a jq condition.
 no_rules_where() {
   local rules
   rules="$(rules_where "$1")" || return 1
@@ -32,11 +31,11 @@ no_rules_where() {
   no_rules_where "(${held}) and (${names_policy_rule} | not)"
 }
 
-@test "no rule that automerges carries a hold note" {
+@test "only holds carry a note" {
   no_rules_where "(${held} | not) and has(\"prBodyNotes\")"
 }
 
-@test "every manually applied layer has the just recipe its note names" {
+@test "every just recipe named in a note exists" {
   local layers layer
   mapfile -t layers < <(jq -r '.packageRules[]
     | select(any(.prBodyNotes[]?; contains("`just {{parentDir}}`")))

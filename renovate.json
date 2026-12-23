@@ -89,7 +89,7 @@
       ]
     },
     {
-      "description": "Lock file maintenance has no release date, so it skips the three-day wait and waits for review instead. Only the layers that CI never plans set additionalBranchPrefix, and their own rule's note replaces this one",
+      "description": "Lock file maintenance has no release date, so review replaces the three-day wait. An update with additionalBranchPrefix takes its note from the rule that sets the prefix",
       "matchUpdateTypes": ["lockFileMaintenance"],
       "automerge": false,
       "prBodyNotes": [
@@ -97,7 +97,7 @@
       ]
     },
     {
-      "description": "The shared preset holds undated updates without a note. Keep this rule last, so it matches only a hold that no rule above explains",
+      "description": "The shared preset's hold on undated updates has no note, so this rule adds one. Keep it last, because it skips updates that already have a note",
       "matchUpdateTypes": ["major", "minor", "patch", "replacement"],
       "matchJsonata": [
         "automerge = false and $not($exists(releaseTimestamp)) and $count(prBodyNotes) = 0"
