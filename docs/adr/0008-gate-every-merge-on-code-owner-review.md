@@ -57,8 +57,9 @@ GitHub's automatic merging starts applying ruleset bypasses.
 - A contributor's pull request from a fork needs a code owner's approval,
   and a push after approval needs it again. The operator or an approved
   write collaborator merges it.
-- Unless ADR 0009 holds a pull request, Renovate merges it on the next run that
-  doesn't push. A workflow requests a run when the required checks pass.
+- Unless ADR 0009 holds a pull request, Renovate merges it after its required
+  checks pass, on the next run that doesn't push. A workflow requests a run
+  when they pass.
 - Agents under the operator's login share the admin bypass, and nothing
   tells their merges from the operator's.
 - An agent with its own account fits best as a fork contributor. As a

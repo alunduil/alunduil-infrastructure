@@ -33,10 +33,9 @@ Chosen option: **hold what required checks can't cover.**
 
 Required checks bind every update. The wait is three days from the release. An
 update that fixes a published vulnerability skips the wait, but every hold
-still applies.
+still applies. A major or 0.x update follows the same rules as any other.
 
-The first rule that matches an update decides whether it merges unattended. A
-major or 0.x update follows the same rules as any other:
+The first rule that matches an update decides whether it merges unattended:
 
 1. **Run by hand: hold.** The operator's own run exercises the update:
    `just bootstrap`, `just nanopi-neo3`, `just truenas`, or the Foundry image.
@@ -93,9 +92,8 @@ The hook-fix bot's exemption depends on two controls:
   credentials with no wait.
 - A stolen admin credential can publish a release that merges everywhere
   without the wait.
-- Once accepted, this record supersedes ADR 0004's automerge rules. An update
-  no longer waits for review only because a release job runs it, and bundled
-  code waits only where a release has consumers. ADR 0004's release approval
-  stays.
+- Once accepted, this record supersedes ADR 0004's automerge rules. Running in
+  a release job isn't a reason to hold an update, and bundled code waits only
+  where a release has consumers. ADR 0004's release approval stays.
 - [ADR 0005](0005-configure-remote-hosts-with-ansible.md) says every tool bump
   waits for review. Under this record, a bump waits only when a rule holds it.
