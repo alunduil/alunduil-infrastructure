@@ -204,18 +204,18 @@ jobs:
       - name: Detect devcontainer changes
         id: diff
         run: |
-          if git diff --quiet HEAD^1 HEAD -- \
-            .devcontainer .mise mise.toml mise.lock .pre-commit-config.yaml \
-            .github/actions/smoke-test-devcontainer \
+          covered_paths=(
+            .devcontainer .mise mise.toml mise.lock .pre-commit-config.yaml
+            .github/actions/smoke-test-devcontainer
             github/projects justfile scripts
-          then
+          )
+          if git diff --quiet HEAD^1 HEAD -- "${covered_paths[@]}"; then
             echo "::notice::Nothing the devcontainer check covers changed."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build the devcontainer and run checks in it
+      - name: Smoke-test the devcontainer
         if: steps.diff.outputs.changed == 'true'
         uses: ./.github/actions/smoke-test-devcontainer
 
