@@ -8,22 +8,32 @@
 setup() {
   repo_root="${BATS_TEST_DIRNAME}/.."
   config="${repo_root}/renovate.json"
+  held='.automerge == false'
+  names_policy_rule='(.prBodyNotes // [] | length == 1 and (.[0]
+    | test("Held under rule [1-7] of .*#292\\): .+, then merge\\.")))'
+}
+
+# Echo the description of each package rule that meets a jq condition.
+rules_where() {
+  jq -r ".packageRules[] | select($1) | .description" "${config}"
+}
+
+# Fail, listing the rules, if any package rule meets a jq condition.
+no_rules_where() {
+  local rules
+  rules="$(rules_where "$1")" || return 1
+  echo "${rules}"
+  [[ -z ${rules} ]]
 }
 
 @test "every hold in renovate.json names its policy rule" {
-  run jq -r '[.packageRules[] | select(.automerge == false)]
-    | if length == 0 then "no holds found" else .[] end
-    | select(type == "string" or ([.prBodyNotes[]?
-        | select(test("^Held under rule [1-7] of .*#292\\): .+, then merge\\.$"))]
-        | length != 1))
-    | .description? // .' "${config}"
-  [[ ${status} -eq 0 && -z ${output} ]]
+  # An empty read would pass vacuously.
+  [[ -n $(rules_where "${held}") ]]
+  no_rules_where "(${held}) and (${names_policy_rule} | not)"
 }
 
 @test "no rule that automerges carries a hold note" {
-  run jq -r '.packageRules[] | select(.automerge != false and has("prBodyNotes"))
-    | .description' "${config}"
-  [[ ${status} -eq 0 && -z ${output} ]]
+  no_rules_where "(${held} | not) and has(\"prBodyNotes\")"
 }
 
 @test "every manually applied layer has the just recipe its note names" {

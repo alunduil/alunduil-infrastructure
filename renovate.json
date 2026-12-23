@@ -89,12 +89,11 @@
       ]
     },
     {
-      "description": "Lock file maintenance has no release date, so it skips the three-day wait and waits for review instead. The rule for the layers that CI never plans already holds theirs",
+      "description": "Lock file maintenance has no release date, so it skips the three-day wait and waits for review instead. Only the layers that CI never plans set additionalBranchPrefix, and their own rule's note replaces this one",
       "matchUpdateTypes": ["lockFileMaintenance"],
-      "matchFileNames": ["!terraform/truenas/**", "!terraform/bootstrap/**"],
       "automerge": false,
       "prBodyNotes": [
-        "Held under rule 6 of the Renovate merge policy (alunduil/renovate-config#292): review the lock file changes and any terraform-plan comment, then merge."
+        "{{#unless additionalBranchPrefix}}Held under rule 6 of the Renovate merge policy (alunduil/renovate-config#292): review the lock file changes and any terraform-plan comment, then merge.{{/unless}}"
       ]
     },
     {
