@@ -15,9 +15,7 @@ pull request. Several forces shape it:
   a pull request's author approve it. Any review requirement needs a
   bypass for the operator.
 - Renovate has to merge its own green pull requests unattended, while
-  required checks still bind it. [ADR
-  0009](0009-hold-only-the-updates-checks-cannot-cover.md) decides which pull
-  requests Renovate may merge.
+  required checks still bind it.
 - Some repositories have write collaborators, who should be able to merge
   work a code owner approved.
 - Agents work under the operator's login, so whatever lets the operator
@@ -58,8 +56,8 @@ GitHub's automatic merging starts applying ruleset bypasses.
   and a push after approval needs it again. The operator or an approved
   write collaborator merges it.
 - When a pull request's required checks pass, a workflow requests a Renovate
-  run. The next run that doesn't push merges the pull request, unless ADR 0009
-  holds it.
+  run. The next run that doesn't push merges the pull request, unless
+  Renovate's configuration holds it for review.
 - Agents under the operator's login share the admin bypass, and nothing
   tells their merges from the operator's.
 - An agent with its own account fits best as a fork contributor. As a
@@ -72,7 +70,7 @@ GitHub's automatic merging starts applying ruleset bypasses.
   still come about twice a day (`alunduil/renovate-config#151`).
 - The bypass trusts Renovate, as the [Renovate path threat
   model](../explanation/threat-model-renovate.md) accepts. Renovate's
-  configuration and the required checks enforce ADR 0009's holds.
+  configuration and the required checks limit what it merges.
 - Renovate merges a branch that carries the hook-fix bot's commits, because
   Renovate's configuration counts them as its own. A commit by anyone else
   stops Renovate from merging, so a code owner has to approve the last push.
