@@ -2,6 +2,11 @@
 # SPDX-License-Identifier: MIT
 ---
 rules:
+  dangerous-triggers:
+    # The workflow never runs code from the pull request.
+    ignore:
+      - dependency-dashboard.yml
+
   self-repository:
     # Every job checks out this repository first, so `./` and `$/` resolve to
     # the same files.

@@ -3,7 +3,7 @@
 
 # CI's stand-in for the NanoPi-NEO3: its Debian point release, plus what the
 # box has that Ansible's modules and sudo need.
-FROM debian:12.15@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
+FROM debian:12.15@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6
 RUN apt-get update \
   && apt-get install --yes --no-install-recommends \
     ca-certificates python3 python3-apt sudo systemd

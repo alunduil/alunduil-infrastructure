@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
+# SPDX-License-Identifier: MIT
+---
+name: Dependency Dashboard
+
+# List every workflow that reports a required check: any can finish last.
+on:
+  workflow_run:
+    workflows: [CI, Terraform Plan]
+    types: [completed]
+    branches: ['renovate/**']
+
+permissions: {}
+
+jobs:
+  request-renovate-run:
+    name: Request a Renovate run
+    # A SHA-pinned reusable workflow can't be wrapped.
+    # yamllint disable rule:line-length
+    uses: alunduil/renovate-config/.github/workflows/request-renovate-run.yml@1ee2f910101417575cf498e36ccb27ffcc9b17b7 # main
+    # yamllint enable rule:line-length
+    permissions:
+      checks: read
+      issues: write
+      pull-requests: read
+      statuses: read
