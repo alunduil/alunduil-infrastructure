@@ -190,27 +190,26 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
-      # Fetches HEAD's first parent, which is the base branch on a pull
-      # request and the previous commit on a push to main.
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
           persist-credentials: false
 
-      # `Check CI results` fails a pull request on a skipped job, so this job
-      # always runs and skips its build step instead. A diff that errors
-      # counts as a change.
+      # `Check CI results` fails a pull request that skips a job, so the
+      # condition is on the build step. HEAD^1 is the base branch on a pull
+      # request, and the previous commit on main. A failed diff counts as a
+      # change.
       - name: Detect devcontainer changes
         id: diff
         run: |
-          covered_paths=(
+          devcontainer_inputs=(
             .devcontainer .mise mise.toml mise.lock .pre-commit-config.yaml
             .github/actions/smoke-test-devcontainer
             github/projects justfile scripts
           )
-          if git diff --quiet HEAD^1 HEAD -- "${covered_paths[@]}"; then
-            echo "::notice::Nothing the devcontainer check covers changed."
+          if git diff --quiet HEAD^1 HEAD -- "${devcontainer_inputs[@]}"; then
+            echo "::notice::Skipped the build: no devcontainer inputs changed."
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi

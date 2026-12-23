@@ -24,8 +24,9 @@ Install the tools CI uses with `mise install`, or open the repository
 in its devcontainer, which runs it for you. Then run `prek install`
 to enable the commit hooks.
 
-To check the devcontainer, run `prek run --all-files && just test` in
-its terminal. CI runs the same checks.
+To check the devcontainer, run the hooks and tests in its terminal with
+`prek run --all-files && just test`. CI runs them there weekly, and on
+each pull request that changes the container's inputs.
 
 The five operator entrypoints:
 
