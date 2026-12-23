@@ -31,12 +31,17 @@ and which should wait for the operator?
 
 Chosen option: **hold what required checks can't cover.**
 
-Required checks bind every update. The first rule that matches an update
-decides whether it merges unattended:
+Required checks bind every update. The wait is three days from the release. An
+update that fixes a published vulnerability skips the wait, but every hold
+still applies.
+
+The first rule that matches an update decides whether it merges unattended. A
+major or 0.x update follows the same rules as any other:
 
 1. **Run by hand: hold.** The operator's manual run exercises the update:
    `just bootstrap`, the NanoPi-NEO3 and TrueNAS runs, and the Foundry image.
-   An update that the run doesn't use follows the rules below.
+   Terraform itself counts where a layer applied by hand runs the pinned
+   version. An update that the run doesn't use follows the rules below.
 2. **Risk no required check sees: hold.** Any of these counts:
    - The updated code can reach a credential before review. Terraform plans
      are an exception, described below. A tool that runs with credentials only
@@ -54,10 +59,6 @@ decides whether it merges unattended:
    Lock file maintenance counts.
 7. **Everything else: merge after the wait.**
 
-The wait is three days from the release. An update that fixes a published
-vulnerability skips the wait, but every hold still applies. A major or 0.x
-update follows the same rules as any other.
-
 ### Terraform plans
 
 A plan runs an update's code with credentials before review. Rule 2 doesn't
@@ -66,9 +67,6 @@ number](../explanation/credential-reachability.md#why-plan-runs-updates-unreview
 Unless another rule holds it, the update merges after the wait if its plan
 changes nothing. If the plan changes a resource, the update waits for the
 operator's approval.
-
-Terraform itself waits for review where a layer applied by hand runs the
-pinned version.
 
 ### How a hold appears
 
@@ -89,10 +87,9 @@ place.
 - The operator reviews fewer updates, and knows why each one waits.
 - A broken update can merge where the required checks have a gap nobody
   knows about.
-- A tampered release that nobody reports within three days can use a Terraform
-  plan's credentials. If its plan changes nothing, it can then use the
-  credentials that apply it. Lock file maintenance reaches the plan's
-  credentials with no wait.
+- A tampered release that nobody reports in time can use a Terraform plan's
+  credentials, and those that apply it if the plan changes nothing. Lock file
+  maintenance reaches the plan's credentials with no wait.
 - A stolen admin credential can publish a release that merges everywhere
   without the wait.
 - Once accepted, this record supersedes ADR 0004's automerge rules. An update
