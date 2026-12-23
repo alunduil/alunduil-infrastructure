@@ -16,8 +16,8 @@ pull request. Several forces shape it:
   bypass for the operator.
 - Renovate has to merge its own green pull requests unattended, while
   required checks still bind it. [ADR
-  0009](0009-hold-only-the-updates-checks-cannot-cover.md) decides which
-  ones.
+  0009](0009-hold-only-the-updates-checks-cannot-cover.md) decides which pull
+  requests it may merge.
 - Some repositories have write collaborators, who should be able to merge
   work a code owner approved.
 - Agents work under the operator's login, so whatever lets the operator
@@ -57,9 +57,9 @@ GitHub's automatic merging starts applying ruleset bypasses.
 - A contributor's pull request from a fork needs a code owner's approval,
   and a push after approval needs it again. The operator or an approved
   write collaborator merges it.
-- Unless ADR 0009 holds a pull request, Renovate merges it after its required
-  checks pass, on the next run that doesn't push. A workflow requests a run
-  when they pass.
+- When a pull request's required checks pass, a workflow requests a Renovate
+  run. The next run that doesn't push merges the pull request, unless ADR 0009
+  holds it.
 - Agents under the operator's login share the admin bypass, and nothing
   tells their merges from the operator's.
 - An agent with its own account fits best as a fork contributor. As a

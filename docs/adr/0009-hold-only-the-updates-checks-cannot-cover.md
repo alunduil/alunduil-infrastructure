@@ -19,11 +19,11 @@ and which should wait for the operator?
 
 ## Considered Options
 
-- **Hold breaking updates.** The version number decides. This holds a
-  major update that the checks test, and merges a patch that nothing tests.
+- **Hold breaking updates.** The version number decides. A tested major
+  update waits, and an untested patch merges.
 - **Hold whatever a release job runs**, as [ADR
-  0004](0004-approve-each-release-before-it-publishes.md) does. The hold
-  guards against a tampered release, which review rarely catches.
+  0004](0004-approve-each-release-before-it-publishes.md) does. This relies on
+  review to catch a tampered release.
 - **Hold what required checks can't cover.** Every other update merges,
   after a wait that guards against tampering.
 
@@ -37,18 +37,17 @@ still applies. A major or 0.x update follows the same rules as any other.
 
 The first rule that matches an update decides whether it merges unattended:
 
-1. **Run by hand: hold.** The operator's own run exercises the update:
+1. **Run by hand: hold.** The operator tests the update by running
    `just bootstrap`, `just nanopi-neo3`, `just truenas`, or the Foundry image.
-   Terraform itself counts if a hand-applied layer runs the pinned version.
-   If the run doesn't use the update, the other rules decide.
+   A Terraform version waits if a hand-applied layer runs it.
 2. **Risk no required check sees: hold.** Any of these counts:
    - The updated code can reach a credential before review, except in a
-     [Terraform plan](#terraform-plans). A tool that runs with credentials
+     [Terraform plan](#terraform-plans). A tool that gets credentials
      only after the merge doesn't count.
    - A release bundles the updated code and has consumers.
    - Someone other than Renovate or the hook-fix bot committed to the branch.
-   - No required check exercises the dependency. Prefer adding a dry run or
-     a required check to holding it.
+   - No required check exercises the dependency. Where possible, add a check
+     instead of a hold.
 3. **Own source: merge without the wait.** alunduil, dungeon-studio, or
    qua-world publishes the source.
 4. **GitHub's own `actions/*`: merge after the wait.**
@@ -60,19 +59,19 @@ The first rule that matches an update decides whether it merges unattended:
 
 ### Terraform plans
 
-A plan runs an update's code with credentials before review. Rule 2 doesn't
-hold the update for that, because [a reviewer sees only a version
+A plan runs an update's code with credentials before review. Holding the
+update wouldn't help, because [a reviewer sees only a version
 number](../explanation/credential-reachability.md#why-plan-runs-updates-unreviewed).
-Unless another rule holds it, the update merges after the wait if its plan
-changes nothing. If the plan changes a resource, the update waits for the
-operator's approval.
+The plan's result decides instead. If the plan changes a resource, the update
+waits for the operator's approval. If it changes nothing, the numbered rules
+apply.
 
 ### How a hold appears
 
-An update that only waits for the operator never shows a failed check, so red
-means broken. It waits as a pending review or, for a planned resource change,
-as a paused job. When Renovate's configuration holds an update, the pull
-request's body cites the rule's number and says what to do.
+A held update shows a pending review, or a paused job if its plan changes a
+resource. A failed check always means something is broken. When Renovate's
+configuration holds an update, the pull request's body cites the rule's number
+and says what to do.
 
 ### Hook fixes
 
@@ -92,8 +91,8 @@ The hook-fix bot's exemption depends on two controls:
   credentials with no wait.
 - A stolen admin credential can publish a release that merges everywhere
   without the wait.
-- Once accepted, this record supersedes ADR 0004's automerge rules. Running in
-  a release job isn't a reason to hold an update, and bundled code waits only
-  where a release has consumers. ADR 0004's release approval stays.
-- [ADR 0005](0005-configure-remote-hosts-with-ansible.md) says every tool bump
-  waits for review. Under this record, a bump waits only when a rule holds it.
+- This decision replaces ADR 0004's automerge rules, but not its release
+  approval. Updates to a release job's tools follow the numbered rules, and
+  bundled code waits only if the release has consumers.
+- Contrary to [ADR 0005](0005-configure-remote-hosts-with-ansible.md), a tool
+  bump waits for review only when a rule holds it.
