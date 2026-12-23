@@ -9,11 +9,11 @@
 ## Context and Problem Statement
 
 [ADR 0008](0008-gate-every-merge-on-code-owner-review.md) lets Renovate
-merge its own pull requests without review. Which ones should it merge,
-and which should wait for the operator?
+merge its own pull requests without review. Which should merge
+unattended, and which should wait for the operator?
 
-- A hold costs the operator's attention, so each one should have a reason.
-- Required checks catch a broken update only where they exercise it.
+- Every held update costs the operator a review.
+- Required checks can't catch a fault in code they don't run.
 - Review and checks rarely catch a tampered release. Waiting a few days
   gives others time to report it.
 
@@ -24,35 +24,35 @@ and which should wait for the operator?
 - **Hold whatever a release job runs**, as [ADR
   0004](0004-approve-each-release-before-it-publishes.md) does. This relies on
   review to catch a tampered release.
-- **Hold what required checks can't cover.** Every other update merges,
-  after a wait that guards against tampering.
+- **Hold what required checks can't cover.** Other updates merge, most
+  of them after a three-day wait.
 
 ## Decision Outcome
 
 Chosen option: **hold what required checks can't cover.**
 
-Required checks bind every update. The wait is three days from the release. An
-update that fixes a published vulnerability skips the wait, but every hold
-still applies. A major or 0.x update follows the same rules as any other.
+No update merges until its required checks pass. The wait is three days from
+the release. A fix for a published vulnerability skips the wait but not the
+holds. A major or 0.x update follows the same rules as any other.
 
-The first rule that matches an update decides whether it merges unattended:
+The first matching rule decides:
 
 1. **Run by hand: hold.** The operator tests the update by running
    `just bootstrap`, `just nanopi-neo3`, `just truenas`, or the Foundry image.
    A Terraform version waits if a hand-applied layer runs it.
-2. **Risk no required check sees: hold.** Any of these counts:
-   - The updated code can reach a credential before review, except in a
+2. **Unchecked risk: hold.** Any one of these is enough:
+   - The update's code can reach a credential before review, except in a
      [Terraform plan](#terraform-plans). A tool that gets credentials
      only after the merge doesn't count.
-   - A release bundles the updated code and has consumers.
+   - A release bundles that code and has consumers.
    - Someone other than Renovate or the hook-fix bot committed to the branch.
-   - No required check exercises the dependency. Where possible, add a check
+   - No required check exercises the update. Where possible, add a check
      instead of a hold.
-3. **Own source: merge without the wait.** alunduil, dungeon-studio, or
+3. **Own releases: merge without the wait.** alunduil, dungeon-studio, or
    qua-world publishes the source.
 4. **GitHub's own `actions/*`: merge after the wait.**
-5. **Development, CI, and test dependencies: merge.** One with a release date
-   waits first.
+5. **Development, CI, and test dependencies: merge.** Those with a
+   release date wait first.
 6. **No release date: hold.** The wait can't apply, so review replaces it.
    Lock file maintenance counts as undated.
 7. **Everything else: merge after the wait.**
@@ -62,9 +62,8 @@ The first rule that matches an update decides whether it merges unattended:
 A plan runs an update's code with credentials before review. Holding the
 update wouldn't help, because [a reviewer sees only a version
 number](../explanation/credential-reachability.md#why-plan-runs-updates-unreviewed).
-The plan's result decides instead. If the plan changes a resource, the update
-waits for the operator's approval. If it changes nothing, the numbered rules
-apply.
+If the plan changes a resource, the update waits for the operator's approval.
+If it changes nothing, the numbered rules apply.
 
 ### How a hold appears
 
@@ -75,7 +74,7 @@ and says what to do.
 
 ### Hook fixes
 
-The hook-fix bot's exemption depends on two controls:
+Rule 2 can exempt the hook-fix bot because of two controls:
 
 - The hooks run in a job that can't reach the bot's push token.
 - The push job accepts only in-place edits to files other than workflows and
@@ -85,10 +84,10 @@ The hook-fix bot's exemption depends on two controls:
 
 - The operator reviews fewer updates, and knows why each one waits.
 - A broken update can merge through an unknown gap in the required checks.
-- If nobody reports a tampered release within the wait, it can use a Terraform
-  plan's credentials. If its plan changes nothing, it can also use the
-  credentials that apply it. Lock file maintenance reaches the plan's
-  credentials with no wait.
+- A tampered release can use a Terraform plan's credentials if nobody reports
+  it within three days. If its plan changes nothing, it can also use the
+  apply credentials. Lock file maintenance reaches the plan's credentials with
+  no wait.
 - A stolen admin credential can publish a release that merges everywhere
   without the wait.
 - This decision replaces ADR 0004's automerge rules, but not its release

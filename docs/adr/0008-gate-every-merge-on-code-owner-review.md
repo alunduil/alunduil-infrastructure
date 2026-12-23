@@ -17,7 +17,7 @@ pull request. Several forces shape it:
 - Renovate has to merge its own green pull requests unattended, while
   required checks still bind it. [ADR
   0009](0009-hold-only-the-updates-checks-cannot-cover.md) decides which pull
-  requests it may merge.
+  requests Renovate may merge.
 - Some repositories have write collaborators, who should be able to merge
   work a code owner approved.
 - Agents work under the operator's login, so whatever lets the operator
@@ -70,9 +70,9 @@ GitHub's automatic merging starts applying ruleset bypasses.
   releases about 7 times a day. No Renovate setting fixes this: every
   hold setting returns before the merge step, and x.y.0 releases alone
   still come about twice a day (`alunduil/renovate-config#151`).
-- The bypass trusts Renovate itself, as the [Renovate path threat
-  model](../explanation/threat-model-renovate.md) already accepts. Renovate's
+- The bypass trusts Renovate, as the [Renovate path threat
+  model](../explanation/threat-model-renovate.md) accepts. Renovate's
   configuration and the required checks enforce ADR 0009's holds.
 - Renovate merges a branch that carries the hook-fix bot's commits, because
   Renovate's configuration counts them as its own. A commit by anyone else
-  stops Renovate, so a code owner has to approve the last push.
+  stops Renovate from merging, so a code owner has to approve the last push.
