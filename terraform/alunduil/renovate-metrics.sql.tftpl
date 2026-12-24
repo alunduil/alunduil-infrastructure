@@ -1,0 +1,68 @@
+-- SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
+-- SPDX-License-Identifier: MIT
+--
+-- One repository's Renovate metric, as docs/reference/delivery-metrics.md
+-- defines it. P holds the Renovate PRs closed in the window. The data source
+-- returns no merged_by_login for a merge by a GitHub App.
+WITH
+prs AS (
+  SELECT TIMESTAMPDIFF(SECOND, created_at, merged_at) AS v,
+    CASE
+      WHEN NOT merged THEN 'unmerged'
+      WHEN COALESCE(merged_by_login, '') = '' THEN 'automerged'
+      ELSE 'reviewed'
+    END AS outcome
+  FROM P
+),
+samples AS (
+  SELECT outcome, v FROM prs WHERE outcome <> 'unmerged'
+),
+%{ if statistic == "count" ~}
+-- Grafana resolves a table named in a top-level UNION branch as a query, not
+-- a CTE, so the union lives inside one. The zero rows keep every outcome
+-- reporting when the window has no PRs.
+outcomes AS (
+  SELECT outcome, 1 AS counted FROM prs
+  UNION ALL SELECT 'automerged', 0
+  UNION ALL SELECT 'reviewed', 0
+  UNION ALL SELECT 'unmerged', 0
+)
+SELECT outcome, SUM(counted) AS value FROM outcomes GROUP BY outcome
+%{ endif ~}
+%{ if statistic == "bucket" ~}
+buckets AS (
+%{ for bound in buckets ~}
+  SELECT '${bound}' AS le, ${bound} AS bound UNION ALL
+%{ endfor ~}
+  SELECT '+Inf', NULL
+)
+SELECT s.outcome, b.le,
+  SUM(CASE WHEN b.bound IS NULL OR s.v <= b.bound THEN 1 ELSE 0 END) AS value
+FROM samples s CROSS JOIN buckets b
+GROUP BY s.outcome, b.le
+%{ endif ~}
+%{ if statistic == "quantile" ~}
+quantiles AS (
+%{ for i, quantile in quantiles ~}
+  %{ if i > 0 }UNION ALL %{ endif }SELECT '${quantile}' AS quantile, ${quantile} AS q
+%{ endfor ~}
+),
+ranked AS (
+  SELECT outcome, v,
+    ROW_NUMBER() OVER (PARTITION BY outcome ORDER BY v) AS rn,
+    COUNT(*) OVER (PARTITION BY outcome) AS n
+  FROM samples
+),
+-- A quantile falls between two ranks and interpolates between their values.
+positions AS (
+  SELECT r.outcome, q.quantile, r.v, r.rn,
+    FLOOR(1 + (r.n - 1) * q.q) AS lower_rank,
+    1 + (r.n - 1) * q.q - FLOOR(1 + (r.n - 1) * q.q) AS fraction
+  FROM ranked r CROSS JOIN quantiles q
+)
+SELECT outcome, quantile,
+  SUM(v * CASE WHEN rn = lower_rank THEN 1 - fraction ELSE fraction END) AS value
+FROM positions
+WHERE rn = lower_rank OR rn = lower_rank + 1
+GROUP BY outcome, quantile
+%{ endif ~}
