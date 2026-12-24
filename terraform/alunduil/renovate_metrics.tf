@@ -6,17 +6,17 @@
 # across an owner's repositories outlasts the evaluation timeout.
 
 locals {
-  renovate_repositories = merge(
-    { for name in keys(local.repositories) : "alunduil/${name}" => { owner = "alunduil", name = name } },
-    {
-      for path in [
-        "dungeon-studio/dungeon-studio-infrastructure",
-        "dungeon-studio/genshin.dungeon.studio",
-        "dungeon-studio/renovate-config",
-        "qua-world/qua-world",
-      ] : path => { owner = split("/", path)[0], name = split("/", path)[1] }
-    },
-  )
+  renovate_repository_names = {
+    alunduil       = keys(local.repositories)
+    dungeon-studio = ["dungeon-studio-infrastructure", "genshin.dungeon.studio", "renovate-config"]
+    qua-world      = ["qua-world"]
+  }
+
+  renovate_repositories = merge([
+    for owner, names in local.renovate_repository_names : {
+      for name in names : "${owner} ${name}" => { owner = owner, name = name }
+    }
+  ]...)
 
   renovate_metrics = {
     pull_requests                  = "count"
@@ -33,15 +33,15 @@ resource "grafana_folder" "renovate" {
 resource "grafana_rule_group" "renovate" {
   for_each = local.renovate_repositories
 
-  name             = "${each.value.owner} ${each.value.name}"
+  name             = each.key
   folder_uid       = grafana_folder.renovate.uid
-  interval_seconds = local.dora_interval_seconds
+  interval_seconds = local.delivery_interval_seconds
 
   dynamic "rule" {
     for_each = local.renovate_metrics
 
     content {
-      name = "${each.value.owner} ${each.value.name} ${rule.key}"
+      name = "${each.key} ${rule.key}"
       # Two owners have a renovate-config, so the repository alone is
       # ambiguous.
       labels = { owner = each.value.owner, repository = each.value.name }
@@ -56,7 +56,7 @@ resource "grafana_rule_group" "renovate" {
         query_type     = "Pull_Requests"
         datasource_uid = grafana_data_source.github.uid
         relative_time_range {
-          from = local.dora_window_seconds
+          from = local.delivery_window_seconds
           to   = 0
         }
         model = jsonencode({
@@ -74,7 +74,7 @@ resource "grafana_rule_group" "renovate" {
         ref_id         = "OUT"
         datasource_uid = "__expr__"
         relative_time_range {
-          from = local.dora_window_seconds
+          from = local.delivery_window_seconds
           to   = 0
         }
         model = jsonencode({
@@ -86,7 +86,7 @@ resource "grafana_rule_group" "renovate" {
           format = "alerting"
           expression = templatefile("${path.module}/renovate-metrics.sql.tftpl", {
             statistic = rule.value
-            buckets   = local.dora_time_buckets_seconds
+            buckets   = local.delivery_time_buckets_seconds
             quantiles = [0.5, 0.9]
           })
         })

@@ -55,14 +55,15 @@ ranked AS (
 ),
 -- A quantile falls between two ranks and interpolates between their values.
 positions AS (
-  SELECT r.outcome, q.quantile, r.v, r.rn,
-    FLOOR(1 + (r.n - 1) * q.q) AS lower_rank,
-    1 + (r.n - 1) * q.q - FLOOR(1 + (r.n - 1) * q.q) AS fraction
+  SELECT r.outcome, q.quantile, r.v, r.rn, 1 + (r.n - 1) * q.q AS position
   FROM ranked r CROSS JOIN quantiles q
+),
+weights AS (
+  SELECT outcome, quantile, v, 1 - ABS(rn - position) AS weight
+  FROM positions
 )
-SELECT outcome, quantile,
-  SUM(v * CASE WHEN rn = lower_rank THEN 1 - fraction ELSE fraction END) AS value
-FROM positions
-WHERE rn = lower_rank OR rn = lower_rank + 1
+SELECT outcome, quantile, SUM(v * weight) AS value
+FROM weights
+WHERE weight > 0
 GROUP BY outcome, quantile
 %{ endif ~}
