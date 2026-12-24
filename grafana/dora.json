@@ -600,7 +600,7 @@
               "transformations": []
             }
           },
-          "description": "Median and 90th-percentile time from Renovate opening a PR to its merge, interpolated from histogram buckets. The table has exact values per repository.",
+          "description": "Time from open to merge for Renovate PRs, interpolated from histogram buckets. The table has exact values per repository.",
           "id": 6,
           "links": [],
           "title": "Renovate time to merge",
@@ -1058,7 +1058,7 @@
             "value": "$__all"
           },
           "definition": "label_values({__name__=~\"dora_deploys|renovate_pull_requests\"}, repository)",
-          "description": "Repositories to pool into the stats and the time to merge.",
+          "description": "Filters every panel by repository.",
           "hide": "dontHide",
           "includeAll": true,
           "label": "Repository",

@@ -53,11 +53,11 @@ ranked AS (
     COUNT(*) OVER (PARTITION BY outcome) AS n
   FROM samples
 ),
--- A quantile falls between two ranks and interpolates between their values.
 positions AS (
   SELECT r.outcome, q.quantile, r.v, r.rn, 1 + (r.n - 1) * q.q AS position
   FROM ranked r CROSS JOIN quantiles q
 ),
+-- When a position falls between two ranks, the closer rank weighs more.
 weights AS (
   SELECT outcome, quantile, v, 1 - ABS(rn - position) AS weight
   FROM positions

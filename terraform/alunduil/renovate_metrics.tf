@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 
 # Records the Renovate metrics in docs/reference/delivery-metrics.md. Each
-# repository gets its own rules, as in dora_metrics.tf, because one query
-# across an owner's repositories outlasts the evaluation timeout.
+# repository gets its own rules because one query for all of an owner's
+# repositories takes over a minute.
 
 locals {
   renovate_repository_names = {

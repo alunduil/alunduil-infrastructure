@@ -237,46 +237,45 @@ Requests query, fields `created_at` and `merged_at`.
 
 ## Renovate metrics
 
-How long dependency updates wait to merge. They cover every repository in
-`local.repositories`, plus the `dungeon-studio` and `qua-world` repositories
-listed in `terraform/alunduil/renovate_metrics.tf`. Pull Requests query,
-fields `created_at`, `closed_at`, `merged`, `merged_at` and
-`merged_by_login`.
+Covers the `alunduil` repositories Terraform manages and every active
+`dungeon-studio` and `qua-world` repository. Pull Requests query, fields
+`created_at`, `closed_at`, `merged`, `merged_at` and `merged_by_login`.
 
-A Renovate PR is one `renovate[bot]` authored. It counts in the window its
-`closed_at` falls in, under one outcome:
+A Renovate PR is a PR authored by `renovate[bot]`. It counts when it
+closes, with one outcome:
 
 Automerged
-: Merged by `renovate[bot]`. The query returns an empty `merged_by_login`
-  for a merge by any GitHub App, so another App's merge counts here too.
+: Merged by a GitHub App, normally Renovate. The query returns an empty
+  `merged_by_login` for every App.
 
 Reviewed
-: Merged by anyone else.
+: Merged by a person.
 
 Unmerged
 : Closed without merging.
 
-A PR still open counts under no outcome, however long it has waited.
+Open PRs don't count.
 
 ### Time to merge
 
-Median and 90th percentile, for automerged and reviewed PRs apart, of:
+Median and 90th percentile, computed separately for automerged and
+reviewed PRs, of:
 
 ```text
 merged_at − created_at
 ```
 
-A quantile that falls between two PRs interpolates linearly between them.
+Quantiles interpolate linearly between the two nearest PRs.
 
 ### Recorded Renovate metrics
 
 The recording rules write these series to the `grafanacloud-prom` data
 source, one set per repository. Each series carries `owner`, `repository`
-and `outcome` labels.
+and `outcome` labels. The outcomes are `automerged`, `reviewed` and
+`unmerged`.
 
 `renovate_pull_requests`
-: Renovate PRs closed in the window. The `outcome` label is `automerged`,
-  `reviewed` or `unmerged`.
+: Renovate PRs closed in the window.
 
 `renovate_time_to_merge_quantile_seconds`
 : Time to merge at the `quantile` label, `0.5` or `0.9`.
@@ -284,8 +283,7 @@ and `outcome` labels.
 `renovate_time_to_merge_seconds_bucket`
 : Renovate PRs merged within `le` seconds.
 
-A time-to-merge series is absent while the window has no PR with its
-outcome.
+A time-to-merge series is absent when no PR in the window has its outcome.
 
 ## Hand counts
 
@@ -314,8 +312,7 @@ one week. Replace the dates and repository name.
   is:pr is:merged in:title Revert repo:alunduil/alunduil-infrastructure
   ```
 
-- Renovate PRs, merged or not. Each PR's conversation tab names who merged
-  it:
+- Closed Renovate PRs, then each PR's conversation tab for who merged it:
 
   ```text
   is:pr author:app/renovate is:closed closed:2026-10-19..2026-10-25 repo:alunduil/alunduil-infrastructure
