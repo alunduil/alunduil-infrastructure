@@ -33,7 +33,7 @@ Automerged
 : Merged by a GitHub App, normally Renovate. The query returns an empty
   `merged_by_login` for every App.
 
-Reviewed
+Manually merged
 : Merged by a person.
 
 Unmerged
@@ -42,7 +42,7 @@ Unmerged
 ## Time to merge
 
 Median and 90th percentile, computed separately for automerged and
-reviewed PRs, of:
+manually merged PRs, of:
 
 ```text
 merged_at − created_at
@@ -56,7 +56,8 @@ buckets.
 
 The recording rules write these series to the `grafanacloud-prom` data
 source, one set per repository. Each series carries `owner`, `repository`
-and `outcome` labels.
+and `outcome` labels. An `outcome` is `automerged`, `manually_merged` or
+`unmerged`.
 
 `renovate_pull_requests`
 : Renovate PRs closed in the window.

@@ -10,7 +10,7 @@ prs AS (
     CASE
       WHEN NOT merged THEN 'unmerged'
       WHEN COALESCE(merged_by_login, '') = '' THEN 'automerged'
-      ELSE 'reviewed'
+      ELSE 'manually_merged'
     END AS outcome
   FROM P
 ),
@@ -21,7 +21,7 @@ prs AS (
 outcomes AS (
   SELECT outcome, 1 AS counted FROM prs
   UNION ALL SELECT 'automerged', 0
-  UNION ALL SELECT 'reviewed', 0
+  UNION ALL SELECT 'manually_merged', 0
   UNION ALL SELECT 'unmerged', 0
 )
 SELECT outcome, SUM(counted) AS value FROM outcomes GROUP BY outcome
@@ -31,7 +31,7 @@ SELECT outcome, SUM(counted) AS value FROM outcomes GROUP BY outcome
 -- when the window has no PRs.
 merge_outcomes AS (
   SELECT 'automerged' AS outcome
-  UNION ALL SELECT 'reviewed'
+  UNION ALL SELECT 'manually_merged'
 ),
 %{ endif ~}
 %{ if statistic == "bucket" ~}

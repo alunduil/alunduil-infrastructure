@@ -182,8 +182,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "histogram_quantile(0.5, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\"}))",
-                        "legendFormat": "Reviewed: median",
+                        "expr": "histogram_quantile(0.5, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"manually_merged\"}))",
+                        "legendFormat": "Manually merged: median",
                         "range": true
                       },
                       "version": "v0"
@@ -199,7 +199,7 @@
           "description": "Time from open to merge for PRs a person merged, interpolated from histogram buckets.",
           "id": 3,
           "links": [],
-          "title": "Reviewed: median",
+          "title": "Manually merged: median",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -249,8 +249,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "histogram_quantile(0.9, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\"}))",
-                        "legendFormat": "Reviewed: 90th percentile",
+                        "expr": "histogram_quantile(0.9, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"manually_merged\"}))",
+                        "legendFormat": "Manually merged: 90th percentile",
                         "range": true
                       },
                       "version": "v0"
@@ -266,7 +266,7 @@
           "description": "Time from open to merge for PRs a person merged, interpolated from histogram buckets.",
           "id": 4,
           "links": [],
-          "title": "Reviewed: 90th percentile",
+          "title": "Manually merged: 90th percentile",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -424,8 +424,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "histogram_quantile(0.5, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\"}))",
-                        "legendFormat": "Reviewed median",
+                        "expr": "histogram_quantile(0.5, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"manually_merged\"}))",
+                        "legendFormat": "Manually merged median",
                         "range": true
                       },
                       "version": "v0"
@@ -444,8 +444,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "histogram_quantile(0.9, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\"}))",
-                        "legendFormat": "Reviewed 90th percentile",
+                        "expr": "histogram_quantile(0.9, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"manually_merged\"}))",
+                        "legendFormat": "Manually merged 90th percentile",
                         "range": true
                       },
                       "version": "v0"
@@ -557,7 +557,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\", quantile=\"0.5\"} >= 0)",
+                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"manually_merged\", quantile=\"0.5\"} >= 0)",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -578,7 +578,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\", quantile=\"0.9\"} >= 0)",
+                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"manually_merged\", quantile=\"0.9\"} >= 0)",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -620,7 +620,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_pull_requests{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\"})",
+                        "expr": "max by (owner, repository) (renovate_pull_requests{owner=~\"$owner\", repository=~\"$repository\", outcome=\"manually_merged\"})",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -672,10 +672,10 @@
                       "renameByName": {
                         "Value #A": "Automerged median",
                         "Value #B": "Automerged 90th percentile",
-                        "Value #C": "Reviewed median",
-                        "Value #D": "Reviewed 90th percentile",
+                        "Value #C": "Manually merged median",
+                        "Value #D": "Manually merged 90th percentile",
                         "Value #E": "Automerged PRs",
-                        "Value #F": "Reviewed PRs",
+                        "Value #F": "Manually merged PRs",
                         "Value #G": "Closed unmerged PRs",
                         "owner": "Owner",
                         "repository": "Repository"
@@ -724,7 +724,7 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "Reviewed median"
+                      "options": "Manually merged median"
                     },
                     "properties": [
                       {
@@ -736,7 +736,7 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "Reviewed 90th percentile"
+                      "options": "Manually merged 90th percentile"
                     },
                     "properties": [
                       {
