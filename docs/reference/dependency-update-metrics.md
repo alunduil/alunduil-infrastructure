@@ -1,10 +1,10 @@
 <!-- SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com> -->
 <!-- SPDX-License-Identifier: MIT -->
 
-# Renovate metrics
+# Dependency update metrics
 
-Definitions of the metrics the Renovate dashboard shows, each stated as the
-GitHub fields it reads.
+Definitions of the metrics the Dependency updates dashboard shows, each
+stated as the GitHub fields it reads.
 
 ## Scope
 

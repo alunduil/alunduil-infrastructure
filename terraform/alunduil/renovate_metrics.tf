@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
 
-# Records the Renovate metrics in docs/reference/renovate-metrics.md. Each
+# Records the metrics in docs/reference/dependency-update-metrics.md. Each
 # repository gets its own rules because one query for all of an owner's
 # repositories takes over a minute.
 
@@ -26,8 +26,8 @@ locals {
 }
 
 resource "grafana_folder" "renovate" {
-  title = "Renovate metrics"
-  uid   = "renovate-metrics"
+  title = "Dependency updates"
+  uid   = "dependency-updates"
 }
 
 resource "grafana_rule_group" "renovate" {
@@ -35,7 +35,7 @@ resource "grafana_rule_group" "renovate" {
 
   name             = each.key
   folder_uid       = grafana_folder.renovate.uid
-  interval_seconds = local.delivery_interval_seconds
+  interval_seconds = local.recording_interval_seconds
 
   dynamic "rule" {
     for_each = local.renovate_metrics
@@ -56,7 +56,7 @@ resource "grafana_rule_group" "renovate" {
         query_type     = "Pull_Requests"
         datasource_uid = grafana_data_source.github.uid
         relative_time_range {
-          from = local.delivery_window_seconds
+          from = local.rolling_window_seconds
           to   = 0
         }
         model = jsonencode({
@@ -74,7 +74,7 @@ resource "grafana_rule_group" "renovate" {
         ref_id         = "OUT"
         datasource_uid = "__expr__"
         relative_time_range {
-          from = local.delivery_window_seconds
+          from = local.rolling_window_seconds
           to   = 0
         }
         model = jsonencode({
@@ -86,7 +86,7 @@ resource "grafana_rule_group" "renovate" {
           format = "alerting"
           expression = templatefile("${path.module}/renovate-metrics.sql.tftpl", {
             statistic = rule.value
-            buckets   = local.delivery_time_buckets_seconds
+            buckets   = local.time_buckets_seconds
             quantiles = [0.5, 0.9]
           })
         })

@@ -8,8 +8,8 @@
 # evaluation timeout.
 
 locals {
-  delivery_window_seconds   = 30 * 86400
-  delivery_interval_seconds = 3600
+  rolling_window_seconds     = 30 * 86400
+  recording_interval_seconds = 3600
 
   dora_missed_evaluations     = 3
   dora_alert_interval_seconds = 300
@@ -17,12 +17,12 @@ locals {
   # A new repository records nothing until its rule group first evaluates,
   # up to an interval after creation. A short absence window followed by a
   # pending period gives that evaluation time to land before the alert fires.
-  dora_absence_window_seconds = local.delivery_interval_seconds + local.dora_alert_interval_seconds
-  dora_pending_seconds        = (local.dora_missed_evaluations - 1) * local.delivery_interval_seconds
+  dora_absence_window_seconds = local.recording_interval_seconds + local.dora_alert_interval_seconds
+  dora_pending_seconds        = (local.dora_missed_evaluations - 1) * local.recording_interval_seconds
 
   # A push or merge deploy ships PRs merged moments before it, so a day past
   # the window covers them.
-  dora_short_lookback_seconds = local.delivery_window_seconds + 86400
+  dora_short_lookback_seconds = local.rolling_window_seconds + 86400
   dora_long_lookback_seconds  = 2 * 365 * 86400
 
   dora_metrics = {
@@ -34,7 +34,7 @@ locals {
   }
 
   # The dashboards' pooled medians and percentiles interpolate within these.
-  delivery_time_buckets_seconds = [
+  time_buckets_seconds = [
     300, 900, 1800, 3600, 7200, 14400, 28800,
     86400, 172800, 345600, 604800, 1209600, 2419200, 4838400, 9676800,
   ]
@@ -105,7 +105,7 @@ resource "grafana_rule_group" "dora" {
 
   name             = each.key
   folder_uid       = grafana_folder.dora.uid
-  interval_seconds = local.delivery_interval_seconds
+  interval_seconds = local.recording_interval_seconds
 
   dynamic "rule" {
     for_each = local.dora_metrics
@@ -145,7 +145,7 @@ resource "grafana_rule_group" "dora" {
         ref_id         = "OUT"
         datasource_uid = "__expr__"
         relative_time_range {
-          from = local.delivery_window_seconds
+          from = local.rolling_window_seconds
           to   = 0
         }
         model = jsonencode({
@@ -161,8 +161,8 @@ resource "grafana_rule_group" "dora" {
             ships_by_commit = each.value.ships_by_commit
             metric          = rule.value.metric
             statistic       = rule.value.statistic
-            window_seconds  = local.delivery_window_seconds
-            buckets         = local.delivery_time_buckets_seconds
+            window_seconds  = local.rolling_window_seconds
+            buckets         = local.time_buckets_seconds
           })
         })
       }

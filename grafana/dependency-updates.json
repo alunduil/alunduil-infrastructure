@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "renovate"
+    "name": "dependency-updates"
   },
   "spec": {
     "annotations": [
@@ -870,9 +870,9 @@
         "tags": [],
         "targetBlank": true,
         "title": "Metric definitions",
-        "tooltip": "docs/reference/renovate-metrics.md",
+        "tooltip": "docs/reference/dependency-update-metrics.md",
         "type": "link",
-        "url": "https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/renovate-metrics.md"
+        "url": "https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/dependency-update-metrics.md"
       }
     ],
     "liveNow": false,
@@ -886,7 +886,7 @@
     },
     "preload": false,
     "tags": [
-      "renovate"
+      "dependencies"
     ],
     "timeSettings": {
       "autoRefresh": "",
@@ -904,7 +904,7 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "Renovate",
+    "title": "Dependency updates",
     "variables": [
       {
         "kind": "QueryVariable",
