@@ -61,9 +61,9 @@ variable "required_status_checks" {
     pinned to one of them.
 
     admin_bypassable_contexts are also required. Only the admin can bypass
-    them, and only by merging a pull request. A merge that bypasses code
-    owner review bypasses them too. If contexts lists the same check,
-    nobody can bypass it.
+    them, and only by merging a pull request. Bypassing code owner
+    review skips them too. If contexts lists the same check, nobody can
+    bypass it.
 
     require_up_to_date makes every open pull request update and rerun CI
     after each merge, so it pays off only where merging to the default

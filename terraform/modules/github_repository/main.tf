@@ -150,9 +150,8 @@ resource "github_repository_ruleset" "review" {
   }
 
   rules {
-    # Code owner review is a separate condition from the review count, so it
-    # gates while the count stays at 0. It gates nothing on a repository whose
-    # default branch has no CODEOWNERS.
+    # Code owner review applies even when the review count is 0, but only if
+    # the default branch has a CODEOWNERS file.
     pull_request {
       required_approving_review_count   = 0
       require_code_owner_review         = true
@@ -164,7 +163,7 @@ resource "github_repository_ruleset" "review" {
 }
 
 # No bypass actors: a merge that bypasses any ruleset skips every rule its
-# merger can bypass, so merges past review would skip these checks too.
+# merger can bypass, so bypassing review would skip these checks too.
 resource "github_repository_ruleset" "checks" {
   name        = "checks"
   repository  = github_repository.this.name
@@ -205,7 +204,7 @@ moved {
 }
 
 # With mode "pull_request", these checks also gate the admin's direct pushes.
-# An admin merge that bypasses review skips them.
+# Bypassing review skips them too.
 resource "github_repository_ruleset" "admin_bypassable_checks" {
   count = length(var.required_status_checks.admin_bypassable_contexts) > 0 ? 1 : 0
 

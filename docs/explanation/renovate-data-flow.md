@@ -146,9 +146,9 @@ it something.
 
 2.0 is GitHub applying the `renovate` ruleset: Renovate and the hook-fix App
 bypass its `update` rule, and nothing stops a write actor creating a branch.
-8.0 is a push or merge to `renovate-config`'s default branch. Its
-`review` ruleset requires a code owner to approve the last push, and only the
-admin and Renovate bypass that.
+8.0 is a push or merge to `renovate-config`'s default branch. There, the
+`review` ruleset requires a code owner to approve the last push. Only the admin
+and Renovate bypass it.
 
 ## How repositories differ
 

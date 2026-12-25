@@ -54,13 +54,13 @@ The App needs:
 - **Installation:** `renovate-config` only.
 - **Its own provider:** a prefix match on `hook-fix-selftest.yml` in
   `renovate-config`. The self-test runs on pull requests, so its provider has
-  to admit any branch's copy. The key lacks `Workflows`, and `review` keeps it
-  off the default branch, so it adds nothing beyond opening pull requests and
-  pushing branches in `renovate-config`.
+  to admit any branch's copy. The key lacks `Workflows`, and the `review`
+  ruleset keeps it off the default branch, so it adds nothing beyond opening
+  pull requests and pushing branches in `renovate-config`.
 - **The hook-fix provider:** admits Renovate's runs and, as an exception, the
   self-test App's in `renovate-config`.
-- **The default branch:** `review` stops the key merging its own pull
-  request without a code owner's approval.
+- **The default branch:** the key can't merge its own pull request there,
+  because the `review` ruleset requires a code owner's approval.
 - **Its own branches:** the `renovate` ruleset in `renovate-config` excludes
   `renovate/hook-fix-selftest-*`, so the App can commit planted faults there.
   The App has no bypass, so it can't push to a branch Renovate opened. Anyone
