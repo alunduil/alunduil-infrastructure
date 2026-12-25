@@ -62,12 +62,11 @@ and `outcome` labels.
 : Renovate PRs closed in the window.
 
 `renovate_time_to_merge_quantile_seconds`
-: Time to merge at the `quantile` label, `0.5` or `0.9`.
+: Time to merge at the `quantile` label, `0.5` or `0.9`, or `-1` when no PR
+  in the window has the outcome.
 
 `renovate_time_to_merge_seconds_bucket`
 : Renovate PRs merged within `le` seconds.
-
-A time-to-merge series is absent when no PR in the window has its outcome.
 
 ## Hand counts
 

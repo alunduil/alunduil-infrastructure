@@ -515,7 +515,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"automerged\", quantile=\"0.5\"})",
+                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"automerged\", quantile=\"0.5\"} >= 0)",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -536,7 +536,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"automerged\", quantile=\"0.9\"})",
+                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"automerged\", quantile=\"0.9\"} >= 0)",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -557,7 +557,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\", quantile=\"0.5\"})",
+                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\", quantile=\"0.5\"} >= 0)",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -578,7 +578,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\", quantile=\"0.9\"})",
+                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\", quantile=\"0.9\"} >= 0)",
                         "format": "table",
                         "instant": true,
                         "range": false

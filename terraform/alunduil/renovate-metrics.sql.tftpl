@@ -14,9 +14,6 @@ prs AS (
     END AS outcome
   FROM P
 ),
-samples AS (
-  SELECT outcome, v FROM prs WHERE outcome <> 'unmerged'
-),
 %{ if statistic == "count" ~}
 -- Grafana resolves a table named in a top-level UNION branch as a query, not
 -- a CTE, so the union lives inside one. The zero rows keep every outcome
@@ -29,6 +26,14 @@ outcomes AS (
 )
 SELECT outcome, SUM(counted) AS value FROM outcomes GROUP BY outcome
 %{ endif ~}
+%{ if statistic != "count" ~}
+-- Grafana can't record an empty or NULL result, so every outcome reports even
+-- when the window has no PRs.
+merge_outcomes AS (
+  SELECT 'automerged' AS outcome
+  UNION ALL SELECT 'reviewed'
+),
+%{ endif ~}
 %{ if statistic == "bucket" ~}
 buckets AS (
 %{ for bound in buckets ~}
@@ -36,10 +41,10 @@ buckets AS (
 %{ endfor ~}
   SELECT '+Inf', NULL
 )
-SELECT s.outcome, b.le,
-  SUM(CASE WHEN b.bound IS NULL OR s.v <= b.bound THEN 1 ELSE 0 END) AS value
-FROM samples s CROSS JOIN buckets b
-GROUP BY s.outcome, b.le
+SELECT o.outcome, b.le, COUNT(p.v) AS value
+FROM merge_outcomes o CROSS JOIN buckets b
+LEFT JOIN prs p ON p.outcome = o.outcome AND (b.bound IS NULL OR p.v <= b.bound)
+GROUP BY o.outcome, b.le
 %{ endif ~}
 %{ if statistic == "quantile" ~}
 quantiles AS (
@@ -51,7 +56,8 @@ ranked AS (
   SELECT outcome, v,
     ROW_NUMBER() OVER (PARTITION BY outcome ORDER BY v) AS rn,
     COUNT(*) OVER (PARTITION BY outcome) AS n
-  FROM samples
+  FROM prs
+  WHERE outcome <> 'unmerged'
 ),
 positions AS (
   SELECT r.outcome, q.quantile, r.v, r.rn, 1 + (r.n - 1) * q.q AS position
@@ -61,9 +67,14 @@ positions AS (
 weights AS (
   SELECT outcome, quantile, v, 1 - ABS(rn - position) AS weight
   FROM positions
+),
+measured AS (
+  SELECT outcome, quantile, SUM(v * weight) AS value
+  FROM weights
+  WHERE weight > 0
+  GROUP BY outcome, quantile
 )
-SELECT outcome, quantile, SUM(v * weight) AS value
-FROM weights
-WHERE weight > 0
-GROUP BY outcome, quantile
+SELECT o.outcome, q.quantile, COALESCE(m.value, -1) AS value
+FROM merge_outcomes o CROSS JOIN quantiles q
+LEFT JOIN measured m ON m.outcome = o.outcome AND m.quantile = q.quantile
 %{ endif ~}
