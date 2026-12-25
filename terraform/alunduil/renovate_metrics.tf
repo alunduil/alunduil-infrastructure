@@ -1,0 +1,96 @@
+# SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
+# SPDX-License-Identifier: MIT
+
+# Records the metrics in docs/reference/dependency-update-metrics.md. Each
+# repository gets its own rules because one query for all of an owner's
+# repositories takes over a minute.
+
+locals {
+  renovate_repository_names = {
+    alunduil       = keys(local.repositories)
+    dungeon-studio = ["dungeon-studio-infrastructure", "genshin.dungeon.studio", "renovate-config"]
+    qua-world      = ["qua-world"]
+  }
+
+  renovate_repositories = merge([
+    for owner, names in local.renovate_repository_names : {
+      for name in names : "${owner} ${name}" => { owner = owner, name = name }
+    }
+  ]...)
+
+  renovate_metrics = {
+    pull_requests                  = "count"
+    time_to_merge_seconds_bucket   = "bucket"
+    time_to_merge_quantile_seconds = "quantile"
+  }
+}
+
+resource "grafana_folder" "renovate" {
+  title = "Dependency updates"
+  uid   = "dependency-updates"
+}
+
+resource "grafana_rule_group" "renovate" {
+  for_each = local.renovate_repositories
+
+  name             = each.key
+  folder_uid       = grafana_folder.renovate.uid
+  interval_seconds = local.recording_interval_seconds
+
+  dynamic "rule" {
+    for_each = local.renovate_metrics
+
+    content {
+      name = "${each.key} ${rule.key}"
+      # Two owners have a renovate-config, so the repository alone is
+      # ambiguous.
+      labels = { owner = each.value.owner, repository = each.value.name }
+
+      record {
+        metric = "renovate_${rule.key}"
+        from   = "OUT"
+      }
+
+      data {
+        ref_id         = "P"
+        query_type     = "Pull_Requests"
+        datasource_uid = grafana_data_source.github.uid
+        relative_time_range {
+          from = local.rolling_window_seconds
+          to   = 0
+        }
+        model = jsonencode({
+          refId      = "P"
+          queryType  = "Pull_Requests"
+          datasource = { type = grafana_data_source.github.type, uid = grafana_data_source.github.uid }
+          owner      = each.value.owner
+          repository = each.value.name
+          # timeField 0 searches by closed_at, which a merge also sets.
+          options = { timeField = 0, query = "is:closed author:app/renovate" }
+        })
+      }
+
+      data {
+        ref_id         = "OUT"
+        datasource_uid = "__expr__"
+        relative_time_range {
+          from = local.rolling_window_seconds
+          to   = 0
+        }
+        model = jsonencode({
+          refId      = "OUT"
+          type       = "sql"
+          datasource = { type = "__expr__", uid = "__expr__" }
+          # Each row becomes a series: the numeric column its value, the
+          # string columns its labels.
+          format = "alerting"
+          expression = templatefile("${path.module}/renovate-metrics.sql.tftpl", {
+            statistic = rule.value
+            buckets   = local.time_buckets_seconds
+            quantiles = [0.5, 0.9]
+          })
+        })
+      }
+    }
+  }
+}

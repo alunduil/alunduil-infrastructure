@@ -79,6 +79,8 @@ Reference:
   principals, entry points, dependencies, and credentials
 - [Delivery metrics](docs/reference/delivery-metrics.md): DORA and SPACE metric
   definitions against GitHub data
+- [Dependency update metrics](docs/reference/dependency-update-metrics.md): how
+  long Renovate PRs take to merge
 - [Telemetry labels](docs/reference/telemetry-labels.md): the labels that every
   Fleet Management pipeline must set
 

@@ -88,7 +88,7 @@ Nygard's
 (?i)ADRs
 (?i)agentic
 (?i)APIs
-(?i)automerg(e|es|ing)
+(?i)automerg(e|ed|es|ing)
 (?i)config
 (?i)deployer
 (?i)devcontainer

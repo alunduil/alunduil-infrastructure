@@ -1,0 +1,74 @@
+-- SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
+-- SPDX-License-Identifier: MIT
+--
+-- One repository's metric, as docs/reference/dependency-update-metrics.md
+-- defines it. P holds the Renovate PRs closed in the window. The data source
+-- returns no merged_by_login for a merge by a GitHub App.
+WITH
+-- Grafana can't record an empty or NULL result, so every outcome reports even
+-- when the window has no PRs.
+outcomes AS (
+  SELECT 'automerged' AS outcome
+  UNION ALL SELECT 'manually_merged'
+  UNION ALL SELECT 'unmerged'
+),
+prs AS (
+  SELECT TIMESTAMPDIFF(SECOND, created_at, merged_at) AS v,
+    CASE
+      WHEN NOT merged THEN 'unmerged'
+      WHEN COALESCE(merged_by_login, '') = '' THEN 'automerged'
+      ELSE 'manually_merged'
+    END AS outcome
+  FROM P
+)
+%{ if statistic == "count" ~}
+SELECT o.outcome, COUNT(p.outcome) AS value
+FROM outcomes o LEFT JOIN prs p ON p.outcome = o.outcome
+GROUP BY o.outcome
+%{ endif ~}
+%{ if statistic == "bucket" ~}
+, buckets AS (
+%{ for bound in buckets ~}
+  SELECT '${bound}' AS le, ${bound} AS bound UNION ALL
+%{ endfor ~}
+  SELECT '+Inf', NULL
+)
+SELECT o.outcome, b.le, COUNT(p.v) AS value
+FROM outcomes o CROSS JOIN buckets b
+LEFT JOIN prs p ON p.outcome = o.outcome AND (b.bound IS NULL OR p.v <= b.bound)
+WHERE o.outcome <> 'unmerged'
+GROUP BY o.outcome, b.le
+%{ endif ~}
+%{ if statistic == "quantile" ~}
+, quantiles AS (
+%{ for i, quantile in quantiles ~}
+  %{ if i > 0 }UNION ALL %{ endif }SELECT '${quantile}' AS quantile, ${quantile} AS q
+%{ endfor ~}
+),
+ranked AS (
+  SELECT outcome, v,
+    ROW_NUMBER() OVER (PARTITION BY outcome ORDER BY v) AS rn,
+    COUNT(*) OVER (PARTITION BY outcome) AS n
+  FROM prs
+  WHERE outcome <> 'unmerged'
+),
+positions AS (
+  SELECT r.outcome, q.quantile, r.v, r.rn, 1 + (r.n - 1) * q.q AS position
+  FROM ranked r CROSS JOIN quantiles q
+),
+-- When a position falls between two ranks, the closer rank weighs more.
+weights AS (
+  SELECT outcome, quantile, v, 1 - ABS(rn - position) AS weight
+  FROM positions
+),
+measured AS (
+  SELECT outcome, quantile, SUM(v * weight) AS value
+  FROM weights
+  WHERE weight > 0
+  GROUP BY outcome, quantile
+)
+SELECT o.outcome, q.quantile, COALESCE(m.value, -1) AS value
+FROM outcomes o CROSS JOIN quantiles q
+LEFT JOIN measured m ON m.outcome = o.outcome AND m.quantile = q.quantile
+WHERE o.outcome <> 'unmerged'
+%{ endif ~}
