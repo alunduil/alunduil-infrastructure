@@ -44,6 +44,21 @@ resource "cloudflare_zone_setting" "min_tls_version" {
   value      = "1.2"
 }
 
+# The edge negotiates X25519MLKEM768 only over TLS 1.3. "on" also keeps
+# 0-RTT off, because this setting writes both flags.
+resource "cloudflare_zone_setting" "tls_1_3" {
+  zone_id    = cloudflare_zone.alunduil_com.id
+  setting_id = "tls_1_3"
+  value      = "on"
+}
+
+# Prefers X25519MLKEM768 to origins that support it, and falls back to a
+# classical group for those that don't.
+resource "cloudflare_zone_auto_origin_tls_kex" "alunduil_com" {
+  zone_id = cloudflare_zone.alunduil_com.id
+  enabled = true
+}
+
 resource "cloudflare_zone_setting" "always_use_https" {
   zone_id    = cloudflare_zone.alunduil_com.id
   setting_id = "always_use_https"
@@ -64,6 +79,16 @@ import {
 import {
   to = cloudflare_zone_setting.min_tls_version
   id = "${cloudflare_zone.alunduil_com.id}/min_tls_version"
+}
+
+import {
+  to = cloudflare_zone_setting.tls_1_3
+  id = "${cloudflare_zone.alunduil_com.id}/tls_1_3"
+}
+
+import {
+  to = cloudflare_zone_auto_origin_tls_kex.alunduil_com
+  id = cloudflare_zone.alunduil_com.id
 }
 
 import {
