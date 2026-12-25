@@ -7,7 +7,7 @@
 !renovate.json
 !.devcontainer/devcontainer.json
 !github/projects/*.json
-!grafana/*.json
+!grafana/**/*.json
 !terraform/truenas/tailscale/serve.json
 
 # OS

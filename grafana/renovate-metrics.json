@@ -2,7 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "dora"
+    "name": "renovate"
   },
   "spec": {
     "annotations": [
@@ -27,7 +27,7 @@
       }
     ],
     "cursorSync": "Crosshair",
-    "description": "DORA and Renovate metrics, recorded hourly. Each point covers the 30 days before it.",
+    "description": "How long Renovate PRs take to merge, recorded hourly. Each point covers the 30 days before it.",
     "editable": true,
     "elements": {
       "panel-1": {
@@ -48,8 +48,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(dora_deploys{repository=~\"$repository\"}) * 7 / 30",
-                        "legendFormat": "Deployment frequency",
+                        "expr": "histogram_quantile(0.5, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"automerged\"}))",
+                        "legendFormat": "Automerged: median",
                         "range": true
                       },
                       "version": "v0"
@@ -62,18 +62,17 @@
               "transformations": []
             }
           },
-          "description": "Your deploys per week, successful or failed.",
+          "description": "Time from open to merge for PRs Renovate merged, interpolated from histogram buckets.",
           "id": 1,
           "links": [],
-          "title": "Deployment frequency",
+          "title": "Automerged: median",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
             "spec": {
               "fieldConfig": {
                 "defaults": {
-                  "decimals": 1,
-                  "unit": "suffix: /week"
+                  "unit": "s"
                 },
                 "overrides": []
               },
@@ -116,8 +115,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "histogram_quantile(0.5, sum by (le) (dora_lead_time_seconds_bucket{repository=~\"$repository\"}))",
-                        "legendFormat": "Lead time for changes",
+                        "expr": "histogram_quantile(0.9, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"automerged\"}))",
+                        "legendFormat": "Automerged: 90th percentile",
                         "range": true
                       },
                       "version": "v0"
@@ -130,10 +129,10 @@
               "transformations": []
             }
           },
-          "description": "Median time from opening a PR to its first successful deploy, interpolated from histogram buckets. The table has exact medians per repository.",
+          "description": "Time from open to merge for PRs Renovate merged, interpolated from histogram buckets.",
           "id": 2,
           "links": [],
-          "title": "Lead time for changes",
+          "title": "Automerged: 90th percentile",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -183,8 +182,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(dora_deploys{repository=~\"$repository\", outcome=\"failed\"}) / (sum(dora_deploys{repository=~\"$repository\"}) > 0)",
-                        "legendFormat": "Change failure rate",
+                        "expr": "histogram_quantile(0.5, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\"}))",
+                        "legendFormat": "Reviewed: median",
                         "range": true
                       },
                       "version": "v0"
@@ -197,20 +196,17 @@
               "transformations": []
             }
           },
-          "description": "Share of your deploys that failed: the deploy run failed, or a later PR reverted a PR it shipped.",
+          "description": "Time from open to merge for PRs a person merged, interpolated from histogram buckets.",
           "id": 3,
           "links": [],
-          "title": "Change failure rate",
+          "title": "Reviewed: median",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
             "spec": {
               "fieldConfig": {
                 "defaults": {
-                  "decimals": 0,
-                  "max": 1,
-                  "min": 0,
-                  "unit": "percentunit"
+                  "unit": "s"
                 },
                 "overrides": []
               },
@@ -253,8 +249,8 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "histogram_quantile(0.5, sum by (le) (dora_recovery_time_seconds_bucket{repository=~\"$repository\"}))",
-                        "legendFormat": "Failed deployment recovery time",
+                        "expr": "histogram_quantile(0.9, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\"}))",
+                        "legendFormat": "Reviewed: 90th percentile",
                         "range": true
                       },
                       "version": "v0"
@@ -267,10 +263,10 @@
               "transformations": []
             }
           },
-          "description": "Median time from a failed deploy to the deploy that recovered it, interpolated from histogram buckets. The table has exact medians per repository.",
+          "description": "Time from open to merge for PRs a person merged, interpolated from histogram buckets.",
           "id": 4,
           "links": [],
-          "title": "Failed deployment recovery time",
+          "title": "Reviewed: 90th percentile",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -320,188 +316,50 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum by (repository) (dora_deploys{repository=~\"$repository\"}) * 7 / 30",
-                        "format": "table",
-                        "instant": true,
-                        "range": false
+                        "expr": "sum(renovate_pull_requests{owner=~\"$owner\", repository=~\"$repository\", outcome=\"unmerged\"})",
+                        "legendFormat": "Closed unmerged",
+                        "range": true
                       },
                       "version": "v0"
                     },
                     "refId": "A"
                   }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "grafanacloud-prom"
-                      },
-                      "group": "prometheus",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "expr": "max by (repository) (dora_lead_time_median_seconds{repository=~\"$repository\"})",
-                        "format": "table",
-                        "instant": true,
-                        "range": false
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "B"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "grafanacloud-prom"
-                      },
-                      "group": "prometheus",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "expr": "sum by (repository) (dora_deploys{repository=~\"$repository\", outcome=\"failed\"}) / (sum by (repository) (dora_deploys{repository=~\"$repository\"}) > 0)",
-                        "format": "table",
-                        "instant": true,
-                        "range": false
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "C"
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "datasource": {
-                        "name": "grafanacloud-prom"
-                      },
-                      "group": "prometheus",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "expr": "max by (repository) (dora_recovery_time_median_seconds{repository=~\"$repository\"})",
-                        "format": "table",
-                        "instant": true,
-                        "range": false
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "D"
-                  }
                 }
               ],
               "queryOptions": {},
-              "transformations": [
-                {
-                  "kind": "merge",
-                  "spec": {
-                    "id": "merge",
-                    "options": {}
-                  }
-                },
-                {
-                  "kind": "organize",
-                  "spec": {
-                    "id": "organize",
-                    "options": {
-                      "excludeByName": {
-                        "Time": true
-                      },
-                      "renameByName": {
-                        "Value #A": "Deployment frequency",
-                        "Value #B": "Lead time for changes",
-                        "Value #C": "Change failure rate",
-                        "Value #D": "Failed deployment recovery time",
-                        "repository": "Repository"
-                      }
-                    }
-                  }
-                }
-              ]
+              "transformations": []
             }
           },
-          "description": "Each repository's metrics over the last 30 days. A blank cell means the window had nothing to measure.",
+          "description": "PRs closed without merging.",
           "id": 5,
           "links": [],
-          "title": "Per repository",
+          "title": "Closed unmerged",
           "vizConfig": {
-            "group": "table",
+            "group": "stat",
             "kind": "VizConfig",
             "spec": {
               "fieldConfig": {
-                "defaults": {},
-                "overrides": [
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "Deployment frequency"
-                    },
-                    "properties": [
-                      {
-                        "id": "unit",
-                        "value": "suffix: /week"
-                      },
-                      {
-                        "id": "decimals",
-                        "value": 1
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "Lead time for changes"
-                    },
-                    "properties": [
-                      {
-                        "id": "unit",
-                        "value": "s"
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "Change failure rate"
-                    },
-                    "properties": [
-                      {
-                        "id": "unit",
-                        "value": "percentunit"
-                      },
-                      {
-                        "id": "decimals",
-                        "value": 0
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "Failed deployment recovery time"
-                    },
-                    "properties": [
-                      {
-                        "id": "unit",
-                        "value": "s"
-                      }
-                    ]
-                  }
-                ]
+                "defaults": {
+                  "decimals": 0,
+                  "unit": "none"
+                },
+                "overrides": []
               },
               "options": {
-                "cellHeight": "sm",
-                "showHeader": true,
-                "sortBy": [
-                  {
-                    "desc": false,
-                    "displayName": "Repository"
-                  }
-                ]
+                "colorMode": "none",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
               }
             },
             "version": "13.3.0"
@@ -526,7 +384,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "histogram_quantile(0.5, sum by (le) (renovate_time_to_merge_seconds_bucket{repository=~\"$repository\", outcome=\"automerged\"}))",
+                        "expr": "histogram_quantile(0.5, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"automerged\"}))",
                         "legendFormat": "Automerged median",
                         "range": true
                       },
@@ -546,7 +404,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "histogram_quantile(0.9, sum by (le) (renovate_time_to_merge_seconds_bucket{repository=~\"$repository\", outcome=\"automerged\"}))",
+                        "expr": "histogram_quantile(0.9, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"automerged\"}))",
                         "legendFormat": "Automerged 90th percentile",
                         "range": true
                       },
@@ -566,7 +424,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "histogram_quantile(0.5, sum by (le) (renovate_time_to_merge_seconds_bucket{repository=~\"$repository\", outcome=\"reviewed\"}))",
+                        "expr": "histogram_quantile(0.5, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\"}))",
                         "legendFormat": "Reviewed median",
                         "range": true
                       },
@@ -586,7 +444,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "histogram_quantile(0.9, sum by (le) (renovate_time_to_merge_seconds_bucket{repository=~\"$repository\", outcome=\"reviewed\"}))",
+                        "expr": "histogram_quantile(0.9, sum by (le) (renovate_time_to_merge_seconds_bucket{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\"}))",
                         "legendFormat": "Reviewed 90th percentile",
                         "range": true
                       },
@@ -603,7 +461,7 @@
           "description": "Time from open to merge for Renovate PRs, interpolated from histogram buckets. The table has exact values per repository.",
           "id": 6,
           "links": [],
-          "title": "Renovate time to merge",
+          "title": "Time to merge",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",
@@ -657,7 +515,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{repository=~\"$repository\", outcome=\"automerged\", quantile=\"0.5\"})",
+                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"automerged\", quantile=\"0.5\"})",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -678,7 +536,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{repository=~\"$repository\", outcome=\"automerged\", quantile=\"0.9\"})",
+                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"automerged\", quantile=\"0.9\"})",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -699,7 +557,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{repository=~\"$repository\", outcome=\"reviewed\", quantile=\"0.5\"})",
+                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\", quantile=\"0.5\"})",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -720,7 +578,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{repository=~\"$repository\", outcome=\"reviewed\", quantile=\"0.9\"})",
+                        "expr": "max by (owner, repository) (renovate_time_to_merge_quantile_seconds{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\", quantile=\"0.9\"})",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -741,7 +599,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_pull_requests{repository=~\"$repository\", outcome=\"automerged\"})",
+                        "expr": "max by (owner, repository) (renovate_pull_requests{owner=~\"$owner\", repository=~\"$repository\", outcome=\"automerged\"})",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -762,7 +620,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_pull_requests{repository=~\"$repository\", outcome=\"reviewed\"})",
+                        "expr": "max by (owner, repository) (renovate_pull_requests{owner=~\"$owner\", repository=~\"$repository\", outcome=\"reviewed\"})",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -783,7 +641,7 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (owner, repository) (renovate_pull_requests{repository=~\"$repository\", outcome=\"unmerged\"})",
+                        "expr": "max by (owner, repository) (renovate_pull_requests{owner=~\"$owner\", repository=~\"$repository\", outcome=\"unmerged\"})",
                         "format": "table",
                         "instant": true,
                         "range": false
@@ -831,7 +689,7 @@
           "description": "Each repository's Renovate PRs over the last 30 days. A blank cell means the window had nothing to measure.",
           "id": 7,
           "links": [],
-          "title": "Renovate per repository",
+          "title": "Per repository",
           "vizConfig": {
             "group": "table",
             "kind": "VizConfig",
@@ -917,7 +775,7 @@
                 "name": "panel-1"
               },
               "height": 5,
-              "width": 6,
+              "width": 5,
               "x": 0,
               "y": 0
             }
@@ -930,8 +788,8 @@
                 "name": "panel-2"
               },
               "height": 5,
-              "width": 6,
-              "x": 6,
+              "width": 5,
+              "x": 5,
               "y": 0
             }
           },
@@ -943,8 +801,8 @@
                 "name": "panel-3"
               },
               "height": 5,
-              "width": 6,
-              "x": 12,
+              "width": 5,
+              "x": 10,
               "y": 0
             }
           },
@@ -956,8 +814,8 @@
                 "name": "panel-4"
               },
               "height": 5,
-              "width": 6,
-              "x": 18,
+              "width": 5,
+              "x": 15,
               "y": 0
             }
           },
@@ -968,10 +826,10 @@
                 "kind": "ElementReference",
                 "name": "panel-5"
               },
-              "height": 10,
-              "width": 24,
-              "x": 0,
-              "y": 5
+              "height": 5,
+              "width": 4,
+              "x": 20,
+              "y": 0
             }
           },
           {
@@ -984,7 +842,7 @@
               "height": 9,
               "width": 24,
               "x": 0,
-              "y": 15
+              "y": 5
             }
           },
           {
@@ -994,10 +852,10 @@
                 "kind": "ElementReference",
                 "name": "panel-7"
               },
-              "height": 12,
+              "height": 14,
               "width": 24,
               "x": 0,
-              "y": 24
+              "y": 14
             }
           }
         ]
@@ -1012,9 +870,9 @@
         "tags": [],
         "targetBlank": true,
         "title": "Metric definitions",
-        "tooltip": "docs/reference/delivery-metrics.md",
+        "tooltip": "docs/reference/renovate-metrics.md",
         "type": "link",
-        "url": "https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/delivery-metrics.md"
+        "url": "https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/reference/renovate-metrics.md"
       }
     ],
     "liveNow": false,
@@ -1028,7 +886,7 @@
     },
     "preload": false,
     "tags": [
-      "dora"
+      "renovate"
     ],
     "timeSettings": {
       "autoRefresh": "",
@@ -1046,7 +904,7 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "DORA metrics",
+    "title": "Renovate",
     "variables": [
       {
         "kind": "QueryVariable",
@@ -1057,7 +915,43 @@
             "text": "All",
             "value": "$__all"
           },
-          "definition": "label_values({__name__=~\"dora_deploys|renovate_pull_requests\"}, repository)",
+          "definition": "label_values(renovate_pull_requests, owner)",
+          "description": "Filters every panel by repository owner.",
+          "hide": "dontHide",
+          "includeAll": true,
+          "label": "Owner",
+          "multi": true,
+          "name": "owner",
+          "options": [],
+          "query": {
+            "datasource": {
+              "name": "grafanacloud-prom"
+            },
+            "group": "prometheus",
+            "kind": "DataQuery",
+            "spec": {
+              "qryType": 1,
+              "query": "label_values(renovate_pull_requests, owner)",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            },
+            "version": "v0"
+          },
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "skipUrlSync": false,
+          "sort": "alphabeticalAsc"
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "allValue": ".*",
+          "allowCustomValue": false,
+          "current": {
+            "text": "All",
+            "value": "$__all"
+          },
+          "definition": "label_values(renovate_pull_requests{owner=~\"$owner\"}, repository)",
           "description": "Filters every panel by repository.",
           "hide": "dontHide",
           "includeAll": true,
@@ -1073,7 +967,7 @@
             "kind": "DataQuery",
             "spec": {
               "qryType": 1,
-              "query": "label_values({__name__=~\"dora_deploys|renovate_pull_requests\"}, repository)",
+              "query": "label_values(renovate_pull_requests{owner=~\"$owner\"}, repository)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "version": "v0"

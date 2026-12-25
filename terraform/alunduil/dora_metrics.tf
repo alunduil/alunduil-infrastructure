@@ -33,7 +33,7 @@ locals {
     recovery_time_median_seconds = { metric = "recovery_time", statistic = "median" }
   }
 
-  # The dashboard's pooled medians and percentiles interpolate within these.
+  # The dashboards' pooled medians and percentiles interpolate within these.
   delivery_time_buckets_seconds = [
     300, 900, 1800, 3600, 7200, 14400, 28800,
     86400, 172800, 345600, 604800, 1209600, 2419200, 4838400, 9676800,

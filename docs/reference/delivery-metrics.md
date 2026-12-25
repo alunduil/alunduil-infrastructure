@@ -3,19 +3,17 @@
 
 # Delivery metrics
 
-Definitions of the DORA, SPACE and Renovate metrics the Grafana dashboards
-show, each stated as the GitHub events and fields it reads.
+Definitions of the DORA and SPACE metrics the Grafana dashboards show,
+each stated as the GitHub events and fields it reads.
 
 ## Scope
 
 Covers repositories owned by `alunduil` that aren't archived or forks.
-The [Renovate metrics](#renovate-metrics) also cover `dungeon-studio` and
-`qua-world`. Query names are the Grafana GitHub data source's query types.
+Query names are the Grafana GitHub data source's query types.
 
 Out of scope:
 
-- DORA and SPACE metrics for repositories owned by `dungeon-studio` and
-  `qua-world`.
+- Repositories owned by `dungeon-studio` and `qua-world`.
 - Team benchmarks and comparisons against the performance clusters in
   the DORA reports.
 
@@ -23,18 +21,18 @@ Out of scope:
 
 Window
 : The span a metric covers. A metric counts an event when the event's
-  end timestamp falls inside the window. For a DORA or Renovate metric,
-  it's the 30 days before each hourly evaluation of the recording rules,
-  and the dashboard's time range picks which evaluations to show. For a
-  SPACE metric, it's the dashboard's time range, 30 days by default.
+  end timestamp falls inside the window. For a DORA metric, it's the 30
+  days before each hourly evaluation of the recording rules, and the
+  dashboard's time range picks which evaluations to show. For a SPACE
+  metric, it's the dashboard's time range, 30 days by default.
 
 Selection
 : The repositories the dashboard's repository variable selects, all by
   default. Counts sum across the selection. Medians, means and ratios
   pool the selection's events rather than combining per-repository
-  values. The DORA medians and the Renovate quantiles pool through
-  cumulative histogram buckets, so they interpolate within a bucket; each
-  repository's own value is exact.
+  values. The DORA medians pool through cumulative histogram buckets, so
+  they interpolate within a bucket; each repository's own median is
+  exact.
 
 Weekly rate
 : A count of events in the window, divided by the window length in
@@ -235,56 +233,6 @@ authored. Pull Request Reviews query, fields `review_author_login`,
 Median `merged_at − created_at` of your PRs merged in the window. Pull
 Requests query, fields `created_at` and `merged_at`.
 
-## Renovate metrics
-
-Covers the `alunduil` repositories Terraform manages and every active
-`dungeon-studio` and `qua-world` repository. Pull Requests query, fields
-`created_at`, `closed_at`, `merged`, `merged_at` and `merged_by_login`.
-
-A Renovate PR is a PR authored by `renovate[bot]`. It counts when it
-closes, with one outcome:
-
-Automerged
-: Merged by a GitHub App, normally Renovate. The query returns an empty
-  `merged_by_login` for every App.
-
-Reviewed
-: Merged by a person.
-
-Unmerged
-: Closed without merging.
-
-Open PRs don't count.
-
-### Time to merge
-
-Median and 90th percentile, computed separately for automerged and
-reviewed PRs, of:
-
-```text
-merged_at − created_at
-```
-
-Quantiles interpolate linearly between the two nearest PRs.
-
-### Recorded Renovate metrics
-
-The recording rules write these series to the `grafanacloud-prom` data
-source, one set per repository. Each series carries `owner`, `repository`
-and `outcome` labels. The outcomes are `automerged`, `reviewed` and
-`unmerged`.
-
-`renovate_pull_requests`
-: Renovate PRs closed in the window.
-
-`renovate_time_to_merge_quantile_seconds`
-: Time to merge at the `quantile` label, `0.5` or `0.9`.
-
-`renovate_time_to_merge_seconds_bucket`
-: Renovate PRs merged within `le` seconds.
-
-A time-to-merge series is absent when no PR in the window has its outcome.
-
 ## Hand counts
 
 Each metric reproduces from these GitHub views for one repository and
@@ -310,12 +258,6 @@ one week. Replace the dates and repository name.
 
   ```text
   is:pr is:merged in:title Revert repo:alunduil/alunduil-infrastructure
-  ```
-
-- Closed Renovate PRs, then each PR's conversation tab for who merged it:
-
-  ```text
-  is:pr author:app/renovate is:closed closed:2026-10-19..2026-10-25 repo:alunduil/alunduil-infrastructure
   ```
 
 - Reviews given, then each PR's conversation tab for review dates:

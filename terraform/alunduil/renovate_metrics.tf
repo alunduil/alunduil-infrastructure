@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
 
-# Records the Renovate metrics in docs/reference/delivery-metrics.md. Each
+# Records the Renovate metrics in docs/reference/renovate-metrics.md. Each
 # repository gets its own rules because one query for all of an owner's
 # repositories takes over a minute.
 
