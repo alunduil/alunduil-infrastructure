@@ -12,8 +12,7 @@ Covers the `alunduil` repositories Terraform manages and every active
 `dungeon-studio` and `qua-world` repository. The fields come from the
 Grafana GitHub data source's Pull Requests query.
 
-Metrics for PRs by `alunduil` are in
-[Delivery metrics](delivery-metrics.md).
+[Delivery metrics](delivery-metrics.md) defines the DORA and SPACE metrics.
 
 ## Terms
 
@@ -63,8 +62,8 @@ and `outcome` labels. An `outcome` is `automerged`, `manually_merged` or
 : Renovate PRs closed in the window.
 
 `renovate_time_to_merge_quantile_seconds`
-: Time to merge at the `quantile` label, `0.5` or `0.9`, or `-1` when no PR
-  in the window has the outcome.
+: Time to merge at the quantile in the `quantile` label, `0.5` or `0.9`. The
+  value is `-1` when no PR in the window has the outcome.
 
 `renovate_time_to_merge_seconds_bucket`
 : Renovate PRs merged within `le` seconds.

@@ -5,6 +5,13 @@
 -- defines it. P holds the Renovate PRs closed in the window. The data source
 -- returns no merged_by_login for a merge by a GitHub App.
 WITH
+-- Grafana can't record an empty or NULL result, so every outcome reports even
+-- when the window has no PRs.
+outcomes AS (
+  SELECT 'automerged' AS outcome
+  UNION ALL SELECT 'manually_merged'
+  UNION ALL SELECT 'unmerged'
+),
 prs AS (
   SELECT TIMESTAMPDIFF(SECOND, created_at, merged_at) AS v,
     CASE
@@ -13,41 +20,27 @@ prs AS (
       ELSE 'manually_merged'
     END AS outcome
   FROM P
-),
-%{ if statistic == "count" ~}
--- Grafana resolves a table named in a top-level UNION branch as a query, not
--- a CTE, so the union lives inside one. The zero rows keep every outcome
--- reporting when the window has no PRs.
-outcomes AS (
-  SELECT outcome, 1 AS counted FROM prs
-  UNION ALL SELECT 'automerged', 0
-  UNION ALL SELECT 'manually_merged', 0
-  UNION ALL SELECT 'unmerged', 0
 )
-SELECT outcome, SUM(counted) AS value FROM outcomes GROUP BY outcome
-%{ endif ~}
-%{ if statistic != "count" ~}
--- Grafana can't record an empty or NULL result, so every outcome reports even
--- when the window has no PRs.
-merge_outcomes AS (
-  SELECT 'automerged' AS outcome
-  UNION ALL SELECT 'manually_merged'
-),
+%{ if statistic == "count" ~}
+SELECT o.outcome, COUNT(p.outcome) AS value
+FROM outcomes o LEFT JOIN prs p ON p.outcome = o.outcome
+GROUP BY o.outcome
 %{ endif ~}
 %{ if statistic == "bucket" ~}
-buckets AS (
+, buckets AS (
 %{ for bound in buckets ~}
   SELECT '${bound}' AS le, ${bound} AS bound UNION ALL
 %{ endfor ~}
   SELECT '+Inf', NULL
 )
 SELECT o.outcome, b.le, COUNT(p.v) AS value
-FROM merge_outcomes o CROSS JOIN buckets b
+FROM outcomes o CROSS JOIN buckets b
 LEFT JOIN prs p ON p.outcome = o.outcome AND (b.bound IS NULL OR p.v <= b.bound)
+WHERE o.outcome <> 'unmerged'
 GROUP BY o.outcome, b.le
 %{ endif ~}
 %{ if statistic == "quantile" ~}
-quantiles AS (
+, quantiles AS (
 %{ for i, quantile in quantiles ~}
   %{ if i > 0 }UNION ALL %{ endif }SELECT '${quantile}' AS quantile, ${quantile} AS q
 %{ endfor ~}
@@ -75,6 +68,7 @@ measured AS (
   GROUP BY outcome, quantile
 )
 SELECT o.outcome, q.quantile, COALESCE(m.value, -1) AS value
-FROM merge_outcomes o CROSS JOIN quantiles q
+FROM outcomes o CROSS JOIN quantiles q
 LEFT JOIN measured m ON m.outcome = o.outcome AND m.quantile = q.quantile
+WHERE o.outcome <> 'unmerged'
 %{ endif ~}
