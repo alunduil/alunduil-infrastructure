@@ -5,8 +5,8 @@
 #   brenna.ns.cloudflare.com, vick.ns.cloudflare.com
 # The zone, a security-relevant subset of zone settings, and every record
 # except home.alunduil.com are Terraform-managed. Settings not declared
-# below track Cloudflare's defaults — add one to `alunduil_com_settings`
-# only when drift detection on it is wanted.
+# below track Cloudflare's defaults. Add one to `alunduil_com_settings` to
+# detect drift on it.
 
 # Recreating the zone mints a new Cloudflare NS pair, forcing a registrar
 # update and propagation outage. `prevent_destroy` blocks `terraform
@@ -39,8 +39,7 @@ locals {
     min_tls_version          = "1.2"
     ssl                      = "strict"
 
-    # The edge negotiates X25519MLKEM768 only over TLS 1.3. "on" also keeps
-    # 0-RTT off, because this setting writes both flags.
+    # X25519MLKEM768 needs TLS 1.3. "on" also turns 0-RTT off.
     tls_1_3 = "on"
   }
 }
@@ -53,7 +52,7 @@ resource "cloudflare_zone_setting" "alunduil_com" {
   value      = each.value
 }
 
-# Every setting already exists on the zone, so a new entry needs importing.
+# Cloudflare creates every setting with the zone.
 import {
   for_each = local.alunduil_com_settings
 
@@ -81,8 +80,8 @@ moved {
   to   = cloudflare_zone_setting.alunduil_com["ssl"]
 }
 
-# Prefers X25519MLKEM768 to origins that support it, and falls back to a
-# classical group for those that don't.
+# Lets Cloudflare prefer X25519MLKEM768 when the zone's origins support it.
+# Origins limited to classical groups still connect.
 resource "cloudflare_zone_auto_origin_tls_kex" "alunduil_com" {
   zone_id = cloudflare_zone.alunduil_com.id
   enabled = true
