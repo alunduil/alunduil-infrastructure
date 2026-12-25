@@ -267,9 +267,8 @@ Renovate nothing it lacks.
 
 Each of those runs calls the commit of `fix-renovate-hooks.yml` that its
 repository's default branch pins. Whoever merges into that branch chooses the
-code that reads C-25. Callers with write collaborators leave merging to the
-admin, or require a code owner to approve the last push.
-`admin-only` covers `renovate-config`, whose commits reach every caller.
+code that reads C-25. Every caller requires a code owner to approve the last
+push. So does `renovate-config`, whose commits reach every caller.
 
 The self-test App (C-42) is the one exception. Its pull request runs in
 `renovate-config` also read C-25, and they call the branch's own copy of the

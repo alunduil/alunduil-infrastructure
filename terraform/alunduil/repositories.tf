@@ -113,8 +113,6 @@ locals {
         ]
         renovate_automerge = true
       }
-      # .github/CODEOWNERS assigns every path to @alunduil.
-      require_code_owner_review = true
       # Deviates from the baseline (squash only). The AstroPaper theme syncs
       # by merging upstream, and each sync diffs against the upstream parent
       # that only a merge commit keeps.
@@ -132,7 +130,6 @@ locals {
       description            = "Collection+JSON Tools for Haskell"
       topics                 = ["haskell-library", "collection-json", "haskell", "hypermedia"]
       required_status_checks = local.haskell_required_status_checks
-      admin_only_updates     = true
       environments = {
         hackage = { deployment_tags = ["v*"], approval = local.publish_approval }
         # Holds the same token as hackage, without an approval, so the
@@ -159,7 +156,6 @@ locals {
       description            = "Arbitrary Instances for Network Types"
       topics                 = ["haskell-library", "haskell", "network", "quickcheck"]
       required_status_checks = local.haskell_required_status_checks
-      admin_only_updates     = true
       environments           = { hackage = { deployment_tags = ["v*"], approval = local.publish_approval } }
       # create-pull-request is nested in haskell-bounds-bump-action.
       allowed_action_patterns = [
@@ -183,8 +179,6 @@ locals {
         ]
         renovate_automerge = true
       }
-      # .github/CODEOWNERS assigns every path to @alunduil.
-      require_code_owner_review = true
     }
 
     "release-gate" = {
@@ -202,8 +196,6 @@ locals {
         contexts           = ["Report the hook-fix self-test", "Enforce Conventional Commits"]
         renovate_automerge = true
       }
-      # Every repository reads its Renovate policy from this default branch.
-      admin_only_updates = true
       # The self-test App commits planted faults to the branches it opens.
       unprotected_renovate_branches = ["renovate/hook-fix-selftest-*"]
       deploy                        = { class = "merge" }
@@ -213,7 +205,6 @@ locals {
       description            = "Siren+JSON Tools for Haskell"
       topics                 = ["haskell-library", "haskell", "siren-json", "hypermedia"]
       required_status_checks = local.haskell_required_status_checks
-      admin_only_updates     = true
       # The hackage environment isn't scoped to tags, so its release tags are
       # listed here.
       release_tag_patterns = ["v*"]
@@ -255,8 +246,6 @@ locals {
         ]
         renovate_automerge = true
       }
-      # .github/CODEOWNERS assigns every path to @alunduil.
-      require_code_owner_review = true
       # Deviates from the baseline (discussions off). The repo sets
       # blank_issues_enabled: false and routes every non-bug, non-feature path
       # to a Discussions category from .github/ISSUE_TEMPLATE/config.yml, so
@@ -294,9 +283,6 @@ locals {
         contexts              = ["Validate PR title"]
         renovate_automerge    = true
       }
-      # .github/CODEOWNERS assigns every path to @alunduil, so this gates every
-      # non-owner pull request but Renovate's.
-      require_code_owner_review = true
       # PyPI pins the Trusted Publisher it accepts to repo + workflow +
       # environment, so the publish job has to run in this one. A `release`
       # event runs from the release's tag, which no branch pattern matches.
@@ -316,8 +302,6 @@ module "repository" {
   topics                        = lookup(each.value, "topics", null)
   default_branch                = lookup(each.value, "default_branch", null)
   required_status_checks        = lookup(each.value, "required_status_checks", null)
-  require_code_owner_review     = lookup(each.value, "require_code_owner_review", null)
-  admin_only_updates            = lookup(each.value, "admin_only_updates", null)
   unprotected_renovate_branches = lookup(each.value, "unprotected_renovate_branches", null)
   merge_method                  = lookup(each.value, "merge_method", null)
   has_discussions               = lookup(each.value, "has_discussions", null)

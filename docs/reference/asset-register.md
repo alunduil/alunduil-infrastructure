@@ -728,7 +728,7 @@ Google Cloud's other credentials.
 - Kind: GitHub App ID and private key
 - Scope: `Contents` and `Pull requests` write on `renovate-config`, without
   `Workflows`. Its pushes start workflows there, and it can create tags and
-  Releases. `admin-only` keeps it off the default branch
+  Releases. Code-owner review keeps it off the default branch
 - Consumer: `hook-fix-selftest.yml` in `renovate-config`, which opens
   `renovate/hook-fix-selftest-*` pull requests to test
   `fix-renovate-hooks.yml`. It reads the App's ID and key from Secret
