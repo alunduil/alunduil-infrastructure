@@ -77,13 +77,6 @@ locals {
     actor_type  = "Integration"
     bypass_mode = "always"
   }
-
-  # Mode "pull_request" lets Renovate merge its pull requests without letting
-  # it push to the default branch.
-  merge_bypass_actors = concat(
-    [local.admin_bypass_actor],
-    var.required_status_checks.renovate_automerge ? [merge(local.renovate_actor, { bypass_mode = "pull_request" })] : [],
-  )
 }
 
 # Rulesets rather than classic github_branch_protection: rulesets are GitHub's
@@ -142,8 +135,13 @@ resource "github_repository_ruleset" "review" {
     }
   }
 
+  # Mode "pull_request" lets Renovate merge its pull requests without letting
+  # it push to the default branch.
   dynamic "bypass_actors" {
-    for_each = local.merge_bypass_actors
+    for_each = concat(
+      [local.admin_bypass_actor],
+      var.required_status_checks.renovate_automerge ? [merge(local.renovate_actor, { bypass_mode = "pull_request" })] : [],
+    )
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type
