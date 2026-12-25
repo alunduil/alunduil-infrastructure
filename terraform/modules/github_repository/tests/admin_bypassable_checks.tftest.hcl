@@ -46,13 +46,3 @@ run "only_the_admin_bypasses_only_the_bypassable_checks" {
     error_message = "The checks ruleset must not require the bypassable contexts."
   }
 }
-
-run "admin_only_repositories_are_rejected" {
-  command = plan
-
-  variables {
-    admin_only_updates = true
-  }
-
-  expect_failures = [github_repository_ruleset.admin_bypassable_checks]
-}

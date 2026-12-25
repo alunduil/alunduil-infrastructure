@@ -126,39 +126,6 @@ moved {
   to   = github_repository_ruleset.default
 }
 
-# Merging a pull request updates the branch too, so only bypass actors can
-# merge.
-resource "github_repository_ruleset" "admin_only" {
-  count = var.admin_only_updates ? 1 : 0
-
-  name        = "admin-only"
-  repository  = github_repository.this.name
-  target      = "branch"
-  enforcement = "active"
-
-  depends_on = [github_branch_default.this]
-
-  conditions {
-    ref_name {
-      include = ["~DEFAULT_BRANCH"]
-      exclude = []
-    }
-  }
-
-  dynamic "bypass_actors" {
-    for_each = local.merge_bypass_actors
-    content {
-      actor_id    = bypass_actors.value.actor_id
-      actor_type  = bypass_actors.value.actor_type
-      bypass_mode = bypass_actors.value.bypass_mode
-    }
-  }
-
-  rules {
-    update = true
-  }
-}
-
 # The admin bypasses because a solo maintainer can't satisfy a required review.
 resource "github_repository_ruleset" "review" {
   name        = "review"
@@ -185,11 +152,12 @@ resource "github_repository_ruleset" "review" {
   }
 
   rules {
-    # Code owner review is a separate condition from the review count, so a
-    # repo can gate on CODEOWNERS while the count stays at 0.
+    # Code owner review is a separate condition from the review count, so it
+    # gates while the count stays at 0. It gates nothing on a repository whose
+    # default branch has no CODEOWNERS.
     pull_request {
       required_approving_review_count   = 0
-      require_code_owner_review         = var.require_code_owner_review
+      require_code_owner_review         = true
       dismiss_stale_reviews_on_push     = true
       require_last_push_approval        = true
       required_review_thread_resolution = true
@@ -198,7 +166,7 @@ resource "github_repository_ruleset" "review" {
 }
 
 # No bypass actors: a merge that bypasses any ruleset skips every rule its
-# merger can bypass, so merges past admin-only would skip these checks too.
+# merger can bypass, so merges past review would skip these checks too.
 resource "github_repository_ruleset" "checks" {
   name        = "checks"
   repository  = github_repository.this.name
@@ -239,6 +207,7 @@ moved {
 }
 
 # With mode "pull_request", these checks also gate the admin's direct pushes.
+# An admin merge that bypasses review skips them.
 resource "github_repository_ruleset" "admin_bypassable_checks" {
   count = length(var.required_status_checks.admin_bypassable_contexts) > 0 ? 1 : 0
 
@@ -270,13 +239,6 @@ resource "github_repository_ruleset" "admin_bypassable_checks" {
           context = required_check.value
         }
       }
-    }
-  }
-
-  lifecycle {
-    precondition {
-      condition     = !var.admin_only_updates
-      error_message = "admin_bypassable_contexts needs admin_only_updates = false. Otherwise every admin merge skips those checks."
     }
   }
 }

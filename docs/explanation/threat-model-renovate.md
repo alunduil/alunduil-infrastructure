@@ -54,13 +54,13 @@ The App needs:
 - **Installation:** `renovate-config` only.
 - **Its own provider:** a prefix match on `hook-fix-selftest.yml` in
   `renovate-config`. The self-test runs on pull requests, so its provider has
-  to admit any branch's copy. The key lacks `Workflows`, and `admin-only` keeps
-  it off the default branch, so it adds nothing beyond opening pull requests
-  and pushing branches in `renovate-config`.
+  to admit any branch's copy. The key lacks `Workflows`, and `review` keeps it
+  off the default branch, so it adds nothing beyond opening pull requests and
+  pushing branches in `renovate-config`.
 - **The hook-fix provider:** admits Renovate's runs and, as an exception, the
   self-test App's in `renovate-config`.
-- **The default branch:** `admin-only` stops the key merging its own pull
-  request there.
+- **The default branch:** `review` stops the key merging its own pull
+  request without a code owner's approval.
 - **Its own branches:** the `renovate` ruleset in `renovate-config` excludes
   `renovate/hook-fix-selftest-*`, so the App can commit planted faults there.
   The App has no bypass, so it can't push to a branch Renovate opened. Anyone
@@ -124,7 +124,7 @@ shortens these sources:
 | 1.0 Propose update | Repudiation | Renovate denies a commit or merge | — | — | Not Applicable | behaviour, Bot commit signing. Renovate's commits on `renovate/**` branches report `verified: true` |
 | 1.0 Propose update | Information Disclosure | Renovate reads only public repositories here | — | — | Not Applicable | `main.tf`, `github_repository.this` `visibility` |
 | 1.0 Propose update | Denial of Service | A Mend outage delays updates and loses nothing | — | — | Not Applicable | register, P-6 |
-| 1.0 Propose update | Elevation of Privilege | Renovate merges past `review` and `admin-only` with no required check binding it | Medium | The accepted trust in Mend | Mitigated | `credential-reachability.md`, Why Renovate and the Claude App are accepted |
+| 1.0 Propose update | Elevation of Privilege | Renovate merges past `review` with no required check binding it | Medium | The accepted trust in Mend | Mitigated | `credential-reachability.md`, Why Renovate and the Claude App are accepted |
 | 2.0 Accept push | Spoofing | Another actor claims the hook-fix App's bypass | High | Rulesets name the App by its ID | Mitigated | `main.tf`, `local.hook_fix_actor` |
 | 2.0 Accept push | Tampering | Someone other than Renovate or the hook-fix App adds a commit to a Renovate branch | High | The `renovate` ruleset | Mitigated | `main.tf`, `github_repository_ruleset.renovate` |
 | 2.0 Accept push | Repudiation | A pushed commit's author is free text | Medium | #1057 checks for Renovate's signed commits | Not Started | behaviour, Bot commit signing |
@@ -149,7 +149,7 @@ shortens these sources:
 | 5.0 Push hook fixes | Repudiation | Hook-fix commits are pushed with git, so GitHub doesn't sign them, and Renovate compares only the author email | Medium | #1057 | Not Started | behaviour, Modified-branch detection |
 | 5.0 Push hook fixes | Information Disclosure | Code from the checkout reads the key | High | The job runs pinned actions and `git`, and nothing from the checkout | Mitigated | workflow, job `push` |
 | 5.0 Push hook fixes | Denial of Service | A branch moves while the push job runs | — | — | Not Applicable | workflow, step `Push fixes` skips a moved branch, and the newer run fixes it |
-| 5.0 Push hook fixes | Elevation of Privilege | Whoever lands a pin on a calling repository's default branch chooses what the job does with C-25 | High | `admin-only` on `renovate-config`. On callers with write collaborators, `admin-only` or a code owner's approval of the last push | Mitigated | `hook_fix.tf`, comment on `module.hook_fix_reader`. `main.tf`, `github_repository_ruleset.review` |
+| 5.0 Push hook fixes | Elevation of Privilege | Whoever lands a pin on a calling repository's default branch chooses what the job does with C-25 | High | `review` requires a code owner's approval of the last push | Mitigated | `hook_fix.tf`, comment on `module.hook_fix_reader`. `main.tf`, `github_repository_ruleset.review` |
 | 6.0 Admit workflow | Spoofing | A token from a fork-only commit, or from a `renovate-config` branch, passes the prefix match | High | Renovate's runs call the default branch's pin, but the self-test App's call their branch's copy, #1289 | Not Started | `hook_fix.tf`, `extra_conditions` |
 | 6.0 Admit workflow | Tampering | Changing the condition needs the bootstrap layer, which only the operator applies | — | — | Not Applicable | `docs/how-to/bootstrap.md` |
 | 6.0 Admit workflow | Repudiation | Every admitted run acts as `hook-fix-reader`, so an unexpected read raises the same `Unexpected Data Access` warning as an expected one | Medium | The provider admits only pull request runs by Renovate, or by the self-test App in `renovate-config`, so every read is an expected one | Mitigated | `hook_fix.tf`, `extra_conditions` |
@@ -162,14 +162,14 @@ shortens these sources:
 | 7.0 Merge pull request | Repudiation | GitHub records the merger and the merged head on the pull request | — | — | Not Applicable | register, D-09 |
 | 7.0 Merge pull request | Information Disclosure | Every repository here is public | — | — | Not Applicable | `main.tf`, `github_repository.this` `visibility` |
 | 7.0 Merge pull request | Denial of Service | A failing check holds the update for the operator, which is the rule working | — | — | Not Applicable | `main.tf`, `github_repository_ruleset.checks` |
-| 7.0 Merge pull request | Elevation of Privilege | A write collaborator merges a Renovate pull request past review | Medium | `admin-only` on every repository with write collaborators, except `zfs-replicate`, which requires Code Owner review | Mitigated | `repositories.tf`, `admin_only_updates` and `require_code_owner_review` |
-| 8.0 Update shared config | Spoofing | A stolen collaborator account or a prompted Claude App session pushes to `renovate-config` | High | `admin-only` lets only the admin update the default branch | Mitigated | `repositories.tf`, `renovate-config` `admin_only_updates` |
-| 8.0 Update shared config | Tampering | Anyone able to merge here changes every repository's automerge policy and hook-fix workflow | High | `admin-only` lets only the admin update the default branch | Mitigated | `repositories.tf`, `renovate-config` `admin_only_updates` |
-| 8.0 Update shared config | Repudiation | A pushed commit's author is free text | Low | `admin-only` limits who updates the default branch | Mitigated | behaviour, Bot commit signing |
+| 7.0 Merge pull request | Elevation of Privilege | A write collaborator merges a Renovate pull request past review | Medium | `review` requires a code owner's approval of the last push | Mitigated | `main.tf`, `github_repository_ruleset.review` |
+| 8.0 Update shared config | Spoofing | A stolen collaborator account or a prompted Claude App session pushes to `renovate-config` | High | `review` requires a code owner's approval of the last push | Mitigated | `main.tf`, `github_repository_ruleset.review` |
+| 8.0 Update shared config | Tampering | Anyone able to merge here changes every repository's automerge policy and hook-fix workflow | High | `review` requires a code owner's approval of the last push | Mitigated | `main.tf`, `github_repository_ruleset.review` |
+| 8.0 Update shared config | Repudiation | A pushed commit's author is free text | Low | `review` requires a code owner's approval of the last push | Mitigated | behaviour, Bot commit signing |
 | 8.0 Update shared config | Information Disclosure | The preset and workflow are public by design | — | — | Not Applicable | `main.tf`, `github_repository.this` `visibility` |
 | 8.0 Update shared config | Denial of Service | A broken preset stops Renovate in every repository until someone fixes it | Low | — | Not Applicable | `renovate-config`'s `.pre-commit-config.yaml` validates the preset, except presets named in `extends` |
 | 8.0 Update shared config | Elevation of Privilege | A write actor's branch copy of the hook-fix workflow reads C-25 | High | The provider admits only pull request runs by Renovate, or by the self-test App in `renovate-config` | Mitigated | `hook_fix.tf`, `extra_conditions` |
-| Shared config commits | Tampering | Renovate and every caller read the default branch with no review between them | High | `admin-only` lets only the admin update the default branch | Mitigated | `repositories.tf`, `renovate-config` `admin_only_updates` |
+| Shared config commits | Tampering | Renovate and every caller read the default branch with no review between them | High | `review` requires a code owner's approval of the last push | Mitigated | `main.tf`, `github_repository_ruleset.review` |
 | Shared config commits | Repudiation | GitHub records each push and merge to the default branch | — | — | Not Applicable | register, D-09 |
 | Shared config commits | Information Disclosure | The preset and workflow are public by design | — | — | Not Applicable | `main.tf`, `github_repository.this` `visibility` |
 | Shared config commits | Denial of Service | Someone deletes or rewrites the default branch, which every caller's preset reads | Medium | `default` blocks deletion and force pushes | Mitigated | `main.tf`, `github_repository_ruleset.default` |
@@ -192,7 +192,7 @@ shortens these sources:
 | F1 dependency release | Tampering | A re-pointed tag arrives as a digest update, which skips the release-age wait and automerges | High | `renovate-config#82` | Not Started | `default.json`, `packageRules`, and behaviour, Re-pointed tags behind digest pins |
 | F1 dependency release | Information Disclosure | Releases are public | — | — | Not Applicable | register, P-6 |
 | F1 dependency release | Denial of Service | A registry outage delays an update and loses nothing | — | — | Not Applicable | register, P-6 |
-| F2 shared preset | Tampering | Renovate reads the preset from the default branch on each run, unpinned | High | `admin-only` lets only the admin update the default branch | Mitigated | `repositories.tf`, `renovate-config` `admin_only_updates` |
+| F2 shared preset | Tampering | Renovate reads the preset from the default branch on each run, unpinned | High | `review` requires a code owner's approval of the last push | Mitigated | `main.tf`, `github_repository_ruleset.review` |
 | F2 shared preset | Information Disclosure | The preset is public | — | — | Not Applicable | `main.tf`, `github_repository.this` `visibility` |
 | F2 shared preset | Denial of Service | A GitHub outage delays updates and loses nothing | — | — | Not Applicable | register, D-09 |
 | F3 update commits | Tampering | GitHub carries this over TLS, so tampering needs a compromise of GitHub or Mend | — | — | Not Applicable | register, D-09 |
@@ -213,7 +213,7 @@ shortens these sources:
 | F8 hook input | Tampering | GitHub carries this over TLS, so tampering needs a compromise of GitHub | — | — | Not Applicable | register, D-09 |
 | F8 hook input | Information Disclosure | The branch is public | — | — | Not Applicable | `main.tf`, `github_repository.this` `visibility` |
 | F8 hook input | Denial of Service | A GitHub outage delays the fix and loses nothing | — | — | Not Applicable | register, D-09 |
-| F9 hooks workflow | Tampering | A new `renovate-config` commit reaches callers as an automerging digest update | Medium | `admin-only` on `renovate-config`, and `renovate-config#21` | Not Started | `.github/workflows/ci.yml`, `uses` and `# main` in each calling repository |
+| F9 hooks workflow | Tampering | A new `renovate-config` commit reaches callers as an automerging digest update | Medium | `review` on `renovate-config`, and `renovate-config#21` | Not Started | `.github/workflows/ci.yml`, `uses` and `# main` in each calling repository |
 | F9 hooks workflow | Information Disclosure | The workflow is public | — | — | Not Applicable | `main.tf`, `github_repository.this` `visibility` |
 | F9 hooks workflow | Denial of Service | A broken workflow stops fixes, and Renovate's commit still runs its checks | — | — | Not Applicable | `alunduil-infrastructure`'s `.github/workflows/ci.yml`, job `fix-renovate-hooks` isn't required |
 | F10 push workflow | Tampering | The caller chooses the commit, so a branch or fork commit's copy gets the key | High | Renovate's runs call the default branch's pin, but the self-test App's call their branch's copy, #1289 | Not Started | `hook_fix.tf`, `extra_conditions` |
