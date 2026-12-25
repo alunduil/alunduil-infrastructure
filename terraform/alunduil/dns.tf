@@ -5,8 +5,8 @@
 #   brenna.ns.cloudflare.com, vick.ns.cloudflare.com
 # The zone, a security-relevant subset of zone settings, and every record
 # except home.alunduil.com are Terraform-managed. Settings not declared
-# below track Cloudflare's defaults — add a `cloudflare_zone_setting`
-# resource only when drift detection on a specific one is wanted.
+# below track Cloudflare's defaults — add one to `alunduil_com_settings`
+# only when drift detection on it is wanted.
 
 # Recreating the zone mints a new Cloudflare NS pair, forcing a registrar
 # update and propagation outage. `prevent_destroy` blocks `terraform
@@ -32,24 +32,53 @@ import {
 # Zone settings affect proxied records at the edge. All alunduil.com
 # records currently have `proxied = false`, so these are pre-staged for
 # any future proxy flip rather than gating today's traffic.
-resource "cloudflare_zone_setting" "ssl" {
-  zone_id    = cloudflare_zone.alunduil_com.id
-  setting_id = "ssl"
-  value      = "strict"
+locals {
+  alunduil_com_settings = {
+    always_use_https         = "on"
+    automatic_https_rewrites = "on"
+    min_tls_version          = "1.2"
+    ssl                      = "strict"
+
+    # The edge negotiates X25519MLKEM768 only over TLS 1.3. "on" also keeps
+    # 0-RTT off, because this setting writes both flags.
+    tls_1_3 = "on"
+  }
 }
 
-resource "cloudflare_zone_setting" "min_tls_version" {
+resource "cloudflare_zone_setting" "alunduil_com" {
+  for_each = local.alunduil_com_settings
+
   zone_id    = cloudflare_zone.alunduil_com.id
-  setting_id = "min_tls_version"
-  value      = "1.2"
+  setting_id = each.key
+  value      = each.value
 }
 
-# The edge negotiates X25519MLKEM768 only over TLS 1.3. "on" also keeps
-# 0-RTT off, because this setting writes both flags.
-resource "cloudflare_zone_setting" "tls_1_3" {
-  zone_id    = cloudflare_zone.alunduil_com.id
-  setting_id = "tls_1_3"
-  value      = "on"
+# Every setting already exists on the zone, so a new entry needs importing.
+import {
+  for_each = local.alunduil_com_settings
+
+  to = cloudflare_zone_setting.alunduil_com[each.key]
+  id = "${cloudflare_zone.alunduil_com.id}/${each.key}"
+}
+
+moved {
+  from = cloudflare_zone_setting.always_use_https
+  to   = cloudflare_zone_setting.alunduil_com["always_use_https"]
+}
+
+moved {
+  from = cloudflare_zone_setting.automatic_https_rewrites
+  to   = cloudflare_zone_setting.alunduil_com["automatic_https_rewrites"]
+}
+
+moved {
+  from = cloudflare_zone_setting.min_tls_version
+  to   = cloudflare_zone_setting.alunduil_com["min_tls_version"]
+}
+
+moved {
+  from = cloudflare_zone_setting.ssl
+  to   = cloudflare_zone_setting.alunduil_com["ssl"]
 }
 
 # Prefers X25519MLKEM768 to origins that support it, and falls back to a
@@ -59,46 +88,9 @@ resource "cloudflare_zone_auto_origin_tls_kex" "alunduil_com" {
   enabled = true
 }
 
-resource "cloudflare_zone_setting" "always_use_https" {
-  zone_id    = cloudflare_zone.alunduil_com.id
-  setting_id = "always_use_https"
-  value      = "on"
-}
-
-resource "cloudflare_zone_setting" "automatic_https_rewrites" {
-  zone_id    = cloudflare_zone.alunduil_com.id
-  setting_id = "automatic_https_rewrites"
-  value      = "on"
-}
-
-import {
-  to = cloudflare_zone_setting.ssl
-  id = "${cloudflare_zone.alunduil_com.id}/ssl"
-}
-
-import {
-  to = cloudflare_zone_setting.min_tls_version
-  id = "${cloudflare_zone.alunduil_com.id}/min_tls_version"
-}
-
-import {
-  to = cloudflare_zone_setting.tls_1_3
-  id = "${cloudflare_zone.alunduil_com.id}/tls_1_3"
-}
-
 import {
   to = cloudflare_zone_auto_origin_tls_kex.alunduil_com
   id = cloudflare_zone.alunduil_com.id
-}
-
-import {
-  to = cloudflare_zone_setting.always_use_https
-  id = "${cloudflare_zone.alunduil_com.id}/always_use_https"
-}
-
-import {
-  to = cloudflare_zone_setting.automatic_https_rewrites
-  id = "${cloudflare_zone.alunduil_com.id}/automatic_https_rewrites"
 }
 
 # blog cuts over from the legacy GCS bucket to GitHub Pages. Proxied stays off
