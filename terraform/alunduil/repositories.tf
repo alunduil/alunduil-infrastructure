@@ -258,8 +258,10 @@ locals {
       # release-please names each tag <component>@<version>. No environment
       # publishes from the woodland-generators-v* tags.
       release_tag_patterns = ["woodland-generators-v*"]
-      environments         = { release = { deployment_tags = ["foundry-module@*"], approval = local.publish_approval } }
-      deploy               = { class = "release" }
+      # Foundry installs from the release's zip, and no registry keeps a copy.
+      immutable_releases = true
+      environments       = { release = { deployment_tags = ["foundry-module@*"], approval = local.publish_approval } }
+      deploy             = { class = "release" }
     }
 
     "zellij-claude-pair" = {
@@ -310,6 +312,7 @@ module "repository" {
   pages                         = lookup(each.value, "pages", null)
   allowed_action_patterns       = lookup(each.value, "allowed_action_patterns", null)
   release_tag_patterns          = lookup(each.value, "release_tag_patterns", null)
+  immutable_releases            = lookup(each.value, "immutable_releases", null)
 }
 
 locals {

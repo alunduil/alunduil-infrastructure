@@ -179,6 +179,17 @@ variable "release_tag_patterns" {
   EOT
 }
 
+variable "immutable_releases" {
+  type        = bool
+  default     = false
+  nullable    = false
+  description = <<-EOT
+    Lock a release's assets and tag when it's published. Releases published
+    before this was true stay unlocked. Changing it back to false leaves the
+    GitHub setting on.
+  EOT
+}
+
 variable "pages" {
   type = object({
     cname          = optional(string)
