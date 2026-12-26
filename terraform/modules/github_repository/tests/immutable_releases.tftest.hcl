@@ -9,7 +9,7 @@ variables {
   name = "example"
 }
 
-# These runs only plan: an apply would run the provisioner against GitHub.
+# Plan only: an apply would send the PUT to GitHub.
 run "unmanaged_by_default" {
   command = plan
 
@@ -32,9 +32,9 @@ run "enabled_needs_no_change" {
     override_during = plan
   }
 
-  # An unknown trigger, which forces a replacement, would fail this assertion.
+  # An unknown trigger forces a replacement, and fails this assertion.
   assert {
     condition     = terraform_data.immutable_releases[0].triggers_replace == true
-    error_message = "The trigger must be known while the setting is on."
+    error_message = "A plan must change nothing while the setting is on."
   }
 }

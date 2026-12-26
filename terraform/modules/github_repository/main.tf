@@ -347,12 +347,11 @@ resource "github_repository_ruleset" "release_tags" {
 }
 
 locals {
-  # Referencing github_repository.this would defer the read below to apply
-  # whenever the repository has a pending change, and force a needless
-  # replacement.
+  # Uses var.name because a reference to github_repository.this defers the read
+  # to apply during any pending repository change, which resends the PUT.
   immutable_releases_endpoint = "repos/alunduil/${var.name}/immutable-releases"
 
-  # A repository that doesn't exist yet returns a body without this field.
+  # GitHub's 404 body for a new repository has no enabled field.
   immutable_releases_enabled = try(jsondecode(data.github_rest_api.immutable_releases[0].body).enabled, false)
 }
 
@@ -362,20 +361,19 @@ data "github_rest_api" "immutable_releases" {
   endpoint = local.immutable_releases_endpoint
 }
 
-# The provider has no resource for this setting
-# (integrations/terraform-provider-github#2746). A destroy provisioner would
-# turn the setting off when that resource replaces this one.
+# Stands in for a provider resource
+# (integrations/terraform-provider-github#2746). It has no destroy provisioner,
+# so removing it leaves the setting on.
 resource "terraform_data" "immutable_releases" {
   count = var.immutable_releases ? 1 : 0
 
   depends_on = [github_repository.this]
 
-  # While the setting is off, timestamp() makes the trigger unknown until apply,
-  # which forces a replacement. It then resolves to true, so the next plan is
-  # clean.
+  # timestamp() is unknown until apply, so it forces a replacement while the
+  # setting is off. The stored value is always true, so the next plan is clean.
   triggers_replace = local.immutable_releases_enabled ? true : timestamp() != ""
 
-  # gh reads GITHUB_TOKEN from the environment, which the provider also uses.
+  # gh authenticates with the provider's GITHUB_TOKEN.
   provisioner "local-exec" {
     command = "gh api --method PUT \"$ENDPOINT\""
     environment = {

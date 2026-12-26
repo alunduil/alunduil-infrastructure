@@ -184,9 +184,9 @@ variable "immutable_releases" {
   default     = false
   nullable    = false
   description = <<-EOT
-    Lock each release's assets and tag once it's published. Releases published
-    before the setting was on stay unlocked. Setting this back to false stops
-    managing the setting but leaves it on.
+    Lock a release's assets and tag when it's published. Releases published
+    before this was true stay unlocked. Changing it back to false leaves the
+    GitHub setting on.
   EOT
 }
 

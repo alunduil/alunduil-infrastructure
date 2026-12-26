@@ -258,8 +258,7 @@ locals {
       # release-please names each tag <component>@<version>. No environment
       # publishes from the woodland-generators-v* tags.
       release_tag_patterns = ["woodland-generators-v*"]
-      # Foundry installs the zip attached to the release, and no registry keeps
-      # its own copy.
+      # Foundry installs from the release's zip, and no registry keeps a copy.
       immutable_releases = true
       environments       = { release = { deployment_tags = ["foundry-module@*"], approval = local.publish_approval } }
       deploy             = { class = "release" }
