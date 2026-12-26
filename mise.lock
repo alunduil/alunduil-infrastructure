@@ -3,10 +3,10 @@
 lockfile_version = 3
 
 [[tools.ansible-core]]
-version = "2.22.0"
+version = "2.22.1"
 backend = "pypi:ansible-core"
-specifiers = ["2.22.0"]
-uv = { path = ".mise/locks/ansible-core/2.22.0", digest = "sha256:82b050102b9f5769232b8331e624f9385f28a5aa08468bd571b3d3c1cf27ff7f" }
+specifiers = ["2.22.1"]
+uv = { path = ".mise/locks/ansible-core/2.22.1", digest = "sha256:9c522a9bf7344c2f291a41251930567486c0ced7f20254ff4d28d30434a5151c" }
 
 [[tools.bats]]
 version = "1.14.0"
