@@ -346,12 +346,20 @@ resource "github_repository_ruleset" "release_tags" {
   }
 }
 
+locals {
+  # Referencing github_repository.this would defer the read below to apply
+  # whenever the repository has a pending change, and force a needless
+  # replacement.
+  immutable_releases_endpoint = "repos/alunduil/${var.name}/immutable-releases"
+
+  # A repository that doesn't exist yet returns a body without this field.
+  immutable_releases_enabled = try(jsondecode(data.github_rest_api.immutable_releases[0].body).enabled, false)
+}
+
 data "github_rest_api" "immutable_releases" {
   count = var.immutable_releases ? 1 : 0
 
-  # Referencing github_repository.this would defer this read to apply whenever
-  # the repository has a pending change, and force a needless replacement.
-  endpoint = "repos/alunduil/${var.name}/immutable-releases"
+  endpoint = local.immutable_releases_endpoint
 }
 
 # The provider has no resource for this setting
@@ -360,16 +368,18 @@ data "github_rest_api" "immutable_releases" {
 resource "terraform_data" "immutable_releases" {
   count = var.immutable_releases ? 1 : 0
 
+  depends_on = [github_repository.this]
+
   # While the setting is off, timestamp() makes the trigger unknown until apply,
   # which forces a replacement. It then resolves to true, so the next plan is
   # clean.
-  triggers_replace = try(jsondecode(data.github_rest_api.immutable_releases[0].body).enabled, false) ? true : timestamp() != ""
+  triggers_replace = local.immutable_releases_enabled ? true : timestamp() != ""
 
   # gh reads GITHUB_TOKEN from the environment, which the provider also uses.
   provisioner "local-exec" {
-    command = "gh api --method PUT \"repos/$REPOSITORY/immutable-releases\""
+    command = "gh api --method PUT \"$ENDPOINT\""
     environment = {
-      REPOSITORY = github_repository.this.full_name
+      ENDPOINT = local.immutable_releases_endpoint
     }
   }
 }
