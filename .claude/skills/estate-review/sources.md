@@ -131,8 +131,10 @@ Under working:
 - Gaps from penguin sleeping. It's a laptop.
 - The NanoPi-NEO3's `rclone-backup` Drive quota errors, until #671 retires
   that backup.
-- Mains-powered Zigbee devices offline together while Home Assistant's holiday
-  mode is on. It turns off the sockets that feed them.
+- Mains-powered Zigbee devices that go offline within 15 minutes of a holiday
+  mode sweep, which turns off the sockets that feed them. The sweep shows as
+  five or more sockets publishing `"state":"OFF"` through Zigbee2MQTT within
+  10 seconds. Report devices that go offline without one.
 
 Adaptive Metrics aggregates labels away on `hass_*_info` and change-time
 series. A `<aggregated>` label is a known gap, not an empty result.
