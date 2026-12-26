@@ -146,29 +146,27 @@ it something.
 
 2.0 is GitHub applying the `renovate` ruleset: Renovate and the hook-fix App
 bypass its `update` rule, and nothing stops a write actor creating a branch.
-8.0 is a push or merge to `renovate-config`'s default branch. That repository
-has no `admin-only` ruleset, and its `review` ruleset requires no approval.
+8.0 is a push or merge to `renovate-config`'s default branch. There, the
+`review` ruleset requires a code owner to approve the last push. Only the admin
+and Renovate bypass it.
 
 ## How repositories differ
 
 Each repository uses part of the diagram:
 
-- Eleven repositories set `renovate_automerge`: `alunduil-chezmoi`,
+- Twelve repositories set `renovate_automerge`: `alunduil-chezmoi`,
   `alunduil-infrastructure`, `blog.alunduil.com`, `collection-json.hs`,
   `git-worktree-poi`, `network-arbitrary`, `projects-v2-sync`,
-  `siren-json.hs`, `woodland-generators`, `zellij-claude-pair`, and
-  `zfs-replicate`. The others have no `renovate` ruleset and no merge bypass
-  for Renovate, so the operator merges their updates.
+  `renovate-config`, `siren-json.hs`, `woodland-generators`,
+  `zellij-claude-pair`, and `zfs-replicate`. The others have no `renovate`
+  ruleset and no merge bypass for Renovate, so the operator merges their
+  updates.
 - Four call `fix-renovate-hooks.yml`: `alunduil-infrastructure`,
   `projects-v2-sync`, `woodland-generators`, and `zfs-replicate`. Each pins it
   by commit with a `# main` comment and extends `:automergeDigest`, so a new
   `renovate-config` commit reaches them as an automerging digest update. The
   rest skip 4.0 through 6.0.
-- Write collaborators: `zfs-replicate` has twelve, `network-arbitrary` two,
-  and `collection-json.hs` and `siren-json.hs` one each. Every other
-  repository here has only the operator, so its Write actor is P-8 alone.
-- `renovate-config` neither sets `renovate_automerge` nor calls the
-  workflow.
+- No repository has write collaborators, so the Write actor is P-8 alone.
 
 The hook-fix App's token covers only the calling repository. Its key, C-25,
 covers every repository, because the App is installed on all of them.

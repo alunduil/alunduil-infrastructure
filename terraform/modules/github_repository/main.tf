@@ -77,13 +77,6 @@ locals {
     actor_type  = "Integration"
     bypass_mode = "always"
   }
-
-  # Mode "pull_request" lets Renovate merge its pull requests without letting
-  # it push to the default branch.
-  merge_bypass_actors = concat(
-    [local.admin_bypass_actor],
-    var.required_status_checks.renovate_automerge ? [merge(local.renovate_actor, { bypass_mode = "pull_request" })] : [],
-  )
 }
 
 # Rulesets rather than classic github_branch_protection: rulesets are GitHub's
@@ -126,39 +119,6 @@ moved {
   to   = github_repository_ruleset.default
 }
 
-# Merging a pull request updates the branch too, so only bypass actors can
-# merge.
-resource "github_repository_ruleset" "admin_only" {
-  count = var.admin_only_updates ? 1 : 0
-
-  name        = "admin-only"
-  repository  = github_repository.this.name
-  target      = "branch"
-  enforcement = "active"
-
-  depends_on = [github_branch_default.this]
-
-  conditions {
-    ref_name {
-      include = ["~DEFAULT_BRANCH"]
-      exclude = []
-    }
-  }
-
-  dynamic "bypass_actors" {
-    for_each = local.merge_bypass_actors
-    content {
-      actor_id    = bypass_actors.value.actor_id
-      actor_type  = bypass_actors.value.actor_type
-      bypass_mode = bypass_actors.value.bypass_mode
-    }
-  }
-
-  rules {
-    update = true
-  }
-}
-
 # The admin bypasses because a solo maintainer can't satisfy a required review.
 resource "github_repository_ruleset" "review" {
   name        = "review"
@@ -175,8 +135,13 @@ resource "github_repository_ruleset" "review" {
     }
   }
 
+  # Mode "pull_request" lets Renovate merge its pull requests without letting
+  # it push to the default branch.
   dynamic "bypass_actors" {
-    for_each = local.merge_bypass_actors
+    for_each = concat(
+      [local.admin_bypass_actor],
+      var.required_status_checks.renovate_automerge ? [merge(local.renovate_actor, { bypass_mode = "pull_request" })] : [],
+    )
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type
@@ -185,11 +150,12 @@ resource "github_repository_ruleset" "review" {
   }
 
   rules {
-    # Code owner review is a separate condition from the review count, so a
-    # repo can gate on CODEOWNERS while the count stays at 0.
+    # Code owner review applies even when the review count is 0, but only if
+    # the default branch has a CODEOWNERS file.
     pull_request {
       required_approving_review_count   = 0
-      require_code_owner_review         = var.require_code_owner_review
+      require_code_owner_review         = true
+      dismiss_stale_reviews_on_push     = true
       require_last_push_approval        = true
       required_review_thread_resolution = true
     }
@@ -197,7 +163,7 @@ resource "github_repository_ruleset" "review" {
 }
 
 # No bypass actors: a merge that bypasses any ruleset skips every rule its
-# merger can bypass, so merges past admin-only would skip these checks too.
+# merger can bypass, so bypassing review would skip these checks too.
 resource "github_repository_ruleset" "checks" {
   name        = "checks"
   repository  = github_repository.this.name
@@ -238,6 +204,7 @@ moved {
 }
 
 # With mode "pull_request", these checks also gate the admin's direct pushes.
+# Bypassing review skips them too.
 resource "github_repository_ruleset" "admin_bypassable_checks" {
   count = length(var.required_status_checks.admin_bypassable_contexts) > 0 ? 1 : 0
 
@@ -269,13 +236,6 @@ resource "github_repository_ruleset" "admin_bypassable_checks" {
           context = required_check.value
         }
       }
-    }
-  }
-
-  lifecycle {
-    precondition {
-      condition     = !var.admin_only_updates
-      error_message = "admin_bypassable_contexts needs admin_only_updates = false. Otherwise every admin merge skips those checks."
     }
   }
 }
@@ -414,18 +374,12 @@ locals {
   baseline_allowed_action_patterns = [
     "8c6794b6/hpc-codecov-action@*",
     "amannn/action-semantic-pull-request@*",
-    "bats-core/bats-action@*",
-    "haskell-actions/hlint-setup@*",
     "haskell-actions/setup@*",
     "j178/prek-action@*",
-    "JasonEtco/create-an-issue@*",
     "jdx/mise-action@*",
     "Kleidukos/get-tested@*",
     "Kleidukos/get-tested/setup-get-tested@*",
-    "lycheeverse/lychee-action@*",
-    "peter-evans/create-issue-from-file@*",
     "pnpm/action-setup@*",
-    "reviewdog/action-setup@*",
     "Swatinem/rust-cache@*",
     "tox-dev/action-pre-commit-uv@*",
   ]

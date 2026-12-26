@@ -8,7 +8,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Renovate leaves the paired sha256 alone, so a bump fails its checksum until someone refreshes it",
+      "description": "Renovate leaves the paired sha256 alone, so the refresh-kcov-checksum hook updates it",
       "managerFilePatterns": ["/^scripts/install-.*\\.sh$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[a-zA-Z0-9-._]+?) depName=(?<depName>[^\\s]+?)(?: packageName=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?\\s+[A-Za-z0-9_]+?_VERSION=\"(?<currentValue>.+?)\""
@@ -71,26 +71,32 @@
       "rebaseWhen": "auto"
     },
     {
-      "description": "Bootstrap runs this Terraform, and CI never plans bootstrap. A newer Terraform can write state that an older one can't read",
-      "matchDepNames": ["terraform", "hashicorp/terraform"],
-      "automerge": false
+      "description": "CI never plans these layers, and only `just bootstrap` or `just truenas` applies them, so no check tests an update. Separate branches stop this hold from blocking the same provider's updates in other directories",
+      "matchFileNames": ["terraform/truenas/**", "terraform/bootstrap/**"],
+      "additionalBranchPrefix": "{{parentDir}}-",
+      "automerge": false,
+      "prBodyNotes": [
+        "Held under rule 1 of the Renovate merge policy (alunduil/renovate-config#292): run `just {{parentDir}}` from this branch, then merge."
+      ]
     },
     {
-      "description": "terraform/truenas/ applies only through just truenas, so merging changes nothing on the box. A separate branch lets the same provider's update merge elsewhere",
-      "matchFileNames": ["terraform/truenas/**"],
-      "additionalBranchPrefix": "truenas-",
-      "automerge": false
-    },
-    {
-      "description": "Only devcontainer.yml runs this action, and its paths filter keeps that check optional, so a broken major would pass every required check",
-      "matchDepNames": ["devcontainers/ci"],
-      "matchUpdateTypes": ["major"],
-      "automerge": false
-    },
-    {
-      "description": "If lock file maintenance reaches the plan, terraform-plan.yml requires the admin's approval and a plan that changes nothing. Keep this rule last so it overrides every hold above",
+      "description": "Lock file maintenance has no release date, so review replaces the three-day wait. An update with additionalBranchPrefix takes its note from the rule that sets the prefix",
       "matchUpdateTypes": ["lockFileMaintenance"],
-      "automerge": true
+      "automerge": false,
+      "prBodyNotes": [
+        "{{#unless additionalBranchPrefix}}Held under rule 6 of the Renovate merge policy (alunduil/renovate-config#292): review the lock file changes and any terraform-plan comment, then merge.{{/unless}}"
+      ]
+    },
+    {
+      "description": "The shared preset's hold on undated updates has no note, so this rule adds one. Keep it last, because it skips updates that already have a note",
+      "matchUpdateTypes": ["major", "minor", "patch", "replacement"],
+      "matchJsonata": [
+        "automerge = false and $not($exists(releaseTimestamp)) and $count(prBodyNotes) = 0"
+      ],
+      "automerge": false,
+      "prBodyNotes": [
+        "Held under rule 6 of the Renovate merge policy (alunduil/renovate-config#292): confirm that the release is at least three days old, then merge."
+      ]
     }
   ]
 }

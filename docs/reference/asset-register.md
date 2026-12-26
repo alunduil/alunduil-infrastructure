@@ -447,12 +447,15 @@ Google Cloud's other credentials.
 
 ### C-16: Google Drive credential
 
-- Kind: OAuth grant
+- Kind: OAuth grant through a Google OAuth client, desktop app, in
+  A-07. Not agentic
 - Scope: Drive read and write
 - Consumer: A-01's Cloud Sync tasks
 - Grants: P-4
 - Created by: Operator
-- Source: `None`
+- Source: [`configure-truenas-google-drive.md`](../how-to/configure-truenas-google-drive.md).
+  Stored in Secret Manager, declared in `terraform/bootstrap/truenas.tf`
+- Tracked by: #1347
 
 ### C-17: Tailscale auth keys
 
@@ -725,7 +728,7 @@ Google Cloud's other credentials.
 - Kind: GitHub App ID and private key
 - Scope: `Contents` and `Pull requests` write on `renovate-config`, without
   `Workflows`. Its pushes start workflows there, and it can create tags and
-  Releases. `admin-only` keeps it off the default branch
+  Releases. Code-owner review keeps it off the default branch
 - Consumer: `hook-fix-selftest.yml` in `renovate-config`, which opens
   `renovate/hook-fix-selftest-*` pull requests to test
   `fix-renovate-hooks.yml`. It reads the App's ID and key from Secret

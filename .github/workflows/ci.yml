@@ -38,9 +38,9 @@ jobs:
         uses: ./.github/actions/terraform-providers
 
       - name: Run pre-commit hooks
-        uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+        uses: j178/prek-action@a823005f58e444f53aa44082571ac2cc45c38a87 # v3.1.3
         with:
-          prek-version: 'v0.6.1'
+          prek-version: 'v0.6.2'
         env:
           # no-commit-to-branch is a local guard that fails every push to main.
           SKIP: no-commit-to-branch
@@ -54,12 +54,12 @@ jobs:
       id-token: write
     # A SHA-pinned reusable workflow can't be wrapped.
     # yamllint disable rule:line-length
-    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@e70595cb0a954352eeebee7db57271ca4af94c5b # main
+    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@d7d490d9729beb99929a2f59036938133b32abf7 # main
     # yamllint enable rule:line-length
     with:
       hook-runner: prek
-      # terraform_fmt is the only fixing hook that needs a tool prek doesn't
-      # install.
+      # Of the hooks that fix files, only terraform_fmt needs a tool that prek
+      # and the runner lack.
       setup: scripts/install-terraform.sh
 
   bats:
@@ -185,6 +185,39 @@ jobs:
           --extra-vars ansible_connection=community.docker.docker
           --extra-vars ansible_host=ansible-stand-in
 
+  devcontainer:
+    name: Build the devcontainer
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # `Check CI results` fails a pull request that skips a job, so the
+      # condition is on the build step. HEAD^1 is the base branch on a pull
+      # request, and the previous commit on main. A failed diff counts as a
+      # change.
+      - name: Detect devcontainer changes
+        id: diff
+        run: |
+          devcontainer_inputs=(
+            .devcontainer .mise mise.toml mise.lock .pre-commit-config.yaml
+            .github/actions/smoke-test-devcontainer
+            github/projects justfile scripts
+          )
+          if git diff --quiet HEAD^1 HEAD -- "${devcontainer_inputs[@]}"; then
+            echo "::notice::Skipped the build: no devcontainer inputs changed."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Smoke-test the devcontainer
+        if: steps.diff.outputs.changed == 'true'
+        uses: ./.github/actions/smoke-test-devcontainer
+
   # daily.yml runs actions/stale only on a schedule, so a breaking release
   # has to fail here first.
   stale-pull-requests-preview:
@@ -217,6 +250,7 @@ jobs:
       - bats
       - terraform-test
       - ansible-check
+      - devcontainer
       - dependency-review
       - stale-pull-requests-preview
     if: always()

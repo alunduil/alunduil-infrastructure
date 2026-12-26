@@ -32,14 +32,14 @@ repos:
 
   # Markdown linting
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.24.2
+    rev: v0.25.0
     hooks:
       - id: markdownlint-cli2
         args: [--fix]
 
   # No sync hook: the styles are vendored, so the gate needs no network.
   - repo: https://github.com/errata-ai/vale
-    rev: v3.30.0
+    rev: v3.33.1
     hooks:
       - id: vale
         args: [--output=line, --minAlertLevel=error]
@@ -86,14 +86,14 @@ repos:
         args: [-i, '2', -ci, -bn, -d]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.8
     hooks:
       - id: ruff-check
       - id: ruff-format
 
   # Terraform formatting and validation
   - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: v1.109.6
+    rev: v1.110.0
     hooks:
       - id: terraform_fmt
         args: [--args=-recursive]
@@ -123,7 +123,7 @@ repos:
 
   # Renovate config validation
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 45.20.1
+    rev: 45.49.6
     hooks:
       - id: renovate-config-validator
         args: [--strict, --no-global]
@@ -136,9 +136,15 @@ repos:
         name: jactionlint
         entry: jactionlint
         language: python
-        additional_dependencies: [jactionlint==2.7.1, shellcheck-py==0.11.0.1]
+        additional_dependencies: [jactionlint==2.7.2, shellcheck-py==0.12.0.1]
         pass_filenames: false
         files: ^\.github/
+
+      - id: refresh-kcov-checksum
+        name: refresh kcov checksum
+        entry: scripts/refresh-kcov-checksum.sh
+        language: script
+        files: ^scripts/install-kcov\.sh$
 
       # justfile format and parse check
       - id: just-fmt-check

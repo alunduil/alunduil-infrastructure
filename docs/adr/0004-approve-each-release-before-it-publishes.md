@@ -3,7 +3,9 @@
 
 # Approve each release before it publishes
 
-- Status: Accepted
+- Status: Accepted; [ADR
+  0009](0009-hold-only-the-updates-checks-cannot-cover.md) supersedes the
+  automerge rules once accepted
 - Date: 2026-11-08
 
 ## Context and Problem Statement

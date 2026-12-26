@@ -61,8 +61,9 @@ variable "required_status_checks" {
     pinned to one of them.
 
     admin_bypassable_contexts are also required. Only the admin can bypass
-    them, and only by merging a pull request. If contexts lists the same
-    check, nobody can bypass it. Requires admin_only_updates = false.
+    them, and only by merging a pull request. Bypassing code owner
+    review skips them too. If contexts lists the same check, nobody can
+    bypass it.
 
     require_up_to_date makes every open pull request update and rerun CI
     after each merge, so it pays off only where merging to the default
@@ -84,31 +85,6 @@ variable "required_status_checks" {
     renovate_automerge lets Renovate merge its own pull requests without
     review. GitHub enforces only required checks on that merge, so require
     every check a dependency update can break.
-  EOT
-}
-
-variable "require_code_owner_review" {
-  type        = bool
-  default     = false
-  nullable    = false
-  description = <<-EOT
-    Require an approving review from a code owner before merging into the
-    default branch. Gates a pull request whenever CODEOWNERS assigns an
-    owner to a changed path; with no .github/CODEOWNERS on that branch it
-    gates nothing.
-  EOT
-}
-
-variable "admin_only_updates" {
-  type        = bool
-  default     = false
-  nullable    = false
-  description = <<-EOT
-    Only the repository admin, and Renovate under
-    required_status_checks.renovate_automerge, can update the default
-    branch, whether by push or by merging a pull request. Every admin
-    merge then needs the ruleset bypass, so set true only where write
-    collaborators shouldn't merge.
   EOT
 }
 

@@ -8,6 +8,9 @@ resource "google_project_service" "kept" {
     "calendar-json.googleapis.com",
     "generativelanguage.googleapis.com",
 
+    # TrueNAS's Cloud Sync tasks, through C-16.
+    "drive.googleapis.com",
+
     # The audit log-based metric is defined against logging; the Grafana data
     # source reads it back through monitoring.
     "logging.googleapis.com",
