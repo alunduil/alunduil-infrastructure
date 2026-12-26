@@ -4,8 +4,9 @@
 # Asset register
 
 Lists the personal estate for threat modeling: zones, principals,
-trust boundaries, assets, entry points, external dependencies, and
-credentials. [Credential reachability](../explanation/credential-reachability.md)
+trust boundaries, assets, entry points, external dependencies,
+encrypted channels, and credentials.
+[Credential reachability](../explanation/credential-reachability.md)
 follows what each credential leads to.
 
 Verified 2026-11-27.
@@ -284,6 +285,126 @@ vendor.
 
 `woodland-generators` ships through D-09's Release assets, which Foundry
 installs from.
+
+## Encrypted channels and secret stores
+
+The key exchange or key encapsulation that protects each channel and store,
+grouped by who picks it. An attacker who records classical `X25519` or RSA
+traffic today can decrypt it once a quantum computer breaks those
+algorithms. The hybrids `X25519MLKEM768`, `mlkem768x25519-sha256`, and
+`sntrup761x25519-sha512` resist that.
+
+Checked 2026-12-26. Signatures and certificates are out of scope, because
+breaking one later doesn't expose recorded traffic.
+
+These interfaces have no encryption of their own: E-06, E-11, E-12, and the
+E-07 web interface. From T-3, Tailscale (K-07) encrypts them.
+
+### Channels and stores the operator controls
+
+| ID | Channel or store | Key exchange | Post-quantum |
+| --- | --- | --- | --- |
+| K-01 | SSH from A-06 to A-02, A-05, and A-09 | `mlkem768x25519-sha256` | Yes |
+| K-02 | SSH from A-06 to A-01 | `sntrup761x25519-sha512` | Yes |
+| K-03 | E-05's web interface, from T-2 | `X25519` | No |
+| K-04 | E-09's web interface on A-01 | `X25519MLKEM768` | Yes |
+| K-05 | A-08's edge and origin connections | `X25519MLKEM768` | Yes |
+| K-06 | `age` files in `alunduil/alunduil-chezmoi` | `X25519` | No |
+
+#### SSH (K-01, K-02)
+
+A-06's SSH client refuses a classical key exchange with any server.
+
+```bash
+ssh -v <host> true 2>&1 | grep 'kex: algorithm:'
+```
+
+#### TrueNAS web interface (K-03, K-04)
+
+TrueNAS 25.10 ships OpenSSL 3.0, and `X25519MLKEM768` needs 3.5, so K-03 is
+classical. Tailscale serve answers K-04 instead.
+
+Check with OpenSSL 3.5 or later. An endpoint that lacks the hybrid fails with
+`handshake failure`.
+
+```bash
+openssl s_client -brief -groups X25519MLKEM768 \
+  -connect <host>:443 -servername <host> </dev/null
+```
+
+A-06 has OpenSSL 3.0 and can't resolve tailnet names. There, forward the
+port, then connect to `localhost:8443` from a container that has OpenSSL 3.5
+and uses the host network:
+
+```bash
+socat TCP-LISTEN:8443,reuseaddr,fork EXEC:'tailscale nc truenas 443'
+```
+
+#### Cloudflare (K-05)
+
+No DNS record is proxied, so no traffic uses the zone's TLS settings.
+Cloudflare prefers the hybrid to an origin that supports it, and falls back
+to a classical exchange otherwise.
+
+TLS 1.3 and automatic key exchange both need to be on. The token needs Zone
+Settings Read.
+
+```bash
+for setting in tls_1_3 auto_origin_tls_kex; do
+  curl -sS -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+    "https://api.cloudflare.com/client/v4/zones/<zone-id>/settings/${setting}"
+done
+```
+
+#### `age` files (K-06)
+
+The repository is public, so its history exposes deleted files too.
+Tracked by alunduil/alunduil-chezmoi#346 and alunduil/alunduil-chezmoi#1437.
+
+A file is classical if its header contains `-> X25519`. For `<path>`, use a
+path that the first command prints.
+
+```bash
+gh api 'repos/alunduil/alunduil-chezmoi/git/trees/main?recursive=1' \
+  --jq '.tree[].path | select(endswith(".age"))'
+gh api repos/alunduil/alunduil-chezmoi/contents/<path> \
+  -H 'Accept: application/vnd.github.raw' | sed '1d;$d' | base64 -d | head -n 2
+```
+
+### Channels and stores a vendor controls
+
+Moving these to a post-quantum exchange is out of scope.
+
+| ID | Channel or store | Key exchange | Post-quantum |
+| --- | --- | --- | --- |
+| K-07 | A-10's WireGuard, between devices | ML-KEM-768, X25519 | From v1.106 |
+| K-08 | A-10's coordination server | `X25519` | No |
+| K-09 | E-01, Plex | `X25519` | No |
+| K-10 | E-02, the blog on GitHub Pages | `X25519MLKEM768` | Yes |
+| K-11 | E-03, through D-01 | `Unverified` | `Unverified` |
+| K-12 | A-04's web interface | RSA | No |
+| K-13 | E-08, through D-06 | `Unverified` | `Unverified` |
+| K-14 | HTTPS to A-09 | `X25519` | No |
+| K-15 | TLS to other vendors | `X25519MLKEM768` | Client-dependent |
+| K-16 | HTTPS to D-12 | Elliptic-curve Diffie-Hellman | No |
+| K-17 | 1Password, in transit | `X25519MLKEM768` | Yes |
+| K-18 | 1Password vault keys | RSA-OAEP, 2048-bit | No |
+| K-19 | A-07's secrets and state bucket | None, symmetric | Not applicable |
+
+- K-07: [both devices need
+  v1.106](https://tailscale.com/docs/concepts/post-quantum-cryptography), or
+  the tunnel falls back to `X25519`. A-01 and A-06 meet that. The versions on
+  A-02 and A-05 are `Unverified`. Tailscale documents no way to check a
+  tunnel's handshake.
+- K-14: SSH to A-09 is K-01.
+- K-15: A-07, A-08, A-10's API, A-11, D-02 to D-05, D-13, and D-14 accept the
+  hybrid. What each client in the estate offers is `Unverified`.
+- K-18: see [1Password's security
+  design](https://agilebits.github.io/security-design/secureItems.html).
+- K-19: Google's [default
+  encryption](https://cloud.google.com/docs/security/encryption/default-encryption)
+  protects both at rest with AES-256 and keys that Google holds. K-15 covers
+  them in transit.
 
 ## Credentials
 
@@ -750,9 +871,9 @@ Google Cloud's other credentials.
 
 ## Maintenance
 
-Adding or removing an asset, entry point, dependency, or credential
-updates this register in the same pull request, and the verification
-date at the top changes with it. A credential, or a change to who can
-obtain one, also updates
+Adding or removing an asset, entry point, dependency, encrypted channel,
+or credential updates this register in the same pull request, and the
+verification date at the top changes with it. A credential, or a change to
+who can obtain one, also updates
 [Credential reachability](../explanation/credential-reachability.md). IDs
 aren't reused.

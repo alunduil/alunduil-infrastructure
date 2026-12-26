@@ -76,7 +76,7 @@ How-to guides for hosts and services:
 Reference:
 
 - [Asset register](docs/reference/asset-register.md): estate assets, zones,
-  principals, entry points, dependencies, and credentials
+  principals, entry points, dependencies, encrypted channels, and credentials
 - [Delivery metrics](docs/reference/delivery-metrics.md): DORA and SPACE metric
   definitions against GitHub data
 - [Dependency update metrics](docs/reference/dependency-update-metrics.md): how
