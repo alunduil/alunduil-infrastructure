@@ -346,6 +346,34 @@ resource "github_repository_ruleset" "release_tags" {
   }
 }
 
+data "github_rest_api" "immutable_releases" {
+  count = var.immutable_releases ? 1 : 0
+
+  # Referencing github_repository.this would defer this read to apply whenever
+  # the repository has a pending change, and force a needless replacement.
+  endpoint = "repos/alunduil/${var.name}/immutable-releases"
+}
+
+# The provider has no resource for this setting
+# (integrations/terraform-provider-github#2746). A destroy provisioner would
+# turn the setting off when that resource replaces this one.
+resource "terraform_data" "immutable_releases" {
+  count = var.immutable_releases ? 1 : 0
+
+  # While the setting is off, timestamp() makes the trigger unknown until apply,
+  # which forces a replacement. It then resolves to true, so the next plan is
+  # clean.
+  triggers_replace = try(jsondecode(data.github_rest_api.immutable_releases[0].body).enabled, false) ? true : timestamp() != ""
+
+  # gh reads GITHUB_TOKEN from the environment, which the provider also uses.
+  provisioner "local-exec" {
+    command = "gh api --method PUT \"repos/$REPOSITORY/immutable-releases\""
+    environment = {
+      REPOSITORY = github_repository.this.full_name
+    }
+  }
+}
+
 # Load-bearing for Renovate, not just for the GitHub UI: Renovate's
 # vulnerabilityAlerts handling reads this advisory feed to raise its fix PRs,
 # and goes quiet if the feed is off.

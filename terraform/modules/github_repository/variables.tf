@@ -179,6 +179,17 @@ variable "release_tag_patterns" {
   EOT
 }
 
+variable "immutable_releases" {
+  type        = bool
+  default     = false
+  nullable    = false
+  description = <<-EOT
+    Lock each release's assets and tag once it's published. Releases published
+    before the setting was on stay unlocked. Setting this back to false stops
+    managing the setting but leaves it on.
+  EOT
+}
+
 variable "pages" {
   type = object({
     cname          = optional(string)
