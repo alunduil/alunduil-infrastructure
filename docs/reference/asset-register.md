@@ -288,8 +288,8 @@ installs from.
 
 ## Encrypted channels and secret stores
 
-Records which key exchange or key encapsulation protects each channel and
-store, and who picks it. An attacker who records classical `X25519` or RSA
+The key exchange or key encapsulation that protects each channel and store,
+grouped by who picks it. An attacker who records classical `X25519` or RSA
 traffic today can decrypt it once a quantum computer breaks those
 algorithms. The hybrids `X25519MLKEM768`, `mlkem768x25519-sha256`, and
 `sntrup761x25519-sha512` resist that.
@@ -302,9 +302,6 @@ E-07 web interface. From T-3, Tailscale (K-07) encrypts them.
 
 ### Channels and stores the operator controls
 
-The operator can change the algorithm by configuration, by upgrading, or by
-moving the secret.
-
 | ID | Channel or store | Key exchange | Post-quantum |
 | --- | --- | --- | --- |
 | K-01 | SSH from A-06 to A-02, A-05, and A-09 | `mlkem768x25519-sha256` | Yes |
@@ -316,8 +313,7 @@ moving the secret.
 
 #### SSH (K-01, K-02)
 
-A-06's SSH client refuses a classical key exchange with any server. Show
-what a connection negotiates:
+A-06's SSH client refuses a classical key exchange with any server.
 
 ```bash
 ssh -v <host> true 2>&1 | grep 'kex: algorithm:'
@@ -325,11 +321,11 @@ ssh -v <host> true 2>&1 | grep 'kex: algorithm:'
 
 #### TrueNAS web interface (K-03, K-04)
 
-TrueNAS 25.10 ships OpenSSL 3.0, and ML-KEM needs 3.5, so K-03 stays
+TrueNAS 25.10 ships OpenSSL 3.0, and `X25519MLKEM768` needs 3.5, so K-03 is
 classical. Tailscale serve answers K-04 instead.
 
-Offer only the hybrid, from OpenSSL 3.5 or later. An endpoint without it
-fails with `handshake failure`.
+Check with OpenSSL 3.5 or later. An endpoint that lacks the hybrid fails with
+`handshake failure`.
 
 ```bash
 openssl s_client -brief -groups X25519MLKEM768 \
@@ -346,11 +342,12 @@ socat TCP-LISTEN:8443,reuseaddr,fork EXEC:'tailscale nc truenas 443'
 
 #### Cloudflare (K-05)
 
-No DNS record is proxied, so no traffic uses the zone's TLS settings yet.
+No DNS record is proxied, so no traffic uses the zone's TLS settings.
 Cloudflare prefers the hybrid to an origin that supports it, and falls back
 to a classical exchange otherwise.
 
-Both settings need to be on. The token needs Zone Settings Read.
+TLS 1.3 and automatic key exchange both need to be on. The token needs Zone
+Settings Read.
 
 ```bash
 for setting in tls_1_3 auto_origin_tls_kex; do
@@ -362,11 +359,10 @@ done
 #### `age` files (K-06)
 
 The repository is public, so its history exposes deleted files too.
-alunduil/alunduil-chezmoi#1437 and alunduil/alunduil-chezmoi#346 revoke the
-secrets and retire `age`.
+Tracked by alunduil/alunduil-chezmoi#346 and alunduil/alunduil-chezmoi#1437.
 
-List the files still tracked, then read one file's header. `-> X25519` marks
-a classical recipient.
+A file is classical if its header contains `-> X25519`. For `<path>`, use a
+path that the first command prints.
 
 ```bash
 gh api 'repos/alunduil/alunduil-chezmoi/git/trees/main?recursive=1' \
@@ -377,8 +373,7 @@ gh api repos/alunduil/alunduil-chezmoi/contents/<path> \
 
 ### Channels and stores a vendor controls
 
-The vendor picks the algorithm, so moving these to a post-quantum exchange is
-out of scope.
+Moving these to a post-quantum exchange is out of scope.
 
 | ID | Channel or store | Key exchange | Post-quantum |
 | --- | --- | --- | --- |
@@ -398,19 +393,18 @@ out of scope.
 
 - K-07: [both devices need
   v1.106](https://tailscale.com/docs/concepts/post-quantum-cryptography), or
-  the tunnel falls back to `X25519`. A-01 and A-06 run 1.106.6. The versions on
-  A-02 and A-05 are `Unverified`. Tailscale documents no command that shows
-  which handshake a tunnel used.
+  the tunnel falls back to `X25519`. A-01 and A-06 meet that. The versions on
+  A-02 and A-05 are `Unverified`. Tailscale documents no way to check a
+  tunnel's handshake.
 - K-14: SSH to A-09 is K-01.
 - K-15: A-07, A-08, A-10's API, A-11, D-02 to D-05, D-13, and D-14 accept the
   hybrid. What each client in the estate offers is `Unverified`.
-- K-18: [1Password's security
-  design](https://agilebits.github.io/security-design/secureItems.html)
-  names the algorithm.
-- K-19: at rest in Secret Manager and Cloud Storage, Google's [default
+- K-18: see [1Password's security
+  design](https://agilebits.github.io/security-design/secureItems.html).
+- K-19: Google's [default
   encryption](https://cloud.google.com/docs/security/encryption/default-encryption)
-  wraps AES-256 data keys with other keys it holds. Neither store sets a
-  customer-managed key. K-15 covers them in transit.
+  protects both at rest with AES-256 and keys that Google holds. K-15 covers
+  them in transit.
 
 ## Credentials
 
