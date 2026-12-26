@@ -131,6 +131,9 @@ Under working:
 - Gaps from penguin sleeping. It's a laptop.
 - The NanoPi-NEO3's `rclone-backup` Drive quota errors, until #671 retires
   that backup.
+- Zigbee devices that lose power to Home Assistant's holiday mode. Five or more
+  sockets publish `"state":"OFF"` through Zigbee2MQTT within 10 seconds, and
+  the devices go offline within 15 minutes.
 
 Adaptive Metrics aggregates labels away on `hass_*_info` and change-time
 series. A `<aggregated>` label is a known gap, not an empty result.
