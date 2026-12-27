@@ -54,7 +54,7 @@ jobs:
       id-token: write
     # A SHA-pinned reusable workflow can't be wrapped.
     # yamllint disable rule:line-length
-    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@edd8240c08d1432e0599c83fb416794f90767064 # main
+    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@0602c7b080c623c83f6333e55a7820f12fd0ac4e # main
     # yamllint enable rule:line-length
     with:
       hook-runner: prek
@@ -165,6 +165,9 @@ jobs:
         uses: ./.github/actions/mise
         with:
           install_args: python uv ansible-core just
+
+      - name: Install Ansible collections
+        run: ansible-galaxy collection install -r ansible/requirements.yml
 
       - name: Set up arm64 emulation
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
