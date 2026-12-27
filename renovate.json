@@ -71,7 +71,7 @@
       "rebaseWhen": "auto"
     },
     {
-      "description": "Renovate looks up a Git-sourced collection on GitHub by its whole URL, which finds nothing, so this cuts the URL to owner/repository",
+      "description": "Renovate's GitHub lookup needs owner/repository, but its ansible-galaxy manager passes the whole URL",
       "matchManagers": ["ansible-galaxy"],
       "matchDatasources": ["github-tags"],
       "overridePackageName": "{{{replace '^https://github.com/' '' packageName}}}"

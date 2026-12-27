@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: MIT
 ---
 collections:
-  # Git sources keep Ansible Galaxy outages from failing CI.
+  # GitHub sources let CI pass when Ansible Galaxy is down.
   - name: https://github.com/ansible-collections/community.docker
     type: git
     version: 5.4.2
-  # Listing community.docker's dependency stops ansible-galaxy resolving it
-  # from Galaxy.
+  # community.docker depends on this collection. Unlisted, it would come from
+  # Galaxy.
   - name: https://github.com/ansible-collections/community.library_inventory_filtering
     type: git
     version: 1.1.5
