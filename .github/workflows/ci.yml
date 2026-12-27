@@ -177,6 +177,9 @@ jobs:
           docker run --platform linux/arm64 --detach --name ansible-stand-in ansible-stand-in
           test "$(docker exec ansible-stand-in uname -m)" = aarch64
 
+      - name: Install the container connection plugin
+        run: ansible-galaxy collection install -r ansible/requirements.yml
+
       # Extra vars outrank inventory vars, so the real inventory's host
       # resolves to the container.
       - name: Run the playbook in check mode
