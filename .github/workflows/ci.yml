@@ -166,6 +166,9 @@ jobs:
         with:
           install_args: python uv ansible-core just
 
+      - name: Install Ansible collections
+        run: ansible-galaxy collection install -r ansible/requirements.yml
+
       - name: Set up arm64 emulation
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
         with:
@@ -176,9 +179,6 @@ jobs:
           docker build --platform linux/arm64 --tag ansible-stand-in ansible
           docker run --platform linux/arm64 --detach --name ansible-stand-in ansible-stand-in
           test "$(docker exec ansible-stand-in uname -m)" = aarch64
-
-      - name: Install the container connection plugin
-        run: ansible-galaxy collection install -r ansible/requirements.yml
 
       # Extra vars outrank inventory vars, so the real inventory's host
       # resolves to the container.
