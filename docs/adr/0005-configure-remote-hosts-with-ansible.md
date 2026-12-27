@@ -64,8 +64,9 @@ file. No operator accepts a host key by hand.
 The mise registry only offers `ansible-core` through `pypi:`, so this repo's pin
 departs from #579's preference for `core` and `aqua`.
 
-`ansible/requirements.yml` pins collections. Renovate tracks those pins and
-the tools in `mise.toml`.
+`ansible/requirements.yml` pins the collections that connect CI to its container.
+They come from GitHub, which CI already depends on. Renovate tracks those pins
+and the tools in `mise.toml`.
 
 ### Sensors
 
