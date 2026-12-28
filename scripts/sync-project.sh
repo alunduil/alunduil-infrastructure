@@ -96,6 +96,8 @@ classify() {
       else "Needs me"
       end;
     def issue_column: pr_column | if . == "Drafts" then "In progress" else . end;
+    def linked_pr_column($prs):
+      [.closedByPullRequestsReferences.nodes[]? | select(mine) | $prs[.url] // empty] | first;
     def assignees: [.assignees.nodes[]?.login];
     def assigned_column:
       if assignees | index($me) then "In progress"
@@ -120,8 +122,7 @@ classify() {
       elif blocked_until > $today then "Blocked"
       elif .__typename == "PullRequest" then pr_column
       elif .issueDependenciesSummary.blockedBy > 0 then "Blocked"
-      else assigned_column as $assigned
-        | [.closedByPullRequestsReferences.nodes[]? | select(mine) | $prs[.url] // empty] | first // $assigned
+      else linked_pr_column($prs) // assigned_column
       end;
     # Search spells bot logins "name[bot]"; GraphQL drops the suffix.
     # Filed by uses the search spelling.

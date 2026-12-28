@@ -39,6 +39,11 @@ linked_pr() {
     '{closedByPullRequestsReferences: {nodes: [{url: $url, author: {login: $author}}]}}'
 }
 
+# Issue content assigned to the given logins.
+assigned() {
+  jq -nc '{assignees: {nodes: ($ARGS.positional | map({login: .}))}}' --args "$@"
+}
+
 TODAY=2026-06-15
 
 # classify rows for the given item nodes, as login "me" owning repos under
@@ -133,24 +138,24 @@ column_of() {
 }
 
 @test "an issue assigned to me without my open PR is In progress" {
-  run column_of "$ISSUE" "$(issue '{"assignees": {"nodes": [{"login": "someone"}, {"login": "me"}]}}')"
+  run column_of "$ISSUE" "$(issue "$(assigned someone me)")"
   [[ $output == "In progress" ]]
 }
 
 @test "an issue assigned only to others is Waiting on others" {
-  run column_of "$ISSUE" "$(issue '{"assignees": {"nodes": [{"login": "Copilot"}]}}')"
+  run column_of "$ISSUE" "$(issue "$(assigned Copilot)")"
   [[ $output == "Waiting on others" ]]
 }
 
 @test "an issue moves with my open PR whoever it is assigned to" {
   run column_of "$ISSUE" \
-    "$(issue "$(linked_pr "" me | jq -c '. + {assignees: {nodes: [{login: "someone"}]}}')")" \
+    "$(issue "$(linked_pr "" me | jq -c --argjson a "$(assigned someone)" '. + $a')")" \
     "$(pr '{"author": {"login": "me"}, "isDraft": true}')"
   [[ $output == "In progress" ]]
 }
 
 @test "an assigned issue with an open blocker is Blocked" {
-  run column_of "$ISSUE" "$(issue '{"assignees": {"nodes": [{"login": "me"}]}, "issueDependenciesSummary": {"blockedBy": 1}}')"
+  run column_of "$ISSUE" "$(issue "$(assigned me | jq -c '. + {issueDependenciesSummary: {blockedBy: 1}}')")"
   [[ $output == Blocked ]]
 }
 
