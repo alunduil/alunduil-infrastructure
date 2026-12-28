@@ -132,6 +132,28 @@ column_of() {
   [[ $output == Backlog ]]
 }
 
+@test "an issue assigned to me without my open PR is In progress" {
+  run column_of "$ISSUE" "$(issue '{"assignees": {"nodes": [{"login": "someone"}, {"login": "me"}]}}')"
+  [[ $output == "In progress" ]]
+}
+
+@test "an issue assigned only to others is Waiting on others" {
+  run column_of "$ISSUE" "$(issue '{"assignees": {"nodes": [{"login": "Copilot"}]}}')"
+  [[ $output == "Waiting on others" ]]
+}
+
+@test "an issue moves with my open PR whoever it is assigned to" {
+  run column_of "$ISSUE" \
+    "$(issue "$(linked_pr "" me | jq -c '. + {assignees: {nodes: [{login: "someone"}]}}')")" \
+    "$(pr '{"author": {"login": "me"}, "isDraft": true}')"
+  [[ $output == "In progress" ]]
+}
+
+@test "an assigned issue with an open blocker is Blocked" {
+  run column_of "$ISSUE" "$(issue '{"assignees": {"nodes": [{"login": "me"}]}, "issueDependenciesSummary": {"blockedBy": 1}}')"
+  [[ $output == Blocked ]]
+}
+
 @test "my draft PR is in Drafts, even with failing CI" {
   [[ $(column_of "$PR" "$(pr '{"author": {"login": "me"}, "isDraft": true}')") == Drafts ]]
   [[ $(column_of "$PR" "$(pr '{"author": {"login": "me"}, "isDraft": true, "statusCheckRollup": {"state": "FAILURE"}}')") == Drafts ]]
