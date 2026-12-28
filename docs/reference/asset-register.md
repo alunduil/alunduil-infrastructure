@@ -329,12 +329,13 @@ Check with OpenSSL 3.5 or later. An endpoint that lacks the hybrid fails with
 
 ```bash
 openssl s_client -brief -groups X25519MLKEM768 \
-  -connect <host>:443 -servername <host> </dev/null
+  -connect <address>:<port> -servername <name> </dev/null
 ```
 
 A-06 has OpenSSL 3.0 and can't resolve tailnet names. There, forward the
 port, then connect to `localhost:8443` from a container that has OpenSSL 3.5
-and uses the host network:
+and uses the host network. Keep the full tailnet name as `<name>`, because
+Tailscale serve refuses `localhost`:
 
 ```bash
 socat TCP-LISTEN:8443,reuseaddr,fork EXEC:'tailscale nc truenas 443'
