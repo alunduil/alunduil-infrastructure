@@ -147,7 +147,7 @@ column_of() {
   [[ $output == "Waiting on others" ]]
 }
 
-@test "an issue moves with my open PR whoever it is assigned to" {
+@test "an issue follows my open PR, whoever is assigned" {
   run column_of "$ISSUE" \
     "$(issue "$(linked_pr "" me | jq -c --argjson a "$(assigned someone)" '. + $a')")" \
     "$(pr '{"author": {"login": "me"}, "isDraft": true}')"

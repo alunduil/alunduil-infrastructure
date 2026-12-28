@@ -74,8 +74,8 @@ STATUSES=("Blocked" "In progress" "Drafts" "Needs me" "Waiting on others" "Backl
 # returns. Dependencies block only issues:
 # GitHub has none on PRs. An issue's linked PR is looked up among the board's
 # PRs, so one missing from the board is ignored. Drafts holds PRs only.
-# Without a linked PR, an issue assigned to me is In progress, and one
-# assigned only to others, bots included, is Waiting on others.
+# An issue without my open PR goes by its assignees: In progress if I'm
+# one, Waiting on others if only others are, bots included, else Backlog.
 classify() {
   jq -r --arg me "$1" --argjson owned "$2" --arg today "${3:-$(date -u +%F)}" \
     --arg filed "${FILED_BY_FIELD_NAME}" --arg status "${STATUS_FIELD_NAME}" '
