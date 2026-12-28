@@ -288,19 +288,20 @@ installs from.
 
 ## Encrypted channels and secret stores
 
-The key exchange or key encapsulation that protects each channel and store,
-grouped by who picks it. An attacker who records classical `X25519` or RSA
-traffic today can decrypt it once a quantum computer breaks those
-algorithms. The hybrids `X25519MLKEM768`, `mlkem768x25519-sha256`, and
+Lists the key exchange or key encapsulation protecting each channel and
+store, grouped by who chooses it. `X25519` and RSA are classical: once a
+quantum computer can break them, an attacker can decrypt traffic recorded
+today. The hybrids `X25519MLKEM768`, `mlkem768x25519-sha256`, and
 `sntrup761x25519-sha512` resist that.
 
 Checked 2026-12-26. Signatures and certificates are out of scope, because
 breaking one later doesn't expose recorded traffic.
 
 These interfaces have no encryption of their own: E-06, E-11, E-12, and the
-E-07 web interface. From T-3, Tailscale (K-07) encrypts them.
+E-07 web interface. Tailscale (K-07) encrypts traffic that reaches them from
+T-3.
 
-### Channels and stores the operator controls
+### Operator-controlled channels and stores
 
 | ID | Channel or store | Key exchange | Post-quantum |
 | --- | --- | --- | --- |
@@ -332,8 +333,8 @@ openssl s_client -brief -groups X25519MLKEM768 \
   -connect <address>:<port> -servername <name> </dev/null
 ```
 
-A-06 has OpenSSL 3.0 and can't resolve tailnet names. There, forward the
-port, then connect to `localhost:8443` from a container that has OpenSSL 3.5
+A-06 has OpenSSL 3.0 and can't resolve tailnet names, so forward the port
+there, then connect to `localhost:8443` from a container that has OpenSSL 3.5
 and uses the host network. Keep the full tailnet name as `<name>`, because
 Tailscale serve refuses `localhost`:
 
@@ -344,11 +345,11 @@ socat TCP-LISTEN:8443,reuseaddr,fork EXEC:'tailscale nc truenas 443'
 #### Cloudflare (K-05)
 
 No DNS record is proxied, so no traffic uses the zone's TLS settings.
-Cloudflare prefers the hybrid to an origin that supports it, and falls back
-to a classical exchange otherwise.
+If an origin supports the hybrid, Cloudflare uses it. Otherwise, Cloudflare
+falls back to a classical exchange.
 
-TLS 1.3 and automatic key exchange both need to be on. The token needs Zone
-Settings Read.
+The hybrid needs `"value": "on"` for `tls_1_3` and `"enabled": true` for
+`auto_origin_tls_kex`. The token needs Zone Settings Read.
 
 ```bash
 for setting in tls_1_3 auto_origin_tls_kex; do
@@ -360,6 +361,7 @@ done
 #### `age` files (K-06)
 
 The repository is public, so its history exposes deleted files too.
+
 Tracked by alunduil/alunduil-chezmoi#346 and alunduil/alunduil-chezmoi#1437.
 
 A file is classical if its header contains `-> X25519`. For `<path>`, use a
@@ -372,9 +374,9 @@ gh api repos/alunduil/alunduil-chezmoi/contents/<path> \
   -H 'Accept: application/vnd.github.raw' | sed '1d;$d' | base64 -d | head -n 2
 ```
 
-### Channels and stores a vendor controls
+### Vendor-controlled channels and stores
 
-Moving these to a post-quantum exchange is out of scope.
+Only the vendor can move these to a post-quantum exchange.
 
 | ID | Channel or store | Key exchange | Post-quantum |
 | --- | --- | --- | --- |
@@ -404,8 +406,8 @@ Moving these to a post-quantum exchange is out of scope.
   design](https://agilebits.github.io/security-design/secureItems.html).
 - K-19: Google's [default
   encryption](https://cloud.google.com/docs/security/encryption/default-encryption)
-  protects both at rest with AES-256 and keys that Google holds. K-15 covers
-  them in transit.
+  protects both at rest with AES-256. Google holds the keys. K-15 covers both
+  in transit.
 
 ## Credentials
 
@@ -873,8 +875,9 @@ Google Cloud's other credentials.
 ## Maintenance
 
 Adding or removing an asset, entry point, dependency, encrypted channel,
-or credential updates this register in the same pull request, and the
-verification date at the top changes with it. A credential, or a change to
-who can obtain one, also updates
+or credential updates this register in the same pull request. For an
+encrypted channel, update the date in that section. For anything else, update
+the verification date at the top. A credential, or a change to who can obtain
+one, also updates
 [Credential reachability](../explanation/credential-reachability.md). IDs
 aren't reused.
