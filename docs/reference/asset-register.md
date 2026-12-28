@@ -288,9 +288,10 @@ installs from.
 
 ## Encrypted channels and secret stores
 
-The key exchange or key encapsulation protecting each channel and store, and
-who chooses it. `Yes` marks a hybrid of a classical and a post-quantum
-algorithm. Signatures and certificates are out of scope.
+Lists each channel and store with who chooses its key exchange or key
+encapsulation, and whether that's post-quantum. `Yes` marks a hybrid of a
+classical and a post-quantum algorithm. Signatures and certificates are out
+of scope.
 
 Verified 2026-12-26.
 
@@ -316,13 +317,13 @@ Verified 2026-12-26.
 | K-18 | 1Password vault keys | Vendor | RSA-OAEP | No |
 | K-19 | A-07's secrets and state bucket | Vendor | None, AES-256 | N/A |
 
-E-06, E-11, E-12, E-05's HTTP, and E-07's web interface have no encryption of
+E-05's HTTP, E-06, E-07's web interface, E-11, and E-12 have no encryption of
 their own. E-05's SMB and E-07's port 7638 are `Unverified`.
 
 - K-03: TrueNAS 25.10 ships OpenSSL 3.0, and the hybrid needs 3.5.
-- K-05: the origin side also needs an origin that supports the hybrid. No DNS
-  record is proxied, so no traffic uses either side.
-- K-06: the public Git history also holds deleted files. Tracked by
+- K-05: the origin side is post-quantum only to an origin that supports the
+  hybrid. No DNS record is proxied, so neither side carries traffic.
+- K-06: deleted files stay readable in the public Git history. Tracked by
   alunduil/alunduil-chezmoi#346 and alunduil/alunduil-chezmoi#1437.
 - K-07: needs [v1.106 on both
   devices](https://tailscale.com/docs/concepts/post-quantum-cryptography).
