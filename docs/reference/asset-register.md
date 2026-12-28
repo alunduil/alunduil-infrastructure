@@ -292,7 +292,7 @@ The key exchange or key encapsulation protecting each channel and store, and
 who chooses it. `Yes` marks a hybrid of a classical and a post-quantum
 algorithm. Signatures and certificates are out of scope.
 
-Checked 2026-12-26.
+Verified 2026-12-26.
 
 | ID | Channel or store | Chosen by | Key exchange | Post-quantum |
 | --- | --- | --- | --- | --- |
@@ -301,7 +301,7 @@ Checked 2026-12-26.
 | K-03 | E-05's web interface | Operator | `X25519` | No |
 | K-04 | E-09's web interface on A-01 | Operator | `X25519MLKEM768` | Yes |
 | K-05 | A-08's edge and origin | Operator | `X25519MLKEM768` | Yes |
-| K-06 | `alunduil-chezmoi` `age` files | Operator | `X25519` | No |
+| K-06 | `age` files in `alunduil/alunduil-chezmoi` | Operator | `X25519` | No |
 | K-07 | A-10's WireGuard | Vendor | ML-KEM-768, `X25519` | From v1.106 |
 | K-08 | A-10's coordination server | Vendor | `X25519` | No |
 | K-09 | E-01 | Vendor | `X25519` | No |
