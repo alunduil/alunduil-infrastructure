@@ -74,6 +74,8 @@ STATUSES=("Blocked" "In progress" "Drafts" "Needs me" "Waiting on others" "Backl
 # returns. Dependencies block only issues:
 # GitHub has none on PRs. An issue's linked PR is looked up among the board's
 # PRs, so one missing from the board is ignored. Drafts holds PRs only.
+# An issue without my open PR goes by its assignees: In progress if I'm
+# one, Waiting on others if only others are, bots included, else Backlog.
 classify() {
   jq -r --arg me "$1" --argjson owned "$2" --arg today "${3:-$(date -u +%F)}" \
     --arg filed "${FILED_BY_FIELD_NAME}" --arg status "${STATUS_FIELD_NAME}" '
@@ -94,6 +96,14 @@ classify() {
       else "Needs me"
       end;
     def issue_column: pr_column | if . == "Drafts" then "In progress" else . end;
+    def linked_pr_column($prs):
+      [.closedByPullRequestsReferences.nodes[]? | select(mine) | $prs[.url] // empty] | first;
+    def assignees: [.assignees.nodes[]?.login];
+    def assigned_column:
+      if assignees | index($me) then "In progress"
+      elif assignees | length > 0 then "Waiting on others"
+      else "Backlog"
+      end;
     # strptime accepts 2026-02-30 and 2026-6-1, but only a real YYYY-MM-DD
     # date formats back unchanged.
     def is_date: (. + "T00:00:00Z" | try (fromdateiso8601 | todate[:10]) catch null) == .;
@@ -112,7 +122,7 @@ classify() {
       elif blocked_until > $today then "Blocked"
       elif .__typename == "PullRequest" then pr_column
       elif .issueDependenciesSummary.blockedBy > 0 then "Blocked"
-      else [.closedByPullRequestsReferences.nodes[]? | select(mine) | $prs[.url] // empty] | first // "Backlog"
+      else linked_pr_column($prs) // assigned_column
       end;
     # Search spells bot logins "name[bot]"; GraphQL drops the suffix.
     # Filed by uses the search spelling.
@@ -194,6 +204,7 @@ BOARD_ITEMS_QUERY='
                 url state body author { __typename login }
                 repository { isArchived owner { login } }
                 issueDependenciesSummary { blockedBy }
+                assignees(first: 10) { nodes { login } }
                 closedByPullRequestsReferences(first: 5, includeClosedPrs: false) {
                   nodes { url author { login } }
                 }
