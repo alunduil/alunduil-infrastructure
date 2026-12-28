@@ -4,8 +4,9 @@
 # Asset register
 
 Lists the personal estate for threat modeling: zones, principals,
-trust boundaries, assets, entry points, external dependencies, and
-credentials. [Credential reachability](../explanation/credential-reachability.md)
+trust boundaries, assets, entry points, external dependencies,
+encrypted channels, secret stores, and credentials.
+[Credential reachability](../explanation/credential-reachability.md)
 follows what each credential leads to.
 
 Verified 2026-11-27.
@@ -284,6 +285,51 @@ vendor.
 
 `woodland-generators` ships through D-09's Release assets, which Foundry
 installs from.
+
+## Encrypted channels and secret stores
+
+Lists each channel and store with who chooses its key exchange or key
+encapsulation, and whether that's post-quantum. `Yes` marks a hybrid of a
+classical and a post-quantum algorithm. Signatures and certificates are out
+of scope.
+
+Verified 2026-12-26.
+
+| ID | Channel or store | Chosen by | Key exchange | Post-quantum |
+| --- | --- | --- | --- | --- |
+| K-01 | A-06 SSH: A-02, A-05, A-09 | Operator | `mlkem768x25519-sha256` | Yes |
+| K-02 | A-06 SSH: A-01 | Operator | `sntrup761x25519-sha512` | Yes |
+| K-03 | E-05's web interface | Operator | `X25519` | No |
+| K-04 | E-09's web interface on A-01 | Operator | `X25519MLKEM768` | Yes |
+| K-05 | A-08's edge and origin | Operator | `X25519MLKEM768` | Yes |
+| K-06 | `age` files in `alunduil/alunduil-chezmoi` | Operator | `X25519` | No |
+| K-07 | A-10's WireGuard | Vendor | ML-KEM-768, `X25519` | From v1.106 |
+| K-08 | A-10's coordination server | Vendor | `X25519` | No |
+| K-09 | E-01 | Vendor | `X25519` | No |
+| K-10 | E-02 | Vendor | `X25519MLKEM768` | Yes |
+| K-11 | E-03, through D-01 | Vendor | `Unverified` | `Unverified` |
+| K-12 | A-04's web interface | Vendor | RSA | No |
+| K-13 | E-08, through D-06 | Vendor | `Unverified` | `Unverified` |
+| K-14 | HTTPS to A-09 | Vendor | `X25519` | No |
+| K-15 | TLS to other vendors | Vendor | `X25519MLKEM768` | `Unverified` |
+| K-16 | HTTPS to D-12 | Vendor | ECDHE | No |
+| K-17 | 1Password, in transit | Vendor | `X25519MLKEM768` | Yes |
+| K-18 | 1Password vault keys | Vendor | RSA-OAEP | No |
+| K-19 | A-07's secrets and state bucket | Vendor | None, AES-256 | N/A |
+
+E-05's HTTP, E-06, E-07's web interface, E-11, and E-12 have no encryption of
+their own. E-05's SMB and E-07's port 7638 are `Unverified`.
+
+- K-03: TrueNAS 25.10 ships OpenSSL 3.0, and the hybrid needs 3.5.
+- K-05: the origin side is post-quantum only to an origin that supports the
+  hybrid. No DNS record is proxied, so neither side carries traffic.
+- K-06: deleted files stay readable in the public Git history. Tracked by
+  alunduil/alunduil-chezmoi#346 and alunduil/alunduil-chezmoi#1437.
+- K-07: needs [v1.106 on both
+  devices](https://tailscale.com/docs/concepts/post-quantum-cryptography).
+  A-01 and A-06 have it. A-02 and A-05 are `Unverified`.
+- K-15: A-07, A-08, A-10's API, A-11, D-02 to D-05, D-13, and D-14 accept the
+  hybrid. Client support is `Unverified`.
 
 ## Credentials
 
@@ -750,9 +796,10 @@ Google Cloud's other credentials.
 
 ## Maintenance
 
-Adding or removing an asset, entry point, dependency, or credential
-updates this register in the same pull request, and the verification
-date at the top changes with it. A credential, or a change to who can
-obtain one, also updates
+Adding or removing an asset, entry point, dependency, encrypted channel,
+secret store, or credential updates this register in the same pull request.
+For an encrypted channel or secret store, update the date in that section. For
+anything else, update the verification date at the top. A credential, or a
+change to who can obtain one, also updates
 [Credential reachability](../explanation/credential-reachability.md). IDs
 aren't reused.
