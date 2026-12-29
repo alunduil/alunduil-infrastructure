@@ -20,8 +20,7 @@ Out of scope:
 ## Diagram
 
 Solid lines are cables, and an unlabelled one is Ethernet. Dotted lines
-are radio links. BMC is A-01's
-baseboard management controller.
+are radio links. BMC is A-01's baseboard management controller.
 
 ```mermaid
 flowchart LR
@@ -29,8 +28,8 @@ flowchart LR
   o2(("O2"))
   nokia["Nokia G-2426G-A"]
   x50["Deco X50-5G"]
-  brostrend["BrosTrend switch"]
   xbox["Xbox Series X"]
+  brostrend["BrosTrend switch"]
   truenas["A-01 truenas"]
   bmc["A-01 BMC"]
   ha["A-02 homeassistant"]
@@ -43,8 +42,8 @@ flowchart LR
   gnetwork -- "Fibre" --- nokia
   nokia --- x50
   o2 -. "5G backup" .- x50
-  x50 --- brostrend
   x50 --- xbox
+  x50 --- brostrend
   brostrend --- truenas
   brostrend --- bmc
   brostrend --- ha
