@@ -807,6 +807,7 @@ Google Cloud's other credentials.
 - Source: `None`. Rotating it means creating a token under that user's
   **Security** profile tab, pasting it into the add-on's configuration,
   restarting the add-on, and deleting the old token
+- Tracked by: #1735
 
 ## Maintenance
 
