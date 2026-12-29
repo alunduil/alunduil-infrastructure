@@ -19,7 +19,7 @@ Out of scope:
 
 ## Diagram
 
-Solid lines are cables, and an unlabelled one is Ethernet. Dotted lines
+Solid lines are cables, and unlabelled cables are Ethernet. Dotted lines
 are radio links. BMC is A-01's baseboard management controller.
 
 ```mermaid
@@ -59,7 +59,7 @@ flowchart LR
 | Unit | Role |
 | --- | --- |
 | Deco X50-5G | Router; g.network primary, O2 5G backup |
-| Office Deco X50 | Cables the workstation |
+| Office Deco X50 | Connects the Chromebook's dock |
 | Bedroom Deco X50 | Wi-Fi only |
 
 ## Links
@@ -82,7 +82,7 @@ flowchart LR
 
 ## Paths across the backhaul
 
-Traffic between A-06 and anything beyond the Office Deco X50, the internet
-included, crosses the Wi-Fi 6 backhaul. Traffic among A-01, A-02, A-03,
-and the internet stays on cables, apart from the 5G backup when it carries
+A-06's traffic crosses the Wi-Fi 6 backhaul to reach anything past the
+Office Deco X50, including the internet. Traffic among A-01, A-02, A-03,
+and the internet uses only cables, unless the O2 5G backup is carrying
 the internet link.
