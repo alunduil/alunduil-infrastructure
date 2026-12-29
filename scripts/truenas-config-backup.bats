@@ -54,6 +54,20 @@ aged_file() {
   touch -d "${2}" "${DEST}/${1}"
 }
 
+# Holds an exclusive lock on the source database for $1 seconds in the
+# background, returning once the lock is held so the caller never runs
+# unopposed.
+hold_lock() {
+  local locked="${BATS_TEST_TMPDIR}/locked"
+
+  printf '.bail on\nBEGIN EXCLUSIVE;\n.shell touch %s\n.shell sleep %s\nCOMMIT;\n' "${locked}" "${1}" \
+    | sqlite3 "${SOURCE}/freenas-v1.db" &
+
+  until [[ -e "${locked}" ]]; do
+    sleep 0.1
+  done
+}
+
 # --- archive contents -----------------------------------------------------
 
 @test "archive carries the database and the seed" {
@@ -126,15 +140,7 @@ aged_file() {
 }
 
 @test "waits for a write lock held on the source database" {
-  local locked="${BATS_TEST_TMPDIR}/locked"
-
-  printf '.bail on\nBEGIN EXCLUSIVE;\n.shell touch %s\n.shell sleep 2\nCOMMIT;\n' "${locked}" \
-    | sqlite3 "${SOURCE}/freenas-v1.db" &
-
-  # Start the backup only once the lock is held, or it may run unopposed.
-  until [[ -e "${locked}" ]]; do
-    sleep 0.1
-  done
+  hold_lock 2
 
   run backup
   wait
