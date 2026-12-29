@@ -17,14 +17,9 @@ Out of scope:
 - Wi-Fi clients. Every Deco unit serves them.
 - Zones, trust, and exposure. The asset register holds those.
 
-An `Unverified` link is one no measurement or record confirmed at the
-verification date.
-
 ## Diagram
 
-Solid lines are cables. Dotted lines are radio links, except the
-Bedroom Deco's: both its medium and the unit it reaches are
-`Unverified`.
+Solid lines are cables. Dotted lines are radio links.
 
 ```mermaid
 flowchart LR
@@ -38,10 +33,10 @@ flowchart LR
   bmc["A-01 BMC"]
   ha["A-02 homeassistant"]
   slzb["A-03 slzb-mr4u"]
-  office["Office Deco"]
+  office["Office Deco X50"]
   dock["Dock"]
   chromebook["Chromebook, host of A-06"]
-  bedroom["Bedroom Deco"]
+  bedroom["Bedroom Deco X50"]
 
   gnetwork --- nokia
   nokia -- "Ethernet" --- x50
@@ -55,7 +50,7 @@ flowchart LR
   x50 -. "Wi-Fi 6 backhaul" .- office
   office -- "Ethernet" --- dock
   dock -- "Thunderbolt" --- chromebook
-  x50 -. "Unverified" .- bedroom
+  x50 -. "Wi-Fi 6 backhaul" .- bedroom
 ```
 
 ## Deco units
@@ -63,8 +58,8 @@ flowchart LR
 | Unit | Role | Reaches the Deco X50-5G by |
 | --- | --- | --- |
 | Deco X50-5G | Router; g.network primary, O2 5G backup | Not applicable |
-| Office Deco | Cables the workstation | Wi-Fi 6 backhaul |
-| Bedroom Deco | Wi-Fi only | `Unverified` |
+| Office Deco X50 | Cables the workstation | Wi-Fi 6 backhaul |
+| Bedroom Deco X50 | Wi-Fi only | Wi-Fi 6 backhaul |
 
 ## Cabled devices
 
@@ -77,12 +72,12 @@ flowchart LR
 | A-01's baseboard management controller (BMC) | BrosTrend switch | Ethernet |
 | A-02 `homeassistant` | BrosTrend switch | Ethernet |
 | A-03 `slzb-mr4u` | BrosTrend switch | Ethernet |
-| Dock | Office Deco | Ethernet |
+| Dock | Office Deco X50 | Ethernet |
 | Chromebook hosting A-06 `penguin` | Dock | Thunderbolt |
 
 ## Paths across the backhaul
 
-Traffic between A-06 and anything beyond the Office Deco, the internet
+Traffic between A-06 and anything beyond the Office Deco X50, the internet
 included, crosses the Wi-Fi 6 backhaul. Traffic among A-01, A-02, A-03,
 and the internet stays on cables, apart from the 5G backup when it carries
 the internet link.
