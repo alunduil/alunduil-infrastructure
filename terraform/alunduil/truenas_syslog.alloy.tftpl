@@ -6,6 +6,14 @@ loki.source.syslog "truenas" {
 		address  = "0.0.0.0:1514"
 		protocol = "tcp"
 		labels   = { job = "truenas" }
+
+		// The nightly 00:00 burst carries messages over the 8192-byte default.
+		// An oversized message makes alloy drop the connection.
+		max_message_length = 65536
+
+		// The default 120s closes the connection after quiet spells, and
+		// syslog-ng's next write can hit a broken pipe.
+		idle_timeout = "1h"
 	}
 	relabel_rules = loki.relabel.syslog.rules
 	forward_to    = [loki.process.audit.receiver]
