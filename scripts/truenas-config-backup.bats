@@ -109,12 +109,12 @@ aged_file() {
 
 @test "prune is scoped to the archive prefix" {
   aged_file 'other-config-2000-01-01-000000.tar' '100 days ago'
-  aged_file 'backup.sh' '100 days ago'
+  aged_file 'truenas-config-backup.sh' '100 days ago'
 
   backup
 
   [[ -e "${DEST}/other-config-2000-01-01-000000.tar" ]]
-  [[ -e "${DEST}/backup.sh" ]]
+  [[ -e "${DEST}/truenas-config-backup.sh" ]]
 }
 
 # --- failure modes --------------------------------------------------------
@@ -123,6 +123,24 @@ aged_file() {
   backup
 
   [[ -z "$(ls -A "${TMPDIR}")" ]]
+}
+
+@test "waits for a write lock held on the source database" {
+  local locked="${BATS_TEST_TMPDIR}/locked"
+
+  printf '.bail on\nBEGIN EXCLUSIVE;\n.shell touch %s\n.shell sleep 2\nCOMMIT;\n' "${locked}" \
+    | sqlite3 "${SOURCE}/freenas-v1.db" &
+
+  # Start the backup only once the lock is held, or it may run unopposed.
+  until [[ -e "${locked}" ]]; do
+    sleep 0.1
+  done
+
+  run backup
+  wait
+
+  [[ ${status} -eq 0 ]]
+  [[ -n "$(archive_path)" ]]
 }
 
 @test "a missing source database fails instead of archiving an empty one" {
