@@ -13,8 +13,7 @@ Verified 2026-12-29.
 
 Out of scope:
 
-- Models, rooms, and per-device addresses. Those live in the private
-  Notion inventory, as for the asset register.
+- Per-device addresses.
 - Wi-Fi clients. Every Deco unit serves them.
 - Zones, trust, and exposure. The asset register holds those.
 
@@ -24,59 +23,60 @@ verification date.
 ## Diagram
 
 Solid lines are cables. Dotted lines are radio links, except the
-second unit's: both its medium and the unit it reaches are `Unverified`.
+Bedroom Deco's: both its medium and the unit it reaches are
+`Unverified`.
 
 ```mermaid
 flowchart LR
   internet(("Internet"))
-  main["Main Deco unit"]
-  switch["Ethernet switch"]
-  console["Games console"]
+  x50["Deco X50-5G"]
+  brostrend["BrosTrend switch"]
+  xbox["Xbox Series X"]
   truenas["A-01 truenas"]
   bmc["A-01 BMC"]
   ha["A-02 homeassistant"]
   slzb["A-03 slzb-mr4u"]
-  sat1["Workstation Deco unit"]
-  dock["Docking station"]
+  office["Office Deco"]
+  dock["Dock"]
   chromebook["Chromebook, host of A-06"]
-  sat2["Second Deco unit"]
+  bedroom["Bedroom Deco"]
 
-  internet -.-|"5G"| main
-  main --- switch
-  main --- console
-  switch --- truenas
-  switch --- bmc
-  switch --- ha
-  switch --- slzb
-  main -.-|"Wi-Fi 6 backhaul"| sat1
-  sat1 ---|"Ethernet"| dock
-  dock ---|"Thunderbolt"| chromebook
-  main -.-|"Unverified"| sat2
+  internet -. "5G" .- x50
+  x50 --- brostrend
+  x50 --- xbox
+  brostrend --- truenas
+  brostrend --- bmc
+  brostrend --- ha
+  brostrend --- slzb
+  x50 -. "Wi-Fi 6 backhaul" .- office
+  office -- "Ethernet" --- dock
+  dock -- "Thunderbolt" --- chromebook
+  x50 -. "Unverified" .- bedroom
 ```
 
-## Units
+## Deco units
 
-| Unit | Role | Reaches the main unit by |
+| Unit | Role | Reaches the Deco X50-5G by |
 | --- | --- | --- |
-| Main Deco unit | Router, and the only internet link (5G) | Not applicable |
-| Workstation Deco unit | Cables the workstation | Wi-Fi 6 backhaul |
-| Second Deco unit | Wi-Fi only | `Unverified` |
+| Deco X50-5G | Router, and the only internet link (5G) | Not applicable |
+| Office Deco | Cables the workstation | Wi-Fi 6 backhaul |
+| Bedroom Deco | Wi-Fi only | `Unverified` |
 
 ## Cabled devices
 
 | Device | Cabled to | Cable |
 | --- | --- | --- |
-| Ethernet switch | Main Deco unit | Ethernet |
-| Games console | Main Deco unit | Ethernet |
-| A-01 `truenas` | Ethernet switch | Ethernet |
-| A-01's baseboard management controller (BMC) | Ethernet switch | Ethernet |
-| A-02 `homeassistant` | Ethernet switch | Ethernet |
-| A-03 `slzb-mr4u` | Ethernet switch | Ethernet |
-| Docking station | Workstation Deco unit | Ethernet |
-| Chromebook hosting A-06 `penguin` | Docking station | Thunderbolt |
+| BrosTrend switch | Deco X50-5G | Ethernet |
+| Xbox Series X | Deco X50-5G | Ethernet |
+| A-01 `truenas` | BrosTrend switch | Ethernet |
+| A-01's baseboard management controller (BMC) | BrosTrend switch | Ethernet |
+| A-02 `homeassistant` | BrosTrend switch | Ethernet |
+| A-03 `slzb-mr4u` | BrosTrend switch | Ethernet |
+| Dock | Office Deco | Ethernet |
+| Chromebook hosting A-06 `penguin` | Dock | Thunderbolt |
 
 ## Paths across the backhaul
 
-Traffic between A-06 and anything beyond the workstation Deco unit,
-the internet included, crosses the Wi-Fi 6 backhaul. Traffic among
-A-01, A-02, A-03, and the internet stays on cables and the 5G link.
+Traffic between A-06 and anything beyond the Office Deco, the internet
+included, crosses the Wi-Fi 6 backhaul. Traffic among A-01, A-02, A-03,
+and the internet stays on cables and the 5G link.

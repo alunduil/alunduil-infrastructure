@@ -61,6 +61,7 @@ Proxmox
 Proxmox's
 Podman
 Rockchip
+Xbox
 
 # Tooling
 Ansible
