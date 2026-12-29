@@ -804,9 +804,7 @@ Google Cloud's other credentials.
   `prometheus.scrape "home_assistant"` block sends to `/api/prometheus`
 - Grants: P-1 on A-02
 - Created by: Operator
-- Source: `None`. Rotating it means creating a token under that user's
-  **Security** profile tab, pasting it into the add-on's configuration,
-  restarting the add-on, and deleting the old token
+- Source: [`rotate-home-assistant-scrape-token.md`](../how-to/rotate-home-assistant-scrape-token.md)
 - Tracked by: #1735
 
 ## Maintenance
