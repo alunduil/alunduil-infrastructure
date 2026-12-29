@@ -8,14 +8,16 @@ loki.source.syslog "truenas" {
 		labels   = { job = "truenas" }
 
 		// Some TrueNAS syslog messages exceed the 8192-byte default. The
-		// largest seen was about 13 KB. An oversized message makes alloy
-		// drop the connection.
+		// largest seen was about 13 KB, so 65536 allows about five times that.
+		// An oversized message makes alloy drop the connection.
 		max_message_length = 65536
 
 		// By default alloy closes a connection after 120s without a message.
 		// A write from TrueNAS's syslog-ng that races the close fails with a
-		// broken pipe and can lose that write. Both ends run on the NAS, so
-		// an idle connection held for an hour costs one socket.
+		// broken pipe, and syslog-ng loses at most that write. TrueNAS sends
+		// hundreds of messages an hour, so a one-hour timeout keeps the
+		// connection open. syslog-ng is the only sender, so the longer
+		// timeout holds at most one idle socket.
 		idle_timeout = "1h"
 	}
 	relabel_rules = loki.relabel.syslog.rules
