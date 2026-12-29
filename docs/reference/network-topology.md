@@ -5,8 +5,7 @@
 
 Physical links of the home network (T-2): which Deco unit carries the
 internet link, how the units reach each other, and what each device is
-cabled to. Use it to work out which links a latency or loss problem can
-sit on. IDs come from the [asset register](asset-register.md).
+cabled to. IDs come from the [asset register](asset-register.md).
 
 Verified 2026-12-29.
 
@@ -24,7 +23,8 @@ verification date.
 
 ## Diagram
 
-Solid lines are cables. Dotted lines are radio links.
+Solid lines are cables. Dotted lines are radio links, except the
+second unit's: both its medium and the unit it reaches are `Unverified`.
 
 ```mermaid
 flowchart LR
@@ -77,6 +77,6 @@ flowchart LR
 
 ## Paths across the backhaul
 
-Traffic between A-06 and any other device, the internet included,
-crosses the Wi-Fi 6 backhaul. Traffic among A-01, A-02, A-03, and the
-internet stays on cables and the 5G link.
+Traffic between A-06 and anything beyond the workstation Deco unit,
+the internet included, crosses the Wi-Fi 6 backhaul. Traffic among
+A-01, A-02, A-03, and the internet stays on cables and the 5G link.
