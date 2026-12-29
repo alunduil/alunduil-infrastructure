@@ -9,7 +9,7 @@ encrypted channels, secret stores, and credentials.
 [Credential reachability](../explanation/credential-reachability.md)
 follows what each credential leads to.
 
-Verified 2026-11-27.
+Verified 2026-12-29.
 
 ## Scope
 
@@ -794,6 +794,19 @@ Google Cloud's other credentials.
 - Grants: P-4
 - Created by: Terraform
 - Source: `terraform/bootstrap/grafana_alloy_push.tf`
+
+### C-44: `alloy-prometheus-scrape`
+
+- Kind: Home Assistant long-lived access token, valid for 10 years
+- Scope: acts as the operator's Home Assistant user, an administrator, so it
+  can do anything on A-02 that user can
+- Consumer: the alloy add-on on A-02, as the `bearer_token` its
+  `prometheus.scrape "home_assistant"` block sends to `/api/prometheus`
+- Grants: P-1 on A-02
+- Created by: Operator
+- Source: `None`. Rotating it means creating a token under that user's
+  **Security** profile tab, pasting it into the add-on's configuration,
+  restarting the add-on, and deleting the old token
 
 ## Maintenance
 
