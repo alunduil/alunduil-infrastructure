@@ -12,8 +12,8 @@ ARCHIVE_PREFIX="truenas-config-"
 DATABASE="freenas-v1.db"
 SEED="pwenc_secret"
 
-# Without a busy timeout, a write lock held by middleware fails the copy at
-# once with SQLITE_BUSY (exit 5) and the Cloud Sync task skips its upload.
+# Middleware holds brief write locks on the database. Without a busy timeout,
+# sqlite3 exits 5 (SQLITE_BUSY) and Cloud Sync skips the upload.
 BUSY_TIMEOUT_MS=30000
 
 LIVE_DATABASE="${DATA_DIRECTORY}/${DATABASE}"

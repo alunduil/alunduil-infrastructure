@@ -54,9 +54,8 @@ aged_file() {
   touch -d "${2}" "${DEST}/${1}"
 }
 
-# Holds an exclusive lock on the source database for $1 seconds in the
-# background, returning once the lock is held so the caller never runs
-# unopposed.
+# Returns once the lock is held, so the backup that follows finds the
+# database locked.
 hold_lock() {
   local locked="${BATS_TEST_TMPDIR}/locked"
 
