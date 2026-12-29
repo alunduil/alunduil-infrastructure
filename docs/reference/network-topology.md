@@ -25,7 +25,7 @@ Solid lines are cables. Dotted lines are radio links.
 flowchart LR
   gnetwork(("g.network"))
   o2(("O2"))
-  nokia["Nokia modem"]
+  nokia["Nokia G-2426G-A"]
   x50["Deco X50-5G"]
   brostrend["BrosTrend switch"]
   xbox["Xbox Series X"]
@@ -65,7 +65,7 @@ flowchart LR
 
 | Device | Cabled to | Cable |
 | --- | --- | --- |
-| Nokia modem | Deco X50-5G | Ethernet |
+| Nokia G-2426G-A | Deco X50-5G | Ethernet |
 | BrosTrend switch | Deco X50-5G | Ethernet |
 | Xbox Series X | Deco X50-5G | Ethernet |
 | A-01 `truenas` | BrosTrend switch | Ethernet |
