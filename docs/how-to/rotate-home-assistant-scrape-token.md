@@ -3,7 +3,7 @@
 
 # Rotate Home Assistant's scrape token
 
-Replaces C-44, the token alloy on A-02 uses to scrape Home Assistant's metrics.
+Replaces C-45, the token alloy on A-02 uses to scrape Home Assistant's metrics.
 
 You need the Home Assistant login of the user that owns the token, and `gcx`
 configured for the stack.
@@ -15,7 +15,7 @@ working until you delete the old one in step 6.
    **Long-lived access tokens**, create a token with a new name and copy its
    value.
 
-2. Rename C-44's heading in the
+2. Rename C-45's heading in the
    [asset register](../reference/asset-register.md) to the new name.
 
 3. Open **Settings → Add-ons → Grafana Alloy → Configuration → ⋮ → Edit in
