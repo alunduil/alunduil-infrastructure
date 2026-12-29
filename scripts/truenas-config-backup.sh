@@ -12,6 +12,10 @@ ARCHIVE_PREFIX="truenas-config-"
 DATABASE="freenas-v1.db"
 SEED="pwenc_secret"
 
+# Middleware holds brief write locks on the database. Without a busy timeout,
+# sqlite3 exits 5 (SQLITE_BUSY) and Cloud Sync skips the upload.
+BUSY_TIMEOUT_MS=30000
+
 LIVE_DATABASE="${DATA_DIRECTORY}/${DATABASE}"
 
 STAGING=$(mktemp -d)
@@ -30,7 +34,7 @@ snapshot_database() {
   # valid-looking backup of nothing.
   [[ -f "${LIVE_DATABASE}" ]]
 
-  sqlite3 "${LIVE_DATABASE}" "VACUUM INTO '${STAGING}/${DATABASE}'"
+  sqlite3 -cmd ".timeout ${BUSY_TIMEOUT_MS}" "${LIVE_DATABASE}" "VACUUM INTO '${STAGING}/${DATABASE}'"
 }
 
 # Tarred from the source directory rather than copied, so the seed that

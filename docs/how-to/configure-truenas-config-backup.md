@@ -13,11 +13,10 @@ schedule.
 
 ## Deploy the pre-script
 
-```sh
-target=/mnt/volume-7e99f60b-f655-4fd1-b03a-099d965d2e30/config-backups/backup.sh
-scp scripts/truenas-config-backup.sh "truenas:${target}"
-ssh truenas chmod +x "${target}"
-```
+Run `just truenas`. It uploads `scripts/truenas-config-backup.sh` into the
+`config-backups` dataset, and uploads it again whenever the script changes.
+[Apply Terraform to TrueNAS](apply-terraform-to-truenas.md) covers the
+recipe's prerequisites.
 
 ## Create a Cloud Sync task
 
@@ -30,7 +29,7 @@ Under **Data Protection → Cloud Sync Tasks**, add a task with these settings:
   TrueNAS box.
 - **Directory/Files**:
   `/mnt/volume-7e99f60b-f655-4fd1-b03a-099d965d2e30/config-backups`.
-- **Schedule**: daily at 03:00, after the 02:00 takeout pull so the two
+- **Schedule**: daily at 00:00, ahead of the 02:00 takeout pull so the two
   transfers don't contend for the box's two cores.
 - **Pre-Script**:
-  `/mnt/volume-7e99f60b-f655-4fd1-b03a-099d965d2e30/config-backups/backup.sh`.
+  `/mnt/volume-7e99f60b-f655-4fd1-b03a-099d965d2e30/config-backups/truenas-config-backup.sh`.
