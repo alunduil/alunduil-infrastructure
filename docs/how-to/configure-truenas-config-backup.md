@@ -13,11 +13,10 @@ schedule.
 
 ## Deploy the pre-script
 
-```sh
-target=/mnt/volume-7e99f60b-f655-4fd1-b03a-099d965d2e30/config-backups/truenas-config-backup.sh
-scp scripts/truenas-config-backup.sh "truenas:${target}"
-ssh truenas chmod +x "${target}"
-```
+Run `just truenas`. It uploads `scripts/truenas-config-backup.sh` into the
+`config-backups` dataset, and uploads it again whenever the script changes.
+[Apply Terraform to TrueNAS](apply-terraform-to-truenas.md) covers the
+recipe's prerequisites.
 
 ## Create a Cloud Sync task
 

@@ -1,20 +1,29 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
 
-# Each file lands in an app's ix volume. The volume exists only after the app's
-# update creates it, so each target references its app to upload after that
-# update.
+# An app's file lands in its ix volume. The volume exists only after the app's
+# update creates it, so each such target references its app to upload after
+# that update.
 locals {
   truenas_files = {
     tailscale_serve = {
       content = file("${path.module}/tailscale/${local.tailscale_serve_file}")
+      mode    = "0644"
       target  = "/mnt/.ix-apps/app_mounts/${truenas_app.tailscale.name}/${local.tailscale_config_volume}/${local.tailscale_serve_file}"
     }
 
     # alloy crash-loops until this lands, and reads it only at start.
     alloy_config = {
       content = local.alloy_config
+      mode    = "0644"
       target  = "/mnt/.ix-apps/app_mounts/${truenas_app.alloy.name}/${local.alloy_config_volume}/${local.alloy_config_file}"
+    }
+
+    # Cloud Sync task 18 runs this as its pre-script.
+    config_backup_script = {
+      content = file("${path.module}/../../scripts/truenas-config-backup.sh")
+      mode    = "0755"
+      target  = "/mnt/volume-7e99f60b-f655-4fd1-b03a-099d965d2e30/config-backups/truenas-config-backup.sh"
     }
   }
 }
@@ -44,7 +53,7 @@ resource "terraform_data" "file" {
     interpreter = ["bash", "-c"]
     environment = {
       CONTENT = each.value.content
-      MODE    = parseint("0644", 8)
+      MODE    = parseint(each.value.mode, 8)
       TARGET  = each.value.target
       URL     = "https://${local.truenas_host}/_upload"
     }
