@@ -13,13 +13,13 @@ loki.source.syslog "truenas" {
 		// that.
 		max_message_length = 65536
 
-		// By default Alloy closes a connection after 120s without a message,
-		// and TrueNAS can go longer than that. A write from TrueNAS's
-		// syslog-ng that races the close fails with a broken pipe. syslog-ng
-		// loses at most that write. In 30 days of logs no hour passed without
-		// a message, so a one-hour timeout should keep the connection open.
-		// syslog-ng is the only sender, so the longer timeout costs Alloy at
-		// most one idle connection.
+		// By default Alloy closes a connection after 120s without a message.
+		// TrueNAS sometimes sends no message for more than 120s. A write from
+		// TrueNAS's syslog-ng that races the close fails with a broken pipe.
+		// syslog-ng loses at most that write. In 30 days of logs, the longest
+		// gap between messages was under 15 minutes, so a one-hour timeout
+		// should keep the connection open. syslog-ng is the only sender, so
+		// the longer timeout costs Alloy at most one idle connection.
 		idle_timeout = "1h"
 	}
 	relabel_rules = loki.relabel.syslog.rules
