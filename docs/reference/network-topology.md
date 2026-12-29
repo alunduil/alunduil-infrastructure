@@ -19,7 +19,8 @@ Out of scope:
 
 ## Diagram
 
-Solid lines are cables. Dotted lines are radio links. BMC is A-01's
+Solid lines are cables, and an unlabelled one is Ethernet. Dotted lines
+are radio links. BMC is A-01's
 baseboard management controller.
 
 ```mermaid
@@ -39,8 +40,8 @@ flowchart LR
   chromebook["Chromebook, host of A-06"]
   bedroom["Bedroom Deco X50"]
 
-  gnetwork --- nokia
-  nokia -- "Ethernet" --- x50
+  gnetwork -- "Fibre" --- nokia
+  nokia --- x50
   o2 -. "5G backup" .- x50
   x50 --- brostrend
   x50 --- xbox
@@ -49,7 +50,7 @@ flowchart LR
   brostrend --- ha
   brostrend --- slzb
   x50 -. "Wi-Fi 6 backhaul" .- office
-  office -- "Ethernet" --- dock
+  office --- dock
   dock -- "Thunderbolt" --- chromebook
   x50 -. "Wi-Fi 6 backhaul" .- bedroom
 ```
