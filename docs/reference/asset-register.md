@@ -283,7 +283,7 @@ vendor.
 | D-12 | Hackage | Haskell packages, which can't be recalled |
 | D-13 | PyPI | `zfs-replicate` distributions |
 | D-14 | Gmail | A-05's unattended-upgrade reports, relayed with C-38 |
-| D-15 | Nick's media server | A-01's nightly rsync pull, signed in with C-44 |
+| D-15 | Nick's media server | A-01's SSH sign-ins with C-44 |
 
 `woodland-generators` ships through D-09's Release assets, which Foundry
 installs from.
