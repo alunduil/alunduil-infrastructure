@@ -798,10 +798,9 @@ Google Cloud's other credentials.
 ### C-44: `alloy-prometheus-scrape`
 
 - Kind: Home Assistant long-lived access token, valid for 10 years
-- Scope: acts as the operator's Home Assistant user, an administrator, so it
-  can do anything on A-02 that user can
-- Consumer: the alloy add-on on A-02, as the `bearer_token` its
-  `prometheus.scrape "home_assistant"` block sends to `/api/prometheus`
+- Scope: everything the operator's Home Assistant user can do, which is
+  administer A-02
+- Consumer: the alloy add-on on A-02, to scrape Home Assistant's metrics
 - Grants: P-1 on A-02
 - Created by: Operator
 - Source: [`rotate-home-assistant-scrape-token.md`](../how-to/rotate-home-assistant-scrape-token.md)
