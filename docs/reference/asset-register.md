@@ -806,6 +806,17 @@ Google Cloud's other credentials.
 - Created by: Operator
 - Source: None
 
+### C-45: `alloy-prometheus-scrape`
+
+- Kind: Home Assistant long-lived access token, valid for 10 years
+- Scope: everything the operator's Home Assistant user can do, which is
+  administer A-02
+- Consumer: the alloy add-on on A-02, to scrape Home Assistant's metrics
+- Grants: P-1 on A-02
+- Created by: Operator
+- Source: [`rotate-home-assistant-scrape-token.md`](../how-to/rotate-home-assistant-scrape-token.md)
+- Tracked by: #1735
+
 ## Maintenance
 
 Adding or removing an asset, entry point, dependency, encrypted channel,
