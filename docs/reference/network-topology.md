@@ -34,7 +34,7 @@ flowchart LR
   ha["A-02 homeassistant"]
   slzb["A-03 slzb-mr4u"]
   office["Office Deco X50"]
-  dock["Dock"]
+  dock["UGREEN Revodok Max"]
   chromebook["Chromebook, host of A-06"]
   bedroom["Bedroom Deco X50"]
 
@@ -72,8 +72,8 @@ flowchart LR
 | A-01's baseboard management controller (BMC) | BrosTrend switch | Ethernet |
 | A-02 `homeassistant` | BrosTrend switch | Ethernet |
 | A-03 `slzb-mr4u` | BrosTrend switch | Ethernet |
-| Dock | Office Deco X50 | Ethernet |
-| Chromebook hosting A-06 `penguin` | Dock | Thunderbolt |
+| UGREEN Revodok Max | Office Deco X50 | Ethernet |
+| Chromebook hosting A-06 `penguin` | UGREEN Revodok Max | Thunderbolt |
 
 ## Paths across the backhaul
 

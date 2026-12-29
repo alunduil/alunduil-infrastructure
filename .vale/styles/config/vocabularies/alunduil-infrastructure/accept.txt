@@ -60,6 +60,7 @@ Secret Manager
 Proxmox
 Proxmox's
 Podman
+Revodok
 Rockchip
 Xbox
 
