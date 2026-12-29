@@ -89,6 +89,7 @@ Nygard's
 (?i)agentic
 (?i)APIs
 (?i)automerg(e|ed|es|ing)
+(?i)backhaul
 (?i)config
 (?i)deployer
 (?i)devcontainer

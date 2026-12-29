@@ -82,6 +82,8 @@ Reference:
   definitions against GitHub data
 - [Dependency update metrics](docs/reference/dependency-update-metrics.md): how
   long Renovate PRs take to merge
+- [Network topology](docs/reference/network-topology.md): which cable or
+  radio link each home device and Deco unit sits on
 - [Telemetry labels](docs/reference/telemetry-labels.md): the labels that every
   Fleet Management pipeline must set
 
