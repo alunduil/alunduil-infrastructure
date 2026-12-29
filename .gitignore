@@ -6,6 +6,7 @@
 !*example*.json
 !renovate.json
 !.devcontainer/devcontainer.json
+!.claude/settings.json
 !github/projects/*.json
 !grafana/**/*.json
 !terraform/truenas/tailscale/serve.json
