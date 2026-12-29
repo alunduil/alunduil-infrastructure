@@ -60,7 +60,9 @@ Secret Manager
 Proxmox
 Proxmox's
 Podman
+Revodok
 Rockchip
+Xbox
 
 # Tooling
 Ansible
@@ -89,6 +91,7 @@ Nygard's
 (?i)agentic
 (?i)APIs
 (?i)automerg(e|ed|es|ing)
+(?i)backhaul
 (?i)config
 (?i)deployer
 (?i)devcontainer

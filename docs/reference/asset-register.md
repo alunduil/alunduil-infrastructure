@@ -149,7 +149,8 @@ principals that read or change an asset through Terraform.
 - Description: router, Wi-Fi mesh, Domain Name System (DNS) relay, and
   Dynamic Host Configuration Protocol (DHCP). Three units. Owns the DHCP
   reservations that T-2 hostnames follow, and the app that holds them is
-  the only place they exist. Translates addresses between T-1 and T-2
+  the only place they exist. Translates addresses between T-1 and T-2.
+  [Network topology](network-topology.md) shows its physical links
 - Exposed to: T-1, via E-08. Its management interface also answers 80
   and 443 on the WAN address from inside the network. Whether it
   answers from outside is `Unverified`
