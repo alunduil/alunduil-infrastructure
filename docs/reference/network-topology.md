@@ -4,7 +4,7 @@
 # Network topology
 
 Physical links of the home network (T-2): which Deco unit carries the
-internet link, how the units reach each other, and what each device is
+internet links, how the units reach each other, and what each device is
 cabled to. IDs come from the [asset register](asset-register.md).
 
 Verified 2026-12-29.
@@ -28,7 +28,9 @@ Bedroom Deco's: both its medium and the unit it reaches are
 
 ```mermaid
 flowchart LR
-  internet(("Internet"))
+  gnetwork(("g.network"))
+  o2(("O2"))
+  nokia["Nokia modem"]
   x50["Deco X50-5G"]
   brostrend["BrosTrend switch"]
   xbox["Xbox Series X"]
@@ -41,7 +43,9 @@ flowchart LR
   chromebook["Chromebook, host of A-06"]
   bedroom["Bedroom Deco"]
 
-  internet -. "5G" .- x50
+  gnetwork --- nokia
+  nokia -- "Ethernet" --- x50
+  o2 -. "5G backup" .- x50
   x50 --- brostrend
   x50 --- xbox
   brostrend --- truenas
@@ -58,7 +62,7 @@ flowchart LR
 
 | Unit | Role | Reaches the Deco X50-5G by |
 | --- | --- | --- |
-| Deco X50-5G | Router, and the only internet link (5G) | Not applicable |
+| Deco X50-5G | Router; g.network primary, O2 5G backup | Not applicable |
 | Office Deco | Cables the workstation | Wi-Fi 6 backhaul |
 | Bedroom Deco | Wi-Fi only | `Unverified` |
 
@@ -66,6 +70,7 @@ flowchart LR
 
 | Device | Cabled to | Cable |
 | --- | --- | --- |
+| Nokia modem | Deco X50-5G | Ethernet |
 | BrosTrend switch | Deco X50-5G | Ethernet |
 | Xbox Series X | Deco X50-5G | Ethernet |
 | A-01 `truenas` | BrosTrend switch | Ethernet |
@@ -79,4 +84,5 @@ flowchart LR
 
 Traffic between A-06 and anything beyond the Office Deco, the internet
 included, crosses the Wi-Fi 6 backhaul. Traffic among A-01, A-02, A-03,
-and the internet stays on cables and the 5G link.
+and the internet stays on cables, apart from the 5G backup when it carries
+the internet link.
