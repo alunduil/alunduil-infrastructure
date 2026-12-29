@@ -56,25 +56,29 @@ flowchart LR
 
 ## Deco units
 
-| Unit | Role | Reaches the Deco X50-5G by |
-| --- | --- | --- |
-| Deco X50-5G | Router; g.network primary, O2 5G backup | Not applicable |
-| Office Deco X50 | Cables the workstation | Wi-Fi 6 backhaul |
-| Bedroom Deco X50 | Wi-Fi only | Wi-Fi 6 backhaul |
+| Unit | Role |
+| --- | --- |
+| Deco X50-5G | Router; g.network primary, O2 5G backup |
+| Office Deco X50 | Cables the workstation |
+| Bedroom Deco X50 | Wi-Fi only |
 
-## Cabled devices
+## Links
 
-| Device | Cabled to | Cable |
+| From | To | Medium |
 | --- | --- | --- |
+| g.network | Nokia G-2426G-A | Fibre |
 | Nokia G-2426G-A | Deco X50-5G | Ethernet |
-| BrosTrend switch | Deco X50-5G | Ethernet |
-| Xbox Series X | Deco X50-5G | Ethernet |
-| A-01 `truenas` | BrosTrend switch | Ethernet |
-| A-01 BMC | BrosTrend switch | Ethernet |
-| A-02 `homeassistant` | BrosTrend switch | Ethernet |
-| A-03 `slzb-mr4u` | BrosTrend switch | Ethernet |
-| UGREEN Revodok Max | Office Deco X50 | Ethernet |
-| Chromebook, host of A-06 | UGREEN Revodok Max | Thunderbolt |
+| O2 | Deco X50-5G | 5G backup |
+| Deco X50-5G | Xbox Series X | Ethernet |
+| Deco X50-5G | BrosTrend switch | Ethernet |
+| BrosTrend switch | A-01 `truenas` | Ethernet |
+| BrosTrend switch | A-01 BMC | Ethernet |
+| BrosTrend switch | A-02 `homeassistant` | Ethernet |
+| BrosTrend switch | A-03 `slzb-mr4u` | Ethernet |
+| Deco X50-5G | Office Deco X50 | Wi-Fi 6 backhaul |
+| Office Deco X50 | UGREEN Revodok Max | Ethernet |
+| UGREEN Revodok Max | Chromebook, host of A-06 | Thunderbolt |
+| Deco X50-5G | Bedroom Deco X50 | Wi-Fi 6 backhaul |
 
 ## Paths across the backhaul
 
