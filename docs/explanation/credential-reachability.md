@@ -60,6 +60,7 @@ The graphs leave out what connects to nothing:
   C-36, C-37, and C-43 have no edge apart from P-1 and the host that consumes
   them.
 - C-34, C-39, C-40, and C-41 have no edge because nothing reads them.
+- C-44 signs in to D-15 and reaches nothing else in the estate.
 - C-38 has no mapped edge, but it signs in to the whole Google account that
   receives A-05's mail. What that account's mail can reset is `Unverified`.
 - C-33 and the Codecov App (P-9) lead nowhere further, though any P-7 on a

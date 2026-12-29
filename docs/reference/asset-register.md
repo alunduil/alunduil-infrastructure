@@ -9,7 +9,7 @@ encrypted channels, secret stores, and credentials.
 [Credential reachability](../explanation/credential-reachability.md)
 follows what each credential leads to.
 
-Verified 2026-11-27.
+Verified 2026-12-29.
 
 ## Scope
 
@@ -283,6 +283,7 @@ vendor.
 | D-12 | Hackage | Haskell packages, which can't be recalled |
 | D-13 | PyPI | `zfs-replicate` distributions |
 | D-14 | Gmail | A-05's unattended-upgrade reports, relayed with C-38 |
+| D-15 | Nick's media server | A-01's nightly rsync pull, signed in with C-44 |
 
 `woodland-generators` ships through D-09's Release assets, which Foundry
 installs from.
@@ -294,7 +295,7 @@ encapsulation, and whether that's post-quantum. `Yes` marks a hybrid of a
 classical and a post-quantum algorithm. Signatures and certificates are out
 of scope.
 
-Verified 2026-12-26.
+Verified 2026-12-29.
 
 | ID | Channel or store | Chosen by | Key exchange | Post-quantum |
 | --- | --- | --- | --- | --- |
@@ -317,6 +318,7 @@ Verified 2026-12-26.
 | K-17 | 1Password, in transit | Vendor | `X25519MLKEM768` | Yes |
 | K-18 | 1Password vault keys | Vendor | RSA-OAEP | No |
 | K-19 | A-07's secrets and state bucket | Vendor | None, AES-256 | N/A |
+| K-20 | A-01 SSH: D-15 | Vendor | `Unverified` | `Unverified` |
 
 E-05's HTTP, E-06, E-07's web interface, E-11, and E-12 have no encryption of
 their own. E-05's SMB and E-07's port 7638 are `Unverified`.
@@ -794,6 +796,15 @@ Google Cloud's other credentials.
 - Grants: P-4
 - Created by: Terraform
 - Source: `terraform/bootstrap/grafana_alloy_push.tf`
+
+### C-44: D-15 rsync SSH key
+
+- Kind: SSH key pair, keychain credential 6 on A-01
+- Scope: the `alunduil` account on D-15
+- Consumer: rsync task 1 on A-01, which `terraform/truenas/rsync.tf` declares
+- Grants: a shell as `alunduil` on D-15
+- Created by: Operator
+- Source: None
 
 ## Maintenance
 
