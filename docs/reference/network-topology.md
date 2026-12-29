@@ -19,7 +19,8 @@ Out of scope:
 
 ## Diagram
 
-Solid lines are cables. Dotted lines are radio links.
+Solid lines are cables. Dotted lines are radio links. BMC is A-01's
+baseboard management controller.
 
 ```mermaid
 flowchart LR
@@ -69,11 +70,11 @@ flowchart LR
 | BrosTrend switch | Deco X50-5G | Ethernet |
 | Xbox Series X | Deco X50-5G | Ethernet |
 | A-01 `truenas` | BrosTrend switch | Ethernet |
-| A-01's baseboard management controller (BMC) | BrosTrend switch | Ethernet |
+| A-01 BMC | BrosTrend switch | Ethernet |
 | A-02 `homeassistant` | BrosTrend switch | Ethernet |
 | A-03 `slzb-mr4u` | BrosTrend switch | Ethernet |
 | UGREEN Revodok Max | Office Deco X50 | Ethernet |
-| Chromebook hosting A-06 `penguin` | UGREEN Revodok Max | Thunderbolt |
+| Chromebook, host of A-06 | UGREEN Revodok Max | Thunderbolt |
 
 ## Paths across the backhaul
 
