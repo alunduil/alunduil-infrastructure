@@ -41,8 +41,9 @@ resource "grafana_oncall_integration" "grafana_alerting" {
 }
 
 # Alertmanager's commonLabels holds only the labels every alert in a group
-# shares, so IRM sends a group holding both critical and non-critical alerts
-# to the default route, and its critical alerts don't use the important rules.
+# shares. IRM sends a group holding both critical and non-critical alerts to
+# the default route, so alunduil's important notification rules don't apply
+# to that group's critical alerts.
 resource "grafana_oncall_route" "grafana_alerting_critical" {
   integration_id      = grafana_oncall_integration.grafana_alerting.id
   escalation_chain_id = grafana_oncall_escalation_chain.alunduil_important.id
