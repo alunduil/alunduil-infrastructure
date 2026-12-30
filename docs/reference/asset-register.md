@@ -264,9 +264,9 @@ E-04 reaches P-2's credentials, because `terraform-plan.yml` triggers on
 A fork's token matches nothing, because the pool in
 `terraform/bootstrap/github_oidc.tf` requires this repository.
 
-An E-16 account at the IPMI Operator privilege level or above can control
-A-01's power, and E-16 answers while A-01 is hung or off. The IPMI privilege
-levels rise from User to Operator to Administrator.
+The IPMI privilege levels rise from User to Operator to Administrator. An
+E-16 account at the Operator level or above can control A-01's power. E-16
+answers while A-01 is hung or off.
 
 E-16 serves IPMI on 623 and SSH on 22. The Services page of its web interface
 lists secure ports and plain ones for the web interface, KVM, and virtual
@@ -277,8 +277,8 @@ media. The secure ports are 443 for the web interface, 7582 for KVM, and 5124,
 During an IPMI 2.0 login, E-16 sends a hash-based message authentication code
 (HMAC), keyed with an account's password, to any client that names that
 account. Any T-2 client can request that HMAC for C-46 or C-47 and crack it
-offline. Cracking C-47 gives everything in C-47's Scope, including booting
-A-01 from virtual media.
+offline. Whoever cracks C-47 gets everything in C-47's Scope, including
+booting A-01 from virtual media.
 
 ## External dependencies
 
@@ -340,7 +340,7 @@ Verified 2026-12-30.
 | K-19 | A-07's secrets and state bucket | Vendor | None, AES-256 | N/A |
 | K-20 | A-01 SSH: D-15 | Vendor | `Unverified` | `Unverified` |
 | K-21 | A-02 IPMI: E-16 | Vendor | None, keys derived from C-46 | N/A |
-| K-22 | E-16's web interface | Vendor | RSA | No |
+| K-22 | E-16's web interface on 443 | Vendor | RSA | No |
 | K-23 | E-16's SSH | Vendor | `Unverified` | `Unverified` |
 
 E-05's HTTP, E-06, E-07's web interface, E-11, E-12, and E-16's plain ports
@@ -359,7 +359,7 @@ secure KVM and virtual media ports are `Unverified`.
   hybrid. Client support is `Unverified`.
 - K-21: IPMI 2.0 derives session keys from the account's password and from
   nonces that cross the network in the clear, so whoever cracks C-46 can
-  decrypt a recorded session.
+  decrypt any session between A-02 and E-16 that they captured on T-2.
 
 ## Credentials
 
@@ -849,7 +849,7 @@ credentials.
 
 ### C-46: `homeassistant` BMC account
 
-- Kind: IPMI user on E-16, at User privilege
+- Kind: IPMI user on E-16, at the User privilege level
 - Scope: reads A-01's sensors, chassis power status, and system event log.
   E-16 refuses it control of A-01's power, and refuses it sessions at
   the IPMI Operator privilege level. C-46 has no serial-channel, KVM,
@@ -862,7 +862,7 @@ credentials.
 
 ### C-47: `admin` BMC account
 
-- Kind: IPMI user on E-16, at Administrator privilege
+- Kind: IPMI user on E-16, at the Administrator privilege level
 - Scope: everything the IPMI Administrator privilege level allows on E-16,
   including control of A-01's power, A-01's console over KVM, booting A-01
   from virtual media, and changes to E-16's users and network settings
