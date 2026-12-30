@@ -267,10 +267,10 @@ A fork's token matches nothing, because the pool in
 E-16 answers while A-01 is hung or off. An account at the IPMI Operator or
 Administrator privilege level can control A-01's power.
 
-E-16 serves IPMI on 623 and SSH on 22. The web interface, KVM, and virtual
-media each have encrypted ports and plain ones. The web interface uses 443 and
-80, and KVM uses 7582 and 7578. Virtual media uses 5124, 5126 and 5127
-encrypted, and 5120, 5122 and 5123 plain.
+E-16 serves IPMI on 623 and SSH on 22. Its Services page lists secure ports and
+plain ones for the web interface, KVM, and virtual media. The web interface
+uses 443 and 80, and KVM uses 7582 and 7578. Virtual media uses 5124, 5126 and
+5127 secure, and 5120, 5122 and 5123 plain.
 
 During an IPMI 2.0 login, the BMC sends any client that names a valid account
 a hash-based message authentication code (HMAC) keyed with that account's
@@ -342,7 +342,7 @@ Verified 2026-12-30.
 
 E-05's HTTP, E-06, E-07's web interface, E-11, E-12, and E-16's plain ports
 have no encryption of their own. E-05's SMB, E-07's port 7638, and E-16's
-encrypted KVM and virtual media ports are `Unverified`.
+secure KVM and virtual media ports are `Unverified`.
 
 - K-03: TrueNAS 25.10 ships OpenSSL 3.0, and the hybrid needs 3.5.
 - K-05: the origin side is post-quantum only to an origin that supports the
@@ -375,7 +375,8 @@ A credential in a provider console with no entry below is an
 orphan. Three inventories are complete at the verification date:
 Grafana Cloud's, which held C-18; Google Cloud's OAuth clients, which
 held C-23; and E-16's enabled users, which held C-46 and C-47. E-16's
-disabled accounts, `anonymous` and `ADMIN`, have no entry. Nobody has
+disabled accounts, `anonymous` and `ADMIN`, can't sign in, so they have no
+entry. `ADMIN` is a separate account from C-47's `admin`. Nobody has
 enumerated Cloudflare, GitHub, Tailscale, or Google Cloud's other
 credentials.
 

@@ -57,10 +57,11 @@ issue tracking that path.
 The graphs leave out what connects to nothing:
 
 - C-07, C-08, C-14, C-15, C-16, C-17, C-18, C-19, C-22, C-23, C-24, C-35,
-  C-36, C-37, C-43, C-45, and C-46 have no edge apart from P-1 and the host
-  that consumes them.
-- C-47 reaches A-01 through E-16's KVM console and virtual media. A T-2
-  client can crack C-46 and C-47, as
+  C-36, C-37, C-43, and C-45 have no edge apart from P-1 and the host that
+  consumes them.
+- C-46 reaches only A-01's sensors and event log, and C-47 reaches A-01
+  through E-16's KVM console and virtual media. A T-2 client can crack
+  either, as
   [E-16 in the asset register](../reference/asset-register.md#entry-points)
   explains.
 - C-34, C-39, C-40, and C-41 have no edge because nothing reads them.
