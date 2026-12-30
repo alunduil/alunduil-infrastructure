@@ -59,9 +59,10 @@ The graphs leave out what connects to nothing:
 - C-07, C-08, C-14, C-15, C-16, C-17, C-18, C-19, C-22, C-23, C-24, C-35,
   C-36, C-37, C-43, and C-45 have no edge apart from P-1 and the host that
   consumes them.
-- C-46 reaches only A-01's sensors, chassis power status, and system event
-  log. C-47 controls A-01's power and console, boots A-01 from virtual media,
-  and changes E-16's users and network settings. A T-2 client can crack
+- C-46 reads A-01's sensors, chassis power status, and system event log.
+  Whether it can sign in to E-16's web interface or SSH is `Unverified`.
+  C-47 controls A-01's power and console, boots A-01 from virtual media, and
+  changes E-16's users and network settings. A T-2 client can try to crack
   either, as
   [E-16 in the asset register](../reference/asset-register.md#entry-points)
   explains.

@@ -277,8 +277,8 @@ media. The secure ports are 443 for the web interface, 7582 for KVM, and 5124,
 During an IPMI 2.0 login, E-16 sends a hash-based message authentication code
 (HMAC), keyed with an account's password, to any client that sends that
 account's username. Any T-2 client can request that HMAC for C-46 or C-47
-and crack it offline. Whoever cracks C-47 gets everything in C-47's Scope,
-including booting A-01 from virtual media.
+and try to crack it offline. Whoever cracks C-47 gets everything in C-47's
+Scope, including booting A-01 from virtual media.
 
 ## External dependencies
 
@@ -377,11 +377,11 @@ with a specific meaning:
 A credential in a provider console with no entry below is an
 orphan. Three inventories are complete at the verification date:
 Grafana Cloud's, which held C-18; Google Cloud's OAuth clients, which
-held C-23; and E-16's enabled accounts, which held C-46 and C-47. E-16's
-disabled accounts, `anonymous` and `ADMIN`, can't sign in, so they have no
-entry. `ADMIN` is a separate account from C-47's `admin`. Nobody has
-enumerated Cloudflare, GitHub, Tailscale, or Google Cloud's other
-credentials.
+held C-23; and E-16's enabled accounts, which held C-46 and C-47. Nobody
+has enumerated Cloudflare, GitHub, Tailscale, or Google Cloud's other
+credentials. E-16's disabled accounts, `anonymous` and `ADMIN`, can't sign
+in, so they have no entry. `ADMIN` is a separate account from C-47's
+`admin`.
 
 ### C-01: `alunduil-infrastructure deployer (RO)`
 
