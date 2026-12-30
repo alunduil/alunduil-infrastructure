@@ -129,7 +129,7 @@ principals that read or change an asset through Terraform.
   Interface (IPMI) and web requests at an address separate from A-01's, as
   E-16
 - Exposed to: T-2, via E-05 and E-16. T-3, via E-09. A-12 carries its only
-  path from T-1
+  path from T-1, unless E-16 has a cloud path (`Unverified`)
 - Terraform access: P-1, through `just truenas`
 
 ### A-02: `homeassistant`
@@ -267,7 +267,8 @@ A fork's token matches nothing, because the pool in
 `terraform/bootstrap/github_oidc.tf` requires this repository.
 
 E-16 answers while A-01 is hung or off. An account at the IPMI Operator or
-Administrator privilege level can control A-01's power.
+Administrator privilege level can control A-01's power. Whether T-1 also
+reaches E-16, through a cloud path, is `Unverified`.
 
 During an IPMI 2.0 login, the BMC sends any client that names a valid user a
 hash-based message authentication code (HMAC) keyed with that user's password.
