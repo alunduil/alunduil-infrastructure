@@ -126,8 +126,8 @@ principals that read or change an asset through Terraform.
   management controller (BMC), E-16, answers Intelligent Platform
   Management Interface (IPMI), web, SSH, keyboard-video-mouse (KVM), and
   virtual media requests at an address separate from A-01's
-- Exposed to: T-2, via E-05 and E-16. T-3, via E-09. A-12 carries its only
-  path from T-1
+- Exposed to: T-2, via E-05, E-11, E-12, and E-16. T-3, via E-09. A-12
+  carries its only path from T-1
 - Terraform access: P-1, through `just truenas`
 
 ### A-02: `homeassistant`
@@ -264,9 +264,9 @@ E-04 reaches P-2's credentials, because `terraform-plan.yml` triggers on
 A fork's token matches nothing, because the pool in
 `terraform/bootstrap/github_oidc.tf` requires this repository.
 
-E-16 answers while A-01 is hung or off. IPMI ranks its privilege levels User,
-Operator, then Administrator. An account at Operator or above can control
-A-01's power.
+An E-16 account at the IPMI Operator privilege level or above can control
+A-01's power, and E-16 answers while A-01 is hung or off. The IPMI privilege
+levels rise from User to Operator to Administrator.
 
 E-16 serves IPMI on 623 and SSH on 22. The Services page of its web interface
 lists secure ports and plain ones for the web interface, KVM, and virtual
@@ -357,9 +357,9 @@ secure KVM and virtual media ports are `Unverified`.
   A-01 and A-06 have it. A-02 and A-05 are `Unverified`.
 - K-15: A-07, A-08, A-10's API, A-11, D-02 to D-05, D-13, and D-14 accept the
   hybrid. Client support is `Unverified`.
-- K-21: IPMI 2.0 derives session keys from the password and from nonces that
-  cross the network in the clear, so whoever cracks C-46 can decrypt a recorded
-  session.
+- K-21: IPMI 2.0 derives session keys from the account's password and from
+  nonces that cross the network in the clear, so whoever cracks C-46 can
+  decrypt a recorded session.
 
 ## Credentials
 
@@ -852,7 +852,7 @@ credentials.
 - Kind: IPMI user on E-16, at User privilege
 - Scope: reads A-01's sensors, chassis power status, and system event log.
   E-16 refuses it control of A-01's power, and refuses it sessions at
-  the IPMI Operator privilege level. It has no serial-channel, KVM,
+  the IPMI Operator privilege level. C-46 has no serial-channel, KVM,
   virtual media, or SNMP access
 - Consumer: the IPMI integration on A-02, over K-21
 - Grants: P-4
