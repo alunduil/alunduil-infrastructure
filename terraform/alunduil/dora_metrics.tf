@@ -188,7 +188,7 @@ resource "grafana_rule_group" "dora_recording" {
     for            = "${local.dora_pending_seconds}s"
     no_data_state  = "OK"
     exec_err_state = "Error"
-    labels         = { severity = "warning" }
+    labels         = { severity = "ticket" }
 
     data {
       ref_id         = "A"

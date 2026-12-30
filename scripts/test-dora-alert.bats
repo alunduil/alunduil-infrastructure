@@ -23,7 +23,7 @@ plan() {
       rule: [{
         name: "DORA rules stopped recording",
         for: "7200s",
-        labels: {severity: "warning"},
+        labels: {severity: "ticket"},
         data: [
           {ref_id: "A", model: ({expr: $expr} | tojson)},
           {ref_id: "C", model: "{}"}
@@ -44,7 +44,7 @@ term() {
     alert: "DORA rules stopped recording",
     expr: "absent_over_time(dora_deploys{repository=\"example\"}[3900s])",
     for: "7200s",
-    labels: {severity: "warning"}
+    labels: {severity: "ticket"}
   }]')" ]]
 }
 

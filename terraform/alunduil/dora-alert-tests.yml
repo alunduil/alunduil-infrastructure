@@ -18,7 +18,7 @@ tests:
       - alertname: DORA rules stopped recording
         eval_time: 6h10m
         exp_alerts:
-          - exp_labels: {repository: example, severity: warning}
+          - exp_labels: {repository: example, severity: ticket}
 
   - name: An existing repository that recovers after two missed evaluations doesn't fire
     interval: 1h
@@ -52,4 +52,4 @@ tests:
       - alertname: DORA rules stopped recording
         eval_time: 2h05m
         exp_alerts:
-          - exp_labels: {repository: example, severity: warning}
+          - exp_labels: {repository: example, severity: ticket}
