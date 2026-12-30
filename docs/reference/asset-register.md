@@ -268,11 +268,11 @@ E-16 answers while A-01 is hung or off. An account at the IPMI Operator or
 Administrator privilege level can control A-01's power.
 
 E-16 serves IPMI on 623 and SSH on 22. Its Services page lists secure ports and
-plain ones for the web interface, KVM, and virtual media. The web interface
-uses 443 and 80, and KVM uses 7582 and 7578. Virtual media uses 5124, 5126 and
-5127 secure, and 5120, 5122 and 5123 plain.
+plain ones for the web interface, KVM, and virtual media. The secure ports are
+443 for the web interface, 7582 for KVM, and 5124, 5126 and 5127 for virtual
+media. The plain ports are 80, 7578, and 5120, 5122 and 5123.
 
-During an IPMI 2.0 login, the BMC sends any client that names a valid account
+During an IPMI 2.0 login, E-16 sends any client that names a valid account
 a hash-based message authentication code (HMAC) keyed with that account's
 password. Any T-2 client can request that HMAC for C-46 or C-47 and crack it
 offline. Cracking C-47 gives control of A-01's power and console.
@@ -864,7 +864,7 @@ credentials.
   including control of A-01's power, its console over KVM, booting it from
   virtual media, and changes to E-16's users and network settings
 - Consumer: the operator, through E-16's web interface over K-22
-- Grants: P-1
+- Grants: P-1 on E-16
 - Created by: Operator, or the vendor as E-16's default account
   (`Unverified`)
 - Source: None
