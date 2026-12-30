@@ -57,8 +57,8 @@ issue tracking that path.
 The graphs leave out what connects to nothing:
 
 - C-07, C-08, C-14, C-15, C-16, C-17, C-18, C-19, C-22, C-23, C-24, C-35,
-  C-36, C-37, C-43, C-45, and C-46 have no edge apart from P-1 and the host that
-  consumes them.
+  C-36, C-37, C-43, C-45, C-46, and C-47 have no edge apart from P-1 and the
+  host that consumes them.
 - C-34, C-39, C-40, and C-41 have no edge because nothing reads them.
 - C-44 reaches only D-15.
 - C-38 has no mapped edge, but it signs in to the whole Google account that

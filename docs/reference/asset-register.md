@@ -846,6 +846,17 @@ Google Cloud's other credentials.
 - Source: None
 - Tracked by: #732
 
+### C-47: `admin` BMC account
+
+- Kind: IPMI user on E-16, at Administrator privilege
+- Scope: everything the IPMI Administrator privilege level allows on E-16,
+  including control of A-01's power and changes to E-16's users and network
+  settings
+- Consumer: the operator, through E-16's web interface and `ipmitool` on A-06
+- Grants: P-1
+- Created by: Operator
+- Source: None
+
 ## Maintenance
 
 Adding or removing an asset, entry point, dependency, encrypted channel,
