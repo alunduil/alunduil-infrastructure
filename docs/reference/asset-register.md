@@ -124,7 +124,7 @@ principals that read or change an asset through Terraform.
   alloy is enrolled in Fleet Management as collector `truenas`. Advertises
   `192.168.68.0/22` to the tailnet as a subnet router, and offers an
   exit node. Tailscale serve publishes the web interface on
-  the host's tailnet name, with a Tailscale certificate. Its baseboard
+  the host's tailnet name, with a Tailscale certificate. A-01's baseboard
   management controller (BMC) answers Intelligent Platform Management
   Interface (IPMI) requests at its own address, as E-16
 - Exposed to: T-2, via E-05 and E-16. T-3, via E-09. A-12 carries its only
@@ -265,10 +265,12 @@ E-04 reaches P-2's credentials, because `terraform-plan.yml` triggers on
 A fork's token matches nothing, because the pool in
 `terraform/bootstrap/github_oidc.tf` requires this repository.
 
-E-16 answers while A-01 is hung or off, and an account at Operator or
-Administrator privilege can control A-01's power. During an IPMI 2.0 login,
-the BMC sends any client that names a valid user an HMAC keyed with that
-user's password, which the client can crack offline. Each account is
+E-16 answers while A-01 is hung or off. An account at the IPMI Operator or
+Administrator privilege level can control A-01's power.
+
+During an IPMI 2.0 login, the BMC sends any client that names a valid user a
+hash-based message authentication code (HMAC) keyed with that user's password.
+The client can crack the HMAC offline to recover the password. Each account is
 therefore only as strong as its password.
 
 ## External dependencies
@@ -852,7 +854,7 @@ Google Cloud's other credentials.
 - Scope: everything the IPMI Administrator privilege level allows on E-16,
   including control of A-01's power and changes to E-16's users and network
   settings
-- Consumer: the operator, through E-16's web interface and `ipmitool` on A-06
+- Consumer: the operator, through E-16's web interface over K-22
 - Grants: P-1
 - Created by: Operator
 - Source: None
