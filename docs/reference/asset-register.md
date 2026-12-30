@@ -126,7 +126,8 @@ principals that read or change an asset through Terraform.
   exit node. Tailscale serve publishes the web interface on
   the host's tailnet name, with a Tailscale certificate. A-01's baseboard
   management controller (BMC) answers Intelligent Platform Management
-  Interface (IPMI) requests at its own address, as E-16
+  Interface (IPMI) and web requests at an address separate from A-01's, as
+  E-16
 - Exposed to: T-2, via E-05 and E-16. T-3, via E-09. A-12 carries its only
   path from T-1
 - Terraform access: P-1, through `just truenas`
@@ -270,8 +271,8 @@ Administrator privilege level can control A-01's power.
 
 During an IPMI 2.0 login, the BMC sends any client that names a valid user a
 hash-based message authentication code (HMAC) keyed with that user's password.
-The client can crack the HMAC offline to recover the password. Each account is
-therefore only as strong as its password.
+The client can crack the HMAC offline to recover the password, so a T-2 client
+learns any account's password that offline guessing finds.
 
 ## External dependencies
 
@@ -839,9 +840,9 @@ Google Cloud's other credentials.
 
 - Kind: IPMI user on E-16, at User privilege
 - Scope: reads A-01's sensors, chassis power status, and system event log.
-  The BMC refuses it chassis control and sessions at the IPMI Operator
-  privilege level. It has no serial, keyboard-video-mouse (KVM), virtual
-  media, or SNMP access
+  The BMC refuses it chassis control, and refuses it sessions at the IPMI
+  Operator privilege level. It has no serial-channel,
+  keyboard-video-mouse (KVM), virtual media, or SNMP access
 - Consumer: the IPMI integration on A-02, over K-21
 - Grants: P-4
 - Created by: Operator
