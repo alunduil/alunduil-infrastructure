@@ -19,6 +19,18 @@ resource "grafana_oncall_escalation" "notify_alunduil" {
   position            = 0
 }
 
+resource "grafana_oncall_escalation_chain" "alunduil_important" {
+  name = "alunduil-important"
+}
+
+resource "grafana_oncall_escalation" "notify_alunduil_important" {
+  escalation_chain_id = grafana_oncall_escalation_chain.alunduil_important.id
+  type                = "notify_persons"
+  important           = true
+  persons_to_notify   = [data.grafana_oncall_user.alunduil.id]
+  position            = 0
+}
+
 resource "grafana_oncall_integration" "grafana_alerting" {
   name = "Grafana Alerting"
   type = "grafana_alerting"
@@ -26,6 +38,16 @@ resource "grafana_oncall_integration" "grafana_alerting" {
   default_route {
     escalation_chain_id = grafana_oncall_escalation_chain.alunduil.id
   }
+}
+
+# commonLabels holds only labels every alert in the group shares, so a
+# group mixing severities falls through to the default route.
+resource "grafana_oncall_route" "grafana_alerting_critical" {
+  integration_id      = grafana_oncall_integration.grafana_alerting.id
+  escalation_chain_id = grafana_oncall_escalation_chain.alunduil_important.id
+  routing_type        = "jinja2"
+  routing_regex       = "{{ payload.commonLabels.severity == \"critical\" }}"
+  position            = 0
 }
 
 resource "grafana_contact_point" "alunduil" {
