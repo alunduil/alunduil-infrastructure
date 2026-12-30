@@ -46,10 +46,8 @@ least-trusted zone with a path to it, and no asset has more than one.
 A-04 translates addresses between T-1 and T-2, so T-1 reaches a T-2
 asset either through a forward or through a vendor cloud the asset dials
 out to. One forward exists, for E-01. E-03 and E-08 are cloud paths.
-E-05's Server Message Block (SMB), E-06, E-11 and E-12 answer nothing on
-the Wide Area Network (WAN) address and have no cloud path. E-16 answers
-nothing on the WAN address, and whether it has a cloud path is
-`Unverified`.
+E-05's Server Message Block (SMB), E-06, E-11, E-12 and E-16 answer nothing
+on the Wide Area Network (WAN) address and have no cloud path.
 
 ## Principals
 
@@ -129,7 +127,7 @@ principals that read or change an asset through Terraform.
   Management Interface (IPMI) and web requests at an address separate from
   A-01's
 - Exposed to: T-2, via E-05 and E-16. T-3, via E-09. A-12 carries its only
-  path from T-1, unless E-16 has a cloud path (`Unverified`)
+  path from T-1
 - Terraform access: P-1, through `just truenas`
 
 ### A-02: `homeassistant`
@@ -249,7 +247,7 @@ which is why E-01 names A-12 and E-11 names A-01.
 | E-13 | Tag creation, through Git or the API | A-09 | T-1 |
 | E-14 | Release creation, through the API | A-09 | T-1 |
 | E-15 | `workflow_dispatch` on a release workflow | A-09 | T-1 |
-| E-16 | BMC: IPMI on 623, web interface on 443, HTTP on 80 | A-01 | T-2 |
+| E-16 | BMC: IPMI, web, SSH, KVM, and virtual media | A-01 | T-2 |
 
 E-13 and E-14 need `Contents` write, and E-15 needs `Actions` write. Each can
 start a publish. The
@@ -267,8 +265,11 @@ A fork's token matches nothing, because the pool in
 `terraform/bootstrap/github_oidc.tf` requires this repository.
 
 E-16 answers while A-01 is hung or off. An account at the IPMI Operator or
-Administrator privilege level can control A-01's power. Whether T-1 also
-reaches E-16, through a cloud path, is `Unverified`.
+Administrator privilege level can control A-01's power.
+
+E-16 serves IPMI on 623 and SSH on 22. Three more services each have an
+encrypted port and a plain one: the web interface on 443 and 80, KVM on 7582
+and 7578, and virtual media on 5124, 5126 and 5127 and on 5120, 5122 and 5123.
 
 During an IPMI 2.0 login, the BMC sends any client that names a valid account
 a hash-based message authentication code (HMAC) keyed with that account's
@@ -336,9 +337,11 @@ Verified 2026-12-30.
 | K-20 | A-01 SSH: D-15 | Vendor | `Unverified` | `Unverified` |
 | K-21 | A-02 IPMI: E-16 | Vendor | None, keys derived from C-46 | N/A |
 | K-22 | E-16's web interface | Vendor | RSA | No |
+| K-23 | E-16's SSH | Vendor | `Unverified` | `Unverified` |
 
-E-05's HTTP, E-06, E-07's web interface, E-11, E-12, and E-16's HTTP have no
-encryption of their own. E-05's SMB and E-07's port 7638 are `Unverified`.
+E-05's HTTP, E-06, E-07's web interface, E-11, E-12, and E-16's plain ports
+have no encryption of their own. E-05's SMB and E-07's port 7638 are
+`Unverified`.
 
 - K-03: TrueNAS 25.10 ships OpenSSL 3.0, and the hybrid needs 3.5.
 - K-05: the origin side is post-quantum only to an origin that supports the
@@ -368,10 +371,11 @@ with a specific meaning:
 - `Tracked by`: the issue that changes it, where one exists.
 
 A credential in a provider console with no entry below is an
-orphan. Two inventories are complete at the verification date:
-Grafana Cloud's, which held C-18, and Google Cloud's OAuth clients, which
-held C-23. Nobody has enumerated Cloudflare, GitHub, Tailscale, or
-Google Cloud's other credentials.
+orphan. Three inventories are complete at the verification date:
+Grafana Cloud's, which held C-18, Google Cloud's OAuth clients, which
+held C-23, and E-16's enabled users, which held C-46 and C-47. Nobody has
+enumerated Cloudflare, GitHub, Tailscale, or Google Cloud's other
+credentials.
 
 ### C-01: `alunduil-infrastructure deployer (RO)`
 
@@ -858,7 +862,8 @@ Google Cloud's other credentials.
   settings
 - Consumer: the operator, through E-16's web interface over K-22
 - Grants: P-1
-- Created by: Operator
+- Created by: Operator, or the vendor as E-16's default account
+  (`Unverified`)
 - Source: None
 
 ## Maintenance
