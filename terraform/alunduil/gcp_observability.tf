@@ -121,7 +121,7 @@ resource "grafana_rule_group" "gcp_audit_logs" {
     for            = "0s"
     no_data_state  = "OK"
     exec_err_state = "Error"
-    labels         = { severity = "warning" }
+    labels         = { severity = "page" }
 
     data {
       ref_id         = "A"

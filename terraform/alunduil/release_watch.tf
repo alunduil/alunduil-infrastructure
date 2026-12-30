@@ -206,7 +206,7 @@ resource "grafana_rule_group" "release_watch" {
       for            = "0s"
       no_data_state  = "OK"
       exec_err_state = "Error"
-      labels         = { severity = "warning", repository = rule.value.repository }
+      labels         = { severity = "page", repository = rule.value.repository }
 
       dynamic "data" {
         for_each = rule.value.queries

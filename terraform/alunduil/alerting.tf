@@ -12,21 +12,23 @@ resource "grafana_oncall_escalation_chain" "alunduil" {
   name = "alunduil"
 }
 
+# Pages use alunduil's important notification rules.
 resource "grafana_oncall_escalation" "notify_alunduil" {
   escalation_chain_id = grafana_oncall_escalation_chain.alunduil.id
   type                = "notify_persons"
+  important           = true
   persons_to_notify   = [data.grafana_oncall_user.alunduil.id]
   position            = 0
 }
 
-resource "grafana_oncall_escalation_chain" "alunduil_important" {
-  name = "alunduil-important"
+resource "grafana_oncall_escalation_chain" "alunduil_ticket" {
+  name = "alunduil-ticket"
 }
 
-resource "grafana_oncall_escalation" "notify_alunduil_important" {
-  escalation_chain_id = grafana_oncall_escalation_chain.alunduil_important.id
+# Tickets use alunduil's default notification rules.
+resource "grafana_oncall_escalation" "notify_alunduil_ticket" {
+  escalation_chain_id = grafana_oncall_escalation_chain.alunduil_ticket.id
   type                = "notify_persons"
-  important           = true
   persons_to_notify   = [data.grafana_oncall_user.alunduil.id]
   position            = 0
 }
@@ -41,14 +43,13 @@ resource "grafana_oncall_integration" "grafana_alerting" {
 }
 
 # Alertmanager's commonLabels holds only the labels every alert in a group
-# shares. IRM sends a group holding both critical and non-critical alerts to
-# the default route, so alunduil's important notification rules don't apply
-# to that group's critical alerts.
-resource "grafana_oncall_route" "grafana_alerting_critical" {
+# shares. A group holding both page and ticket alerts has no common severity,
+# so IRM sends it to the default route, which pages.
+resource "grafana_oncall_route" "grafana_alerting_ticket" {
   integration_id      = grafana_oncall_integration.grafana_alerting.id
-  escalation_chain_id = grafana_oncall_escalation_chain.alunduil_important.id
+  escalation_chain_id = grafana_oncall_escalation_chain.alunduil_ticket.id
   routing_type        = "jinja2"
-  routing_regex       = "{{ payload.commonLabels.severity == \"critical\" }}"
+  routing_regex       = "{{ payload.commonLabels.severity == \"ticket\" }}"
   position            = 0
 }
 
