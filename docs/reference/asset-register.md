@@ -275,10 +275,10 @@ media. The secure ports are 443 for the web interface, 7582 for KVM, and 5124,
 7578 for KVM, and 5120, 5122 and 5123 for virtual media.
 
 During an IPMI 2.0 login, E-16 sends a hash-based message authentication code
-(HMAC), keyed with an account's password, to any client that names that
-account. Any T-2 client can request that HMAC for C-46 or C-47 and crack it
-offline. Whoever cracks C-47 gets everything in C-47's Scope, including
-booting A-01 from virtual media.
+(HMAC), keyed with an account's password, to any client that sends that
+account's username. Any T-2 client can request that HMAC for C-46 or C-47
+and crack it offline. Whoever cracks C-47 gets everything in C-47's Scope,
+including booting A-01 from virtual media.
 
 ## External dependencies
 
@@ -853,7 +853,8 @@ credentials.
 - Scope: reads A-01's sensors, chassis power status, and system event log.
   E-16 refuses it control of A-01's power, and refuses it sessions at
   the IPMI Operator privilege level. C-46 has no serial-channel, KVM,
-  virtual media, or SNMP access
+  virtual media, or SNMP access. Whether it can sign in to E-16's web
+  interface or SSH is `Unverified`
 - Consumer: the IPMI integration on A-02, over K-21
 - Grants: P-4
 - Created by: Operator

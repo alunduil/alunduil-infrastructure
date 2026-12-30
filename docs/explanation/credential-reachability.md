@@ -60,8 +60,9 @@ The graphs leave out what connects to nothing:
   C-36, C-37, C-43, and C-45 have no edge apart from P-1 and the host that
   consumes them.
 - C-46 reaches only A-01's sensors, chassis power status, and system event
-  log. C-47 controls A-01's power, console, and boot media, and E-16's users
-  and network settings. A T-2 client can crack either, as
+  log. C-47 controls A-01's power and console, boots A-01 from virtual media,
+  and changes E-16's users and network settings. A T-2 client can crack
+  either, as
   [E-16 in the asset register](../reference/asset-register.md#entry-points)
   explains.
 - C-34, C-39, C-40, and C-41 have no edge because nothing reads them.
