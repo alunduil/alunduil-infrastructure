@@ -17,7 +17,7 @@ loki.source.syslog "truenas" {
 		// TrueNAS often sends no message for more than 120s. A write from
 		// TrueNAS's syslog-ng that races the close fails with a broken pipe.
 		// syslog-ng loses at most that write. In 30 days of logs, no gap
-		// between messages exceeded about 11 minutes, so a one-hour timeout
+		// between messages reached 11 minutes, so a one-hour timeout
 		// should keep the connection open. Each sender holds at most one idle
 		// connection, so the longer timeout costs Alloy one connection per
 		// sender.
