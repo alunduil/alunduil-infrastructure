@@ -124,8 +124,8 @@ principals that read or change an asset through Terraform.
   exit node. Tailscale serve publishes the web interface on
   the host's tailnet name, with a Tailscale certificate. A-01's baseboard
   management controller (BMC), E-16, answers Intelligent Platform
-  Management Interface (IPMI) and web requests at an address separate from
-  A-01's
+  Management Interface (IPMI), web, SSH, keyboard-video-mouse (KVM), and
+  virtual media requests at an address separate from A-01's
 - Exposed to: T-2, via E-05 and E-16. T-3, via E-09. A-12 carries its only
   path from T-1
 - Terraform access: P-1, through `just truenas`
@@ -267,14 +267,15 @@ A fork's token matches nothing, because the pool in
 E-16 answers while A-01 is hung or off. An account at the IPMI Operator or
 Administrator privilege level can control A-01's power.
 
-E-16 serves IPMI on 623 and SSH on 22. Three more services each have an
-encrypted port and a plain one: the web interface on 443 and 80, KVM on 7582
-and 7578, and virtual media on 5124, 5126 and 5127 and on 5120, 5122 and 5123.
+E-16 serves IPMI on 623 and SSH on 22. The web interface, KVM, and virtual
+media each have encrypted ports and plain ones. The web interface uses 443 and
+80, and KVM uses 7582 and 7578. Virtual media uses 5124, 5126 and 5127
+encrypted, and 5120, 5122 and 5123 plain.
 
 During an IPMI 2.0 login, the BMC sends any client that names a valid account
 a hash-based message authentication code (HMAC) keyed with that account's
 password. Any T-2 client can request that HMAC for C-46 or C-47 and crack it
-offline. Cracking C-47 gives control of A-01's power.
+offline. Cracking C-47 gives control of A-01's power and console.
 
 ## External dependencies
 
@@ -340,8 +341,8 @@ Verified 2026-12-30.
 | K-23 | E-16's SSH | Vendor | `Unverified` | `Unverified` |
 
 E-05's HTTP, E-06, E-07's web interface, E-11, E-12, and E-16's plain ports
-have no encryption of their own. E-05's SMB and E-07's port 7638 are
-`Unverified`.
+have no encryption of their own. E-05's SMB, E-07's port 7638, and E-16's
+encrypted KVM and virtual media ports are `Unverified`.
 
 - K-03: TrueNAS 25.10 ships OpenSSL 3.0, and the hybrid needs 3.5.
 - K-05: the origin side is post-quantum only to an origin that supports the
@@ -372,8 +373,9 @@ with a specific meaning:
 
 A credential in a provider console with no entry below is an
 orphan. Three inventories are complete at the verification date:
-Grafana Cloud's, which held C-18, Google Cloud's OAuth clients, which
-held C-23, and E-16's enabled users, which held C-46 and C-47. Nobody has
+Grafana Cloud's, which held C-18; Google Cloud's OAuth clients, which
+held C-23; and E-16's enabled users, which held C-46 and C-47. E-16's
+disabled accounts, `anonymous` and `ADMIN`, have no entry. Nobody has
 enumerated Cloudflare, GitHub, Tailscale, or Google Cloud's other
 credentials.
 
@@ -846,8 +848,8 @@ credentials.
 - Kind: IPMI user on E-16, at User privilege
 - Scope: reads A-01's sensors, chassis power status, and system event log.
   The BMC refuses it control of A-01's power, and refuses it sessions at
-  the IPMI Operator privilege level. It has no serial-channel,
-  keyboard-video-mouse (KVM), virtual media, or SNMP access
+  the IPMI Operator privilege level. It has no serial-channel, KVM,
+  virtual media, or SNMP access
 - Consumer: the IPMI integration on A-02, over K-21
 - Grants: P-4
 - Created by: Operator
@@ -858,8 +860,8 @@ credentials.
 
 - Kind: IPMI user on E-16, at Administrator privilege
 - Scope: everything the IPMI Administrator privilege level allows on E-16,
-  including control of A-01's power and changes to E-16's users and network
-  settings
+  including control of A-01's power, its console over KVM, booting it from
+  virtual media, and changes to E-16's users and network settings
 - Consumer: the operator, through E-16's web interface over K-22
 - Grants: P-1
 - Created by: Operator, or the vendor as E-16's default account
