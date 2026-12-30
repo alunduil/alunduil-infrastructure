@@ -40,8 +40,8 @@ resource "grafana_oncall_integration" "grafana_alerting" {
   }
 }
 
-# commonLabels holds only labels every alert in the group shares, so a
-# group mixing severities falls through to the default route.
+# Alertmanager's commonLabels holds only the labels every alert in a group
+# shares, so IRM sends a group with mixed severities to the default route.
 resource "grafana_oncall_route" "grafana_alerting_critical" {
   integration_id      = grafana_oncall_integration.grafana_alerting.id
   escalation_chain_id = grafana_oncall_escalation_chain.alunduil_important.id
