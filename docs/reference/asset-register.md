@@ -125,9 +125,9 @@ principals that read or change an asset through Terraform.
   `192.168.68.0/22` to the tailnet as a subnet router, and offers an
   exit node. Tailscale serve publishes the web interface on
   the host's tailnet name, with a Tailscale certificate. A-01's baseboard
-  management controller (BMC) answers Intelligent Platform Management
-  Interface (IPMI) and web requests at an address separate from A-01's, as
-  E-16
+  management controller (BMC), E-16, answers Intelligent Platform
+  Management Interface (IPMI) and web requests at an address separate from
+  A-01's
 - Exposed to: T-2, via E-05 and E-16. T-3, via E-09. A-12 carries its only
   path from T-1, unless E-16 has a cloud path (`Unverified`)
 - Terraform access: P-1, through `just truenas`
@@ -270,10 +270,10 @@ E-16 answers while A-01 is hung or off. An account at the IPMI Operator or
 Administrator privilege level can control A-01's power. Whether T-1 also
 reaches E-16, through a cloud path, is `Unverified`.
 
-During an IPMI 2.0 login, the BMC sends any client that names a valid user a
-hash-based message authentication code (HMAC) keyed with that user's password.
-The client can crack the HMAC offline to recover the password, so a T-2 client
-learns any account's password that offline guessing finds.
+During an IPMI 2.0 login, the BMC sends any client that names a valid account
+a hash-based message authentication code (HMAC) keyed with that account's
+password. Any T-2 client can request that HMAC for C-46 or C-47 and crack it
+offline. Cracking C-47 gives control of A-01's power.
 
 ## External dependencies
 
@@ -841,8 +841,8 @@ Google Cloud's other credentials.
 
 - Kind: IPMI user on E-16, at User privilege
 - Scope: reads A-01's sensors, chassis power status, and system event log.
-  The BMC refuses it chassis control, and refuses it sessions at the IPMI
-  Operator privilege level. It has no serial-channel,
+  The BMC refuses it control of A-01's power, and refuses it sessions at
+  the IPMI Operator privilege level. It has no serial-channel,
   keyboard-video-mouse (KVM), virtual media, or SNMP access
 - Consumer: the IPMI integration on A-02, over K-21
 - Grants: P-4
