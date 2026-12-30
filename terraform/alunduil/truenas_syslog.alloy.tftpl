@@ -6,6 +6,11 @@ loki.source.syslog "truenas" {
 		address  = "0.0.0.0:1514"
 		protocol = "tcp"
 		labels   = { job = "truenas" }
+
+		// Some TrueNAS messages exceed the 8192-byte default, and Alloy
+		// drops the connection on an oversized message.
+		max_message_length = 65536
+		idle_timeout       = "1h"
 	}
 	relabel_rules = loki.relabel.syslog.rules
 	forward_to    = [loki.process.audit.receiver]
