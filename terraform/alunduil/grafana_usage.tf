@@ -114,7 +114,7 @@ resource "grafana_rule_group" "usage_alerts" {
       for            = "1m"
       no_data_state  = "KeepLast"
       exec_err_state = "KeepLast"
-      labels         = merge(rule.value.labels, { __grafana_origin = "plugin/grafana-cmab-app" })
+      labels         = merge(rule.value.labels, { __grafana_origin = "plugin/grafana-cmab-app", severity = "ticket" })
       annotations = merge(rule.value.annotations, {
         contact_point = grafana_contact_point.alunduil.name
         summary       = "This alert is provisioned by the Grafana Cloud Cost Management and Billing app."
