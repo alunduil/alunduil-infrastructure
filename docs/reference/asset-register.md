@@ -47,7 +47,9 @@ A-04 translates addresses between T-1 and T-2, so T-1 reaches a T-2
 asset either through a forward or through a vendor cloud the asset dials
 out to. One forward exists, for E-01. E-03 and E-08 are cloud paths.
 E-05's Server Message Block (SMB), E-06, E-11 and E-12 answer nothing on
-the Wide Area Network (WAN) address and have no cloud path.
+the Wide Area Network (WAN) address and have no cloud path. E-16 answers
+nothing on the WAN address, and whether it has a cloud path is
+`Unverified`.
 
 ## Principals
 
@@ -122,9 +124,11 @@ principals that read or change an asset through Terraform.
   alloy is enrolled in Fleet Management as collector `truenas`. Advertises
   `192.168.68.0/22` to the tailnet as a subnet router, and offers an
   exit node. Tailscale serve publishes the web interface on
-  the host's tailnet name, with a Tailscale certificate
-- Exposed to: T-2, via E-05. T-3, via E-09. A-12 carries its only path
-  from T-1
+  the host's tailnet name, with a Tailscale certificate. Its baseboard
+  management controller (BMC) answers Intelligent Platform Management
+  Interface (IPMI) requests at its own address, as E-16
+- Exposed to: T-2, via E-05 and E-16. T-3, via E-09. A-12 carries its only
+  path from T-1
 - Terraform access: P-1, through `just truenas`
 
 ### A-02: `homeassistant`
@@ -261,11 +265,11 @@ E-04 reaches P-2's credentials, because `terraform-plan.yml` triggers on
 A fork's token matches nothing, because the pool in
 `terraform/bootstrap/github_oidc.tf` requires this repository.
 
-E-16 is A-01's baseboard management controller, at its own address. It
-answers while A-01 is hung or off, and its accounts can control A-01's
-power. An IPMI 2.0 login hands any client that names a valid user a hash of
-that user's password to crack offline, so each account is only as strong as
-its password.
+E-16 answers while A-01 is hung or off, and an account at Operator or
+Administrator privilege can control A-01's power. During an IPMI 2.0 login,
+the BMC sends any client that names a valid user an HMAC keyed with that
+user's password, which the client can crack offline. Each account is
+therefore only as strong as its password.
 
 ## External dependencies
 
@@ -326,11 +330,11 @@ Verified 2026-12-30.
 | K-18 | 1Password vault keys | Vendor | RSA-OAEP | No |
 | K-19 | A-07's secrets and state bucket | Vendor | None, AES-256 | N/A |
 | K-20 | A-01 SSH: D-15 | Vendor | `Unverified` | `Unverified` |
-| K-21 | A-02 IPMI: E-16 | Operator | None, keys derived from C-46 | No |
+| K-21 | A-02 IPMI: E-16 | Vendor | None, keys derived from C-46 | N/A |
 | K-22 | E-16's web interface | Vendor | RSA | No |
 
-E-05's HTTP, E-06, E-07's web interface, E-11, and E-12 have no encryption of
-their own. E-05's SMB and E-07's port 7638 are `Unverified`.
+E-05's HTTP, E-06, E-07's web interface, E-11, E-12, and E-16's HTTP have no
+encryption of their own. E-05's SMB and E-07's port 7638 are `Unverified`.
 
 - K-03: TrueNAS 25.10 ships OpenSSL 3.0, and the hybrid needs 3.5.
 - K-05: the origin side is post-quantum only to an origin that supports the
@@ -342,8 +346,9 @@ their own. E-05's SMB and E-07's port 7638 are `Unverified`.
   A-01 and A-06 have it. A-02 and A-05 are `Unverified`.
 - K-15: A-07, A-08, A-10's API, A-11, D-02 to D-05, D-13, and D-14 accept the
   hybrid. Client support is `Unverified`.
-- K-21: IPMI 2.0 derives session keys from the password and nonces sent in the
-  clear, so whoever cracks C-46 can decrypt a recorded session.
+- K-21: IPMI 2.0 derives session keys from the password and from nonces that
+  cross the network in the clear, so whoever cracks C-46 can decrypt a recorded
+  session.
 
 ## Credentials
 
@@ -832,8 +837,9 @@ Google Cloud's other credentials.
 
 - Kind: IPMI user on E-16, at User privilege
 - Scope: reads A-01's sensors, chassis power status, and system event log.
-  The BMC refuses it chassis control and Operator sessions. It has no
-  serial, KVM, virtual media, or SNMP access
+  The BMC refuses it chassis control and sessions at the IPMI Operator
+  privilege level. It has no serial, keyboard-video-mouse (KVM), virtual
+  media, or SNMP access
 - Consumer: the IPMI integration on A-02, over K-21
 - Grants: P-4
 - Created by: Operator
