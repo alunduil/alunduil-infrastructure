@@ -264,18 +264,21 @@ E-04 reaches P-2's credentials, because `terraform-plan.yml` triggers on
 A fork's token matches nothing, because the pool in
 `terraform/bootstrap/github_oidc.tf` requires this repository.
 
-E-16 answers while A-01 is hung or off. An account at the IPMI Operator or
-Administrator privilege level can control A-01's power.
+E-16 answers while A-01 is hung or off. IPMI ranks its privilege levels User,
+Operator, then Administrator. An account at Operator or above can control
+A-01's power.
 
-E-16 serves IPMI on 623 and SSH on 22. Its Services page lists secure ports and
-plain ones for the web interface, KVM, and virtual media. The secure ports are
-443 for the web interface, 7582 for KVM, and 5124, 5126 and 5127 for virtual
-media. The plain ports are 80, 7578, and 5120, 5122 and 5123.
+E-16 serves IPMI on 623 and SSH on 22. The Services page of its web interface
+lists secure ports and plain ones for the web interface, KVM, and virtual
+media. The secure ports are 443 for the web interface, 7582 for KVM, and 5124,
+5126 and 5127 for virtual media. The plain ports are 80 for the web interface,
+7578 for KVM, and 5120, 5122 and 5123 for virtual media.
 
-During an IPMI 2.0 login, E-16 sends any client that names a valid account
-a hash-based message authentication code (HMAC) keyed with that account's
-password. Any T-2 client can request that HMAC for C-46 or C-47 and crack it
-offline. Cracking C-47 gives control of A-01's power and console.
+During an IPMI 2.0 login, E-16 sends a hash-based message authentication code
+(HMAC), keyed with an account's password, to any client that names that
+account. Any T-2 client can request that HMAC for C-46 or C-47 and crack it
+offline. Cracking C-47 gives everything in C-47's Scope, including booting
+A-01 from virtual media.
 
 ## External dependencies
 
@@ -374,7 +377,7 @@ with a specific meaning:
 A credential in a provider console with no entry below is an
 orphan. Three inventories are complete at the verification date:
 Grafana Cloud's, which held C-18; Google Cloud's OAuth clients, which
-held C-23; and E-16's enabled users, which held C-46 and C-47. E-16's
+held C-23; and E-16's enabled accounts, which held C-46 and C-47. E-16's
 disabled accounts, `anonymous` and `ADMIN`, can't sign in, so they have no
 entry. `ADMIN` is a separate account from C-47's `admin`. Nobody has
 enumerated Cloudflare, GitHub, Tailscale, or Google Cloud's other
@@ -848,7 +851,7 @@ credentials.
 
 - Kind: IPMI user on E-16, at User privilege
 - Scope: reads A-01's sensors, chassis power status, and system event log.
-  The BMC refuses it control of A-01's power, and refuses it sessions at
+  E-16 refuses it control of A-01's power, and refuses it sessions at
   the IPMI Operator privilege level. It has no serial-channel, KVM,
   virtual media, or SNMP access
 - Consumer: the IPMI integration on A-02, over K-21
@@ -861,8 +864,8 @@ credentials.
 
 - Kind: IPMI user on E-16, at Administrator privilege
 - Scope: everything the IPMI Administrator privilege level allows on E-16,
-  including control of A-01's power, its console over KVM, booting it from
-  virtual media, and changes to E-16's users and network settings
+  including control of A-01's power, A-01's console over KVM, booting A-01
+  from virtual media, and changes to E-16's users and network settings
 - Consumer: the operator, through E-16's web interface over K-22
 - Grants: P-1 on E-16
 - Created by: Operator, or the vendor as E-16's default account
