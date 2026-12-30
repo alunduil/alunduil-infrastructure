@@ -212,6 +212,12 @@ locals {
       deploy               = { class = "release" }
     }
 
+    "truenas-otel" = {
+      description            = "Ship your TrueNAS Data Protection jobs' logs and outcome metrics to any OTLP collector, so you can diagnose a failed or hung sync without a shell on the box."
+      topics                 = ["truenas", "truenas-scale", "opentelemetry", "otlp", "observability", "python"]
+      required_status_checks = local.no_test_job_required_status_checks
+    }
+
     "vale-styles" = {
       description            = "Lint docs, code comments, and AI guidance against one set of house rules by adding this Vale package to any repository's .vale.ini."
       topics                 = ["vale", "vale-style", "prose-linting", "style-guide"]
@@ -318,7 +324,7 @@ module "repository" {
 locals {
   # Repositories created outside Terraform that it hasn't imported yet. Drop
   # a name once the apply on main imports it.
-  adopted_repositories = toset(["agent-plugins", "alunduil-homeassistant", "release-gate", "vale-styles"])
+  adopted_repositories = toset(["agent-plugins", "alunduil-homeassistant", "release-gate", "truenas-otel", "vale-styles"])
 }
 
 import {
