@@ -19,8 +19,8 @@ loki.source.syslog "truenas" {
 		// syslog-ng loses at most that write. In 30 days of logs, no gap
 		// between messages reached 11 minutes, so a one-hour timeout
 		// should keep the connection open. Each sender holds at most one idle
-		// connection, so the longer timeout costs Alloy one connection per
-		// sender.
+		// connection, so the longer timeout costs Alloy at most one connection
+		// per sender.
 		idle_timeout = "1h"
 	}
 	relabel_rules = loki.relabel.syslog.rules
