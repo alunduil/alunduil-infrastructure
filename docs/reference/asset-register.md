@@ -9,7 +9,7 @@ encrypted channels, secret stores, and credentials.
 [Credential reachability](../explanation/credential-reachability.md)
 follows what each credential leads to.
 
-Verified 2026-12-29.
+Verified 2026-12-30.
 
 ## Scope
 
@@ -46,8 +46,8 @@ least-trusted zone with a path to it, and no asset has more than one.
 A-04 translates addresses between T-1 and T-2, so T-1 reaches a T-2
 asset either through a forward or through a vendor cloud the asset dials
 out to. One forward exists, for E-01. E-03 and E-08 are cloud paths.
-E-05's Server Message Block (SMB), E-06, E-11 and E-12 answer nothing on
-the Wide Area Network (WAN) address and have no cloud path.
+E-05's Server Message Block (SMB), E-06, E-11, E-12 and E-16 answer nothing
+on the Wide Area Network (WAN) address and have no cloud path.
 
 ## Principals
 
@@ -122,9 +122,12 @@ principals that read or change an asset through Terraform.
   alloy is enrolled in Fleet Management as collector `truenas`. Advertises
   `192.168.68.0/22` to the tailnet as a subnet router, and offers an
   exit node. Tailscale serve publishes the web interface on
-  the host's tailnet name, with a Tailscale certificate
-- Exposed to: T-2, via E-05. T-3, via E-09. A-12 carries its only path
-  from T-1
+  the host's tailnet name, with a Tailscale certificate. A-01's baseboard
+  management controller (BMC), E-16, answers Intelligent Platform
+  Management Interface (IPMI), web, SSH, keyboard-video-mouse (KVM), and
+  virtual media requests at an address separate from A-01's
+- Exposed to: T-2, via E-05, E-11, E-12, and E-16. T-3, via E-09. A-12
+  carries its only path from T-1
 - Terraform access: P-1, through `just truenas`
 
 ### A-02: `homeassistant`
@@ -244,6 +247,7 @@ which is why E-01 names A-12 and E-11 names A-01.
 | E-13 | Tag creation, through Git or the API | A-09 | T-1 |
 | E-14 | Release creation, through the API | A-09 | T-1 |
 | E-15 | `workflow_dispatch` on a release workflow | A-09 | T-1 |
+| E-16 | BMC: IPMI, web, SSH, KVM, and virtual media | A-01 | T-2 |
 
 E-13 and E-14 need `Contents` write, and E-15 needs `Actions` write. Each can
 start a publish. The
@@ -259,6 +263,22 @@ E-04 reaches P-2's credentials, because `terraform-plan.yml` triggers on
 [unreviewed](../explanation/credential-reachability.md#why-plan-runs-updates-unreviewed).
 A fork's token matches nothing, because the pool in
 `terraform/bootstrap/github_oidc.tf` requires this repository.
+
+The IPMI privilege levels rise from User to Operator to Administrator. An
+E-16 account at the Operator level or above can control A-01's power. E-16
+answers while A-01 is hung or off.
+
+E-16 serves IPMI on 623 and SSH on 22. The Services page of its web interface
+lists secure ports and plain ones for the web interface, KVM, and virtual
+media. The secure ports are 443 for the web interface, 7582 for KVM, and 5124,
+5126 and 5127 for virtual media. The plain ports are 80 for the web interface,
+7578 for KVM, and 5120, 5122 and 5123 for virtual media.
+
+During an IPMI 2.0 login, E-16 sends a hash-based message authentication code
+(HMAC), keyed with an account's password, to any client that sends that
+account's username. Any T-2 client can request that HMAC for C-46 or C-47
+and try to crack it offline. Whoever cracks C-47 gets everything in C-47's
+Scope, including booting A-01 from virtual media.
 
 ## External dependencies
 
@@ -295,7 +315,7 @@ encapsulation, and whether that's post-quantum. `Yes` marks a hybrid of a
 classical and a post-quantum algorithm. Signatures and certificates are out
 of scope.
 
-Verified 2026-12-29.
+Verified 2026-12-30.
 
 | ID | Channel or store | Chosen by | Key exchange | Post-quantum |
 | --- | --- | --- | --- | --- |
@@ -319,9 +339,13 @@ Verified 2026-12-29.
 | K-18 | 1Password vault keys | Vendor | RSA-OAEP | No |
 | K-19 | A-07's secrets and state bucket | Vendor | None, AES-256 | N/A |
 | K-20 | A-01 SSH: D-15 | Vendor | `Unverified` | `Unverified` |
+| K-21 | A-02 IPMI: E-16 | Vendor | None, keys derived from C-46 | N/A |
+| K-22 | E-16's web interface on 443 | Vendor | RSA | No |
+| K-23 | E-16's SSH | Vendor | `Unverified` | `Unverified` |
 
-E-05's HTTP, E-06, E-07's web interface, E-11, and E-12 have no encryption of
-their own. E-05's SMB and E-07's port 7638 are `Unverified`.
+E-05's HTTP, E-06, E-07's web interface, E-11, E-12, and E-16's plain ports
+have no encryption of their own. E-05's SMB, E-07's port 7638, and E-16's
+secure KVM and virtual media ports are `Unverified`.
 
 - K-03: TrueNAS 25.10 ships OpenSSL 3.0, and the hybrid needs 3.5.
 - K-05: the origin side is post-quantum only to an origin that supports the
@@ -333,6 +357,9 @@ their own. E-05's SMB and E-07's port 7638 are `Unverified`.
   A-01 and A-06 have it. A-02 and A-05 are `Unverified`.
 - K-15: A-07, A-08, A-10's API, A-11, D-02 to D-05, D-13, and D-14 accept the
   hybrid. Client support is `Unverified`.
+- K-21: IPMI 2.0 derives session keys from the account's password and from
+  nonces that cross the network in the clear, so whoever cracks C-46 can
+  decrypt any session between A-02 and E-16 that they captured on T-2.
 
 ## Credentials
 
@@ -348,10 +375,13 @@ with a specific meaning:
 - `Tracked by`: the issue that changes it, where one exists.
 
 A credential in a provider console with no entry below is an
-orphan. Two inventories are complete at the verification date:
-Grafana Cloud's, which held C-18, and Google Cloud's OAuth clients, which
-held C-23. Nobody has enumerated Cloudflare, GitHub, Tailscale, or
-Google Cloud's other credentials.
+orphan. Three inventories are complete at the verification date:
+Grafana Cloud's, which held C-18; Google Cloud's OAuth clients, which
+held C-23; and E-16's enabled accounts, which held C-46 and C-47. Nobody
+has enumerated Cloudflare, GitHub, Tailscale, or Google Cloud's other
+credentials. E-16's disabled accounts, `anonymous` and `ADMIN`, can't sign
+in, so they have no entry. `ADMIN` is a separate account from C-47's
+`admin`.
 
 ### C-01: `alunduil-infrastructure deployer (RO)`
 
@@ -816,6 +846,32 @@ Google Cloud's other credentials.
 - Created by: Operator
 - Source: [`rotate-home-assistant-scrape-token.md`](../how-to/rotate-home-assistant-scrape-token.md)
 - Tracked by: #1735
+
+### C-46: `homeassistant` BMC account
+
+- Kind: IPMI user on E-16, at the User privilege level
+- Scope: reads A-01's sensors, chassis power status, and system event log.
+  E-16 refuses it control of A-01's power, and refuses it sessions at
+  the IPMI Operator privilege level. C-46 has no serial-channel, KVM,
+  virtual media, or SNMP access. Whether it can sign in to E-16's web
+  interface or SSH is `Unverified`
+- Consumer: the IPMI integration on A-02, over K-21
+- Grants: P-4
+- Created by: Operator
+- Source: None
+- Tracked by: #732
+
+### C-47: `admin` BMC account
+
+- Kind: IPMI user on E-16, at the Administrator privilege level
+- Scope: everything the IPMI Administrator privilege level allows on E-16,
+  including control of A-01's power, A-01's console over KVM, booting A-01
+  from virtual media, and changes to E-16's users and network settings
+- Consumer: the operator, through E-16's web interface over K-22
+- Grants: P-1 on E-16
+- Created by: Operator, or the vendor as E-16's default account
+  (`Unverified`)
+- Source: None
 
 ## Maintenance
 
