@@ -20,3 +20,4 @@ Records (MADR) for substantive records).
 | [0007](0007-retire-the-nanopi-neo3-backup.md) | Retire the NanoPi-NEO3 backup |
 | [0008](0008-gate-every-merge-on-code-owner-review.md) | Gate every merge on code-owner review |
 | [0009](0009-hold-only-the-updates-checks-cannot-cover.md) | Hold only the updates that checks can't cover |
+| [0010](0010-host-plex-on-the-talos-cluster.md) | Host Plex on the Talos cluster |

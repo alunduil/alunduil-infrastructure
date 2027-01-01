@@ -3,7 +3,8 @@
 
 # Use Talos Linux for the home ad-hoc-services platform
 
-- Status: Accepted
+- Status: Accepted; "TrueNAS stays the storage + Plex appliance" superseded
+  by [0010](0010-host-plex-on-the-talos-cluster.md)
 - Date: 2026-09-10
 
 ## Context and Problem Statement

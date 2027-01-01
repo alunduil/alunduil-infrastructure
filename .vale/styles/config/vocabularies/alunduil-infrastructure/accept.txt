@@ -120,7 +120,7 @@ Nygard's
 (?i)subnet
 (?i)subnets
 (?i)syslog
-(?i)transcode
+(?i)transcod(e|es|ing)
 (?i)triaged
 (?i)uncheck
 (?i)unmanaged
