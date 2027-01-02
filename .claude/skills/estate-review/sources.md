@@ -5,11 +5,12 @@ Agent briefs for the estate-review skill.
 ## Every brief
 
 - Call only what the source section below lists.
-- The window, history range and due-soon horizon, as UTC dates.
+- Use the window, history range and due-soon horizon the brief gives, as UTC
+  dates.
 - Every claim carries its evidence — job or run ID, timestamp, error string,
   the exact query — and whether the source is authoritative (configuration)
   or a proxy (logs, alerts).
-- Report what failed or couldn't be retrieved, instead of inferring around it.
+- Report what failed or couldn't be retrieved, and leave that gap unfilled.
 - Structure: broken, working, blind spots. About 800 words.
 - Home addresses: fibre `45.133.123.x`, O2 mobile backup `82.132.x.x`.
 
@@ -142,9 +143,9 @@ Under working:
 Adaptive Metrics aggregates labels away on `hass_*_info` and change-time
 series. A `<aggregated>` label is a known gap, not an empty result.
 
-A drop seen as DNS failures on every host at once is the home link. A local
+DNS failures on every host at once mean the home link dropped. A local
 connection resetting in the same minute, such as Zigbee2MQTT to the
-coordinator, points inside the house rather than at the ISP.
+coordinator, places the cause inside the house, not at the ISP.
 
 ## GitHub
 
@@ -180,7 +181,7 @@ Report response codes and zone settings modified in the window. Match any
 modification against this repository's commits to `main`. Neither server
 exposes DNSSEC, so list it under blind spots.
 
-Before reporting a record change, query the name with
+Before reporting a DNS record as added or removed, query the name with
 `dig @brenna.ns.cloudflare.com`. A NOERROR count doesn't show that a name
 exists: for a name with no records, Cloudflare returns `NOERROR` and a
 compact-denial NSEC record.
@@ -199,8 +200,9 @@ gcloud logging read --freshness=7d --project=alunduil \
 ```
 
 Report each Data Access call by alunduil's own account from outside the home
-addresses, with its caller IP and minute. The coordinator matches those
-minutes against penguin's Loki stream.
+addresses, with its caller IP and minute. The agent that briefed you counts a
+call as alunduil's own work when penguin's Loki stream shows activity in the
+same minute.
 
 Under working:
 
@@ -213,8 +215,8 @@ when `BackendState` is `Running`. Any other state means the workstation is
 signed out: ask alunduil to sign in. Report offline devices, except the
 Chromecast, which joins only when alunduil needs a nonstandard exit node.
 Report node keys expiring within the due-soon horizon or already expired,
-and whether both exit nodes and `homeassistant` are online. List these
-expired or expiring keys under working:
+and whether both exit nodes, `truenas` and `NanoPi-NEO3`, and `homeassistant`
+are online. List these expired or expiring keys under working:
 
 - Phones, tablets, Chromebooks and `RogXboxAllyX`, which renew at their
   next sign-in.
