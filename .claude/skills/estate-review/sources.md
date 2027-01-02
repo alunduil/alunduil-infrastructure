@@ -105,7 +105,7 @@ What ships where:
 - Home Assistant: Loki `{hostname="homeassistant"}`; Prometheus `hass_*`.
 - slzb-mr4u: Loki `{host="slzb-mr4u"}`, event lines only, such as client
   connections and over-the-air firmware updates. Days without a line are
-  normal; leave its silences out of the log-volume report.
+  normal; leave them out of the silences you report.
 - penguin: Loki `{host="penguin"}`; Prometheus `integrations/unix`.
 - NanoPi-NEO3: Loki `{instance="NanoPi-NEO3"}`; Prometheus
   `up{job="integrations/alloy"}` and `alloy_build_info`.
