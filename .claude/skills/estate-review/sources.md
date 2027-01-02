@@ -101,8 +101,9 @@ What ships where:
   Prometheus `up{job="truenas"}`, `alloy_build_info`, and Netdata
   scraped by alloy.
 - Home Assistant: Loki `{hostname="homeassistant"}`; Prometheus `hass_*`.
-- slzb-mr4u: Loki, event lines only, such as client connections and OTA
-  updates. Days without a line are normal.
+- slzb-mr4u: Loki `{host="slzb-mr4u"}`, event lines only, such as client
+  connections and over-the-air firmware updates. Days without a line are
+  normal.
 - penguin: Loki `{host="penguin"}`; Prometheus `integrations/unix`.
 - NanoPi-NEO3: Loki `{instance="NanoPi-NEO3"}`; Prometheus
   `up{job="integrations/alloy"}` and `alloy_build_info`.
@@ -130,9 +131,10 @@ Report:
 Under working:
 
 - Gaps from penguin sleeping. It's a laptop.
-- Home Assistant host reboots (`Initialize host reboot using logind`) and
-  Core restarts that follow a Supervisor partial backup. alunduil makes them
-  during Home Assistant work.
+- Home Assistant host reboots logged as `Initialize host reboot using
+  logind`. alunduil triggers them during Home Assistant work.
+- Home Assistant Core restarts within 2 minutes after a Supervisor partial
+  backup. Supervisor takes that backup before an update.
 - Zigbee devices that lose power to Home Assistant's holiday mode. Five or more
   sockets publish `"state":"OFF"` through Zigbee2MQTT within 10 seconds, and
   the devices go offline within 15 minutes.
@@ -160,9 +162,9 @@ GraphQL budget free. Probe: `gh api rate_limit`.
   until a later apply succeeds.
 - Scheduled workflows that didn't run, and workflows not in the `active`
   state.
-- Renovate: open PRs opened before the window or failing checks, and the Dependency
-  Dashboard issue's error and rate-limit sections. Group a failure repeated
-  across repositories as one finding.
+- Renovate: open PRs that predate the window or fail checks, and the
+  Dependency Dashboard issue's error and rate-limit sections. Group a failure
+  repeated across repositories as one finding.
 - Open Dependabot, code scanning and secret scanning alerts. A 403 or 404
   means the feature is off.
 
@@ -196,11 +198,13 @@ gcloud logging read --freshness=7d --project=alunduil \
    AND NOT protoPayload.authenticationInfo.principalEmail=~"^github-deployer-"'
 ```
 
+Report each Data Access call by alunduil's own account from outside the home
+addresses, with its caller IP and minute. The coordinator matches those
+minutes against penguin's Loki stream.
+
 Under working:
 
 - alunduil's own bootstrap and break-glass runs from the home addresses.
-- alunduil's own runs away from home, from UK broadband addresses. penguin's
-  Loki stream shows activity at the same minutes.
 - Denied anonymous `storage.objects.list` calls on the `blog.alunduil.com`
   bucket. Scanners make them.
 
