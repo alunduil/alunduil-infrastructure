@@ -61,10 +61,12 @@ network is back; it keeps its context.
   **Working**, citing the drill.
 - Correlate across sources by timestamp before classifying. An event two
   sources saw in the same minute is one finding.
-- For each group of Data Access calls from outside the home addresses in the
-  Network and cloud agent's report, query penguin's Loki stream,
-  `{host="penguin"}`, for lines in the same minute. A group with lines there
-  is alunduil's own work, under **Working**. A group without goes in as a
+- Each group of Data Access calls from outside the home addresses in the
+  Network and cloud agent's report goes in as a question.
+- Match each Home Assistant host reboot in the Grafana Cloud agent's report
+  against alunduil's commits, pull requests and issues in
+  `alunduil/alunduil-homeassistant` and this repository in the hour before it.
+  A matched reboot goes under **Working**. An unmatched one goes in as a
   question.
 - Search both repos (open and closed) for each finding before calling it
   untracked. Match on the error string and the component, then read the

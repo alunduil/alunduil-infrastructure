@@ -122,7 +122,9 @@ Report:
   errors including `rateLimitExceeded`, rsync and `certificate.renew_certs`
   failures, container restarts.
 - Home Assistant: automation errors by entity and reason, integrations
-  failing, Zigbee2MQTT disconnects, Nabu Casa connection errors, IP bans.
+  failing, Zigbee2MQTT disconnects, Nabu Casa connection errors, IP bans, and
+  each host reboot logged as `Initialize host reboot using logind`, with its
+  minute.
 - Alert rules: what fired, and anything in an error or no-data state.
   Read transitions with `{from="state-history"}` through the
   `grafanacloud-alert-state-history` call. Each line names the rule, its
@@ -133,8 +135,6 @@ Report:
 Under working:
 
 - Gaps from penguin sleeping. It's a laptop.
-- Home Assistant host reboots logged as `Initialize host reboot using
-  logind`. alunduil triggers them during Home Assistant work.
 - Home Assistant Core restarts within 2 minutes after Supervisor's `Updating
   Home Assistant to version` line.
 - Zigbee devices that lose power to Home Assistant's holiday mode. Five or more
@@ -201,9 +201,7 @@ gcloud logging read --freshness=7d --project=alunduil \
 ```
 
 Report the Data Access calls by alunduil's own account from outside the home
-addresses, grouped by caller IP and minute, with a count per group. The
-session that briefed you counts a group as alunduil's own work when penguin's
-Loki stream has lines in the same minute.
+addresses, grouped by caller IP and minute, with a count per group.
 
 Under working:
 
