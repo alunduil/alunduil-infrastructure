@@ -8,10 +8,11 @@
 
 ## Context and Problem Statement
 
-Plex runs as a TrueNAS app. ADR 0001 and #246 disagree about where it
-belongs. [ADR 0001](0001-use-talos-for-home-ad-hoc-services.md) keeps
-TrueNAS as the storage and Plex appliance. #246 plans to move Plex to
-the Talos cluster.
+Plex runs as a TrueNAS app.
+[ADR 0001](0001-use-talos-for-home-ad-hoc-services.md) is inconsistent
+about where it belongs. Its workload framing keeps TrueNAS as the
+storage and Plex appliance, but its phase 1 risks expect Plex's
+transcode path on the cluster. #246 plans to move Plex there.
 
 Work on Plex's logs (#153) and usage signals (#1379) waits on this
 choice. The host decides where Plex's config and logs live, which tasks
@@ -22,16 +23,17 @@ Where should Plex run?
 ## Decision Drivers
 
 - **Transcoding.** The TrueNAS Atom C3338 has no integrated GPU, so it
-  has no QuickSync. Its 2 cores at 1.5 GHz already peak at 87–99%.
+  has no QuickSync. Its 2 cores at 1.5 GHz already peak at 87–99% CPU
+  utilization.
 - **Memory.** TrueNAS averages about 1.5 GB available out of 16 GB.
-  Upgrading from 8 GB stopped Plex's out-of-memory hangs, so that
-  headroom is already used.
+  Upgrading from 8 GB stopped Plex's out-of-memory hangs, so Plex
+  already uses the added memory.
 - **Media access.** The library lives on the TrueNAS pool. Any other host
   reads it over Network File System (NFS) on the storage virtual LAN
   (VLAN), limited by TrueNAS's 1G ports.
-- **Config and log placement.** Everything under the `plex` dataset is
-  snapshotted by the pool's recursive snapshot tasks and copied to
-  Google Drive by Cloud Sync task 11. Log files there would be
+- **Config and log placement.** The pool's recursive snapshot tasks
+  snapshot everything under the `plex` dataset, and Cloud Sync task 11
+  copies it to Google Drive. Log files there would be
   re-uploaded on every run and put client addresses and watch history
   offsite.
 - **Blast radius.** A fault in Plex shouldn't take down storage or home
@@ -43,11 +45,11 @@ Where should Plex run?
 ## Considered Options
 
 - **TrueNAS apps**, as today. Reads media from the local pool. Can't
-  transcode in hardware, has no memory to spare, puts config and logs
-  under the synced and snapshotted `plex` dataset, and keeps Plex on
-  TrueNAS.
-- **The Talos cluster** (#241, #246). The nodes are mini PCs, and #242
-  requires one with an Intel GPU with QuickSync. Plex runs as a
+  transcode in hardware, has no memory to spare, and keeps Plex on
+  TrueNAS. Its config sits under the synced and snapshotted `plex`
+  dataset, where persistent logs would land too.
+- **The Talos cluster** (#241, #246). The cluster's hardware nodes are mini
+  PCs, and #242 requires one with an Intel GPU with QuickSync. Plex runs as a
   singleton pinned to that node, with its config on iSCSI and media on
   NFS, both from TrueNAS. Waits on the hardware purchase in #242.
 - **The Home Assistant box.** A separate mini PC, but every automation
@@ -62,9 +64,10 @@ Where should Plex run?
 
 ## Decision Outcome
 
-Chosen option: **the Talos cluster**. It's the only option that
-transcodes in hardware and moves Plex off TrueNAS without adding a
-hand-managed host. It also takes Plex's config and logs out of the
+Chosen option: **the Talos cluster**. It's the only option that moves
+Plex's compute off TrueNAS without sharing a host with home automation
+or adding a hand-managed host, and #242 requires its node to transcode
+in hardware. It also takes Plex's config and logs out of the
 files Cloud Sync task 11 copies offsite.
 
 Plex stays a TrueNAS app until #246 migrates it. This supersedes ADR
@@ -75,12 +78,12 @@ the storage appliance.
 
 - Plex would transcode with QuickSync once #246 migrates it and
   validates hardware transcoding.
-- Plex's memory and CPU use leave TrueNAS.
-- Plex still depends on TrueNAS, which serves its config volume and its
+- Plex's memory and CPU use would leave TrueNAS.
+- Plex still depends on TrueNAS, which serves Plex's config volume and
   media over the network. A TrueNAS reboot stops Plex on the cluster
   too.
-- The config database moves to an iSCSI volume. Cloud Sync copies files,
-  not volumes, so the config's offsite copy needs another mechanism
-  when #246 lands.
+- The config database would move to an iSCSI volume. Cloud Sync copies
+  files, not volumes, so the config's offsite copy needs another
+  mechanism when #246 lands.
 - Work on Plex's logs and usage signals on TrueNAS (#153, #1379) lasts
   only until #246 lands, so it should cost as little as possible.
