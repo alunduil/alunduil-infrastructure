@@ -101,7 +101,8 @@ What ships where:
   Prometheus `up{job="truenas"}`, `alloy_build_info`, and Netdata
   scraped by alloy.
 - Home Assistant: Loki `{hostname="homeassistant"}`; Prometheus `hass_*`.
-- slzb-mr4u: Loki, a heartbeat about every 30 minutes.
+- slzb-mr4u: Loki, event lines only, such as client connections and OTA
+  updates. Days without a line are normal.
 - penguin: Loki `{host="penguin"}`; Prometheus `integrations/unix`.
 - NanoPi-NEO3: Loki `{instance="NanoPi-NEO3"}`; Prometheus
   `up{job="integrations/alloy"}` and `alloy_build_info`.
@@ -129,8 +130,9 @@ Report:
 Under working:
 
 - Gaps from penguin sleeping. It's a laptop.
-- The NanoPi-NEO3's `rclone-backup` Drive quota errors, until #671 retires
-  that backup.
+- Home Assistant host reboots (`Initialize host reboot using logind`) and
+  Core restarts that follow a Supervisor partial backup. alunduil makes them
+  during Home Assistant work.
 - Zigbee devices that lose power to Home Assistant's holiday mode. Five or more
   sockets publish `"state":"OFF"` through Zigbee2MQTT within 10 seconds, and
   the devices go offline within 15 minutes.
@@ -197,6 +199,8 @@ gcloud logging read --freshness=7d --project=alunduil \
 Under working:
 
 - alunduil's own bootstrap and break-glass runs from the home addresses.
+- alunduil's own runs away from home, from UK broadband addresses. penguin's
+  Loki stream shows activity at the same minutes.
 - Denied anonymous `storage.objects.list` calls on the `blog.alunduil.com`
   bucket. Scanners make them.
 
