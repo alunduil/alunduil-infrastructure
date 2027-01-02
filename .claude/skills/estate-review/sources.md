@@ -5,12 +5,13 @@ Agent briefs for the estate-review skill.
 ## Every brief
 
 - Call only what the source section below lists.
-- Use the window, history range and due-soon horizon the brief gives, as UTC
-  dates.
+- Use the window, history range and due-soon horizon the brief gives. All
+  three are UTC dates.
 - Every claim carries its evidence — job or run ID, timestamp, error string,
   the exact query — and whether the source is authoritative (configuration)
   or a proxy (logs, alerts).
-- Report what failed or couldn't be retrieved, and leave that gap unfilled.
+- Report each call that failed and each result you couldn't retrieve, without
+  estimating the missing data.
 - Structure: broken, working, blind spots. About 800 words.
 - Home addresses: fibre `45.133.123.x`, O2 mobile backup `82.132.x.x`.
 
@@ -134,8 +135,8 @@ Under working:
 - Gaps from penguin sleeping. It's a laptop.
 - Home Assistant host reboots logged as `Initialize host reboot using
   logind`. alunduil triggers them during Home Assistant work.
-- Home Assistant Core restarts within 2 minutes after a Supervisor partial
-  backup. Supervisor takes that backup before an update.
+- Home Assistant Core restarts that follow Supervisor's `Updating Home
+  Assistant to version` line.
 - Zigbee devices that lose power to Home Assistant's holiday mode. Five or more
   sockets publish `"state":"OFF"` through Zigbee2MQTT within 10 seconds, and
   the devices go offline within 15 minutes.
@@ -215,7 +216,7 @@ when `BackendState` is `Running`. Any other state means the workstation is
 signed out: ask alunduil to sign in. Report offline devices, except the
 Chromecast, which joins only when alunduil needs a nonstandard exit node.
 Report node keys expiring within the due-soon horizon or already expired,
-and whether both exit nodes, `truenas` and `NanoPi-NEO3`, and `homeassistant`
+and whether `homeassistant` and both exit nodes, `truenas` and `NanoPi-NEO3`,
 are online. List these expired or expiring keys under working:
 
 - Phones, tablets, Chromebooks and `RogXboxAllyX`, which renew at their
