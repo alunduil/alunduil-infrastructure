@@ -205,7 +205,8 @@ gcloud logging read --freshness=7d --project=alunduil \
 Report every Data Access call the query returns, grouped by principal, caller
 IP and minute, with a count per group. Leave each group of alunduil's own
 calls from outside the home addresses unclassified: the session that briefed
-you asks alunduil about it. Every other group not listed under working is broken.
+you asks alunduil about it. Every other group not listed under working is
+broken.
 
 Under working:
 
