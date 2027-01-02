@@ -24,8 +24,9 @@ Three parameters, in UTC, set before step 2:
 - `docs/reference/asset-register.md` — the scope. Every asset, entry point,
   dependency and credential should be covered by a brief in `sources.md`, or
   named as a blind spot.
-- Open issues in `alunduil/alunduil-infrastructure` and
-  `alunduil/alunduil-chezmoi` through REST
+- Open issues in `alunduil/alunduil-infrastructure`,
+  `alunduil/alunduil-chezmoi` and `alunduil/alunduil-homeassistant` through
+  REST
   (`gh api 'repos/<r>/issues?state=open&per_page=100' --paginate`), saved to
   the scratchpad. Step 3 matches findings against them.
 - The previous estate review's issues (search `"weekly estate review"`), so
@@ -64,15 +65,14 @@ network is back; it keeps its context.
 - In the Network and cloud agent's report, each group of alunduil's own Data
   Access calls from outside the home addresses goes in as a question.
 - Match each Home Assistant host reboot in the Grafana Cloud agent's report
-  against alunduil's activity in `alunduil/alunduil-homeassistant` and
-  `alunduil/alunduil-infrastructure` in the hour before the reboot: a commit,
-  or a pull request or issue alunduil opened, merged, closed or commented on.
+  against alunduil's commits, and the pull requests and issues alunduil
+  opened, merged, closed or commented on, in `alunduil/alunduil-homeassistant`
+  and `alunduil/alunduil-infrastructure` in the hour before the reboot.
   A matched reboot goes under **Working**. An unmatched one goes in as a
   question.
-- Search `alunduil/alunduil-infrastructure` and `alunduil/alunduil-chezmoi`
-  (open and closed) for each finding before calling it untracked. Match on
-  the error string and the component, then read the candidate issue's body
-  and comments.
+- Search the three repositories from step 1 (open and closed) for each
+  finding before calling it untracked. Match on the error string and the
+  component, then read the candidate issue's body and comments.
 
 ## 4. Report
 

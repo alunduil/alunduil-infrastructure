@@ -12,7 +12,7 @@ Agent briefs for the estate-review skill.
   or a proxy (logs, alerts).
 - Report each call that failed and each result you couldn't retrieve, without
   estimating the missing data.
-- Structure: broken, working, blind spots. About 800 words.
+- Structure: broken, working, unclassified, blind spots. About 800 words.
 - Home addresses: fibre `45.133.123.x`, O2 mobile backup `82.132.x.x`.
 
 ## UptimeRobot
@@ -105,7 +105,7 @@ What ships where:
 - Home Assistant: Loki `{hostname="homeassistant"}`; Prometheus `hass_*`.
 - slzb-mr4u: Loki `{host="slzb-mr4u"}`, event lines only, such as client
   connections and over-the-air firmware updates. Days without a line are
-  normal.
+  normal; leave its silences out of the log-volume report.
 - penguin: Loki `{host="penguin"}`; Prometheus `integrations/unix`.
 - NanoPi-NEO3: Loki `{instance="NanoPi-NEO3"}`; Prometheus
   `up{job="integrations/alloy"}` and `alloy_build_info`.
@@ -203,8 +203,9 @@ gcloud logging read --freshness=7d --project=alunduil \
 ```
 
 Report every Data Access call the query returns, grouped by principal, caller
-IP and minute, with a count per group. Leave alunduil's own groups from
-outside the home addresses unclassified: the session that briefed you decides.
+IP and minute, with a count per group. Leave each group of alunduil's own
+calls from outside the home addresses unclassified: the session that briefed
+you decides. Every other group not listed under working is broken.
 
 Under working:
 
