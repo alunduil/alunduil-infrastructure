@@ -61,16 +61,19 @@ network is back; it keeps its context.
   **Working**, citing the drill.
 - Correlate across sources by timestamp before classifying. An event two
   sources saw in the same minute is one finding.
-- Each group of Data Access calls from outside the home addresses in the
-  Network and cloud agent's report goes in as a question.
+- In the Network and cloud agent's report, each group of Data Access calls
+  by alunduil's account from outside the home addresses goes in as a
+  question.
 - Match each Home Assistant host reboot in the Grafana Cloud agent's report
-  against alunduil's commits, pull requests and issues in
-  `alunduil/alunduil-homeassistant` and this repository in the hour before it.
+  against alunduil's activity in `alunduil/alunduil-homeassistant` and
+  `alunduil/alunduil-infrastructure` in the hour before the reboot: a commit,
+  or a pull request or issue alunduil opened, merged, closed or commented on.
   A matched reboot goes under **Working**. An unmatched one goes in as a
   question.
-- Search both repos (open and closed) for each finding before calling it
-  untracked. Match on the error string and the component, then read the
-  candidate issue's body and comments.
+- Search `alunduil/alunduil-infrastructure` and `alunduil/alunduil-chezmoi`
+  (open and closed) for each finding before calling it untracked. Match on
+  the error string and the component, then read the candidate issue's body
+  and comments.
 
 ## 4. Report
 

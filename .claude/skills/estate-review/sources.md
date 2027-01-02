@@ -124,7 +124,8 @@ Report:
 - Home Assistant: automation errors by entity and reason, integrations
   failing, Zigbee2MQTT disconnects, Nabu Casa connection errors, IP bans, and
   each host reboot logged as `Initialize host reboot using logind`, with its
-  minute.
+  minute. Leave each reboot unclassified: the session that briefed you
+  matches it.
 - Alert rules: what fired, and anything in an error or no-data state.
   Read transitions with `{from="state-history"}` through the
   `grafanacloud-alert-state-history` call. Each line names the rule, its
@@ -200,8 +201,9 @@ gcloud logging read --freshness=7d --project=alunduil \
    AND NOT protoPayload.authenticationInfo.principalEmail=~"^github-deployer-"'
 ```
 
-Report the Data Access calls by alunduil's own account from outside the home
-addresses, grouped by caller IP and minute, with a count per group.
+Report every Data Access call the query returns. Group alunduil's own calls
+from outside the home addresses by caller IP and minute, with a count per
+group.
 
 Under working:
 
