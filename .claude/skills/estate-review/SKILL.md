@@ -24,8 +24,9 @@ Three parameters, in UTC, set before step 2:
 - `docs/reference/asset-register.md` — the scope. Every asset, entry point,
   dependency and credential should be covered by a brief in `sources.md`, or
   named as a blind spot.
-- Open issues in `alunduil/alunduil-infrastructure` and
-  `alunduil/alunduil-chezmoi` through REST
+- Open issues in `alunduil/alunduil-infrastructure`,
+  `alunduil/alunduil-chezmoi` and `alunduil/alunduil-homeassistant` through
+  REST
   (`gh api 'repos/<r>/issues?state=open&per_page=100' --paginate`), saved to
   the scratchpad. Step 3 matches findings against them.
 - The previous estate review's issues (search `"weekly estate review"`), so
@@ -39,8 +40,8 @@ its gap from another source.
 
 Spawn one read-only background agent per source in `sources.md`, in a single
 message. Each prompt is that file's "Every brief" section followed by the
-source's section, both verbatim, then the open issues that touch the source,
-as context.
+source's section, both verbatim, then the three parameters as UTC dates, then
+the open issues that touch the source, as context.
 
 If an agent dies on a transport error, resume it with `SendMessage` once the
 network is back; it keeps its context.
@@ -61,9 +62,16 @@ network is back; it keeps its context.
   **Working**, citing the drill.
 - Correlate across sources by timestamp before classifying. An event two
   sources saw in the same minute is one finding.
-- Search both repos (open and closed) for each finding before calling it
-  untracked. Match on the error string and the component, then read the
-  candidate issue's body and comments.
+- Match each Home Assistant host reboot in the Grafana Cloud agent's report
+  against alunduil's commits, and the pull requests and issues alunduil
+  opened, merged, closed or commented on, in `alunduil/alunduil-homeassistant`
+  and `alunduil/alunduil-infrastructure` in the hour before the reboot.
+  A matched reboot goes under **Working**. An unmatched one goes in as a
+  question.
+- Every unclassified item the steps above leave goes in as a question.
+- Search the three repositories from step 1 (open and closed) for each
+  finding before calling it untracked. Match on the error string and the
+  component, then read the candidate issue's body and comments.
 
 ## 4. Report
 

@@ -5,12 +5,14 @@ Agent briefs for the estate-review skill.
 ## Every brief
 
 - Call only what the source section below lists.
-- The window, history range and due-soon horizon, as UTC dates.
+- Use the window, history range and due-soon horizon your prompt gives. All
+  three are UTC dates.
 - Every claim carries its evidence — job or run ID, timestamp, error string,
   the exact query — and whether the source is authoritative (configuration)
   or a proxy (logs, alerts).
-- Report what failed or couldn't be retrieved, instead of inferring around it.
-- Structure: broken, working, blind spots. About 800 words.
+- Report each call that failed and each result you couldn't retrieve, without
+  estimating the missing data.
+- Structure: broken, working, unclassified, blind spots. About 800 words.
 - Home addresses: fibre `45.133.123.x`, O2 mobile backup `82.132.x.x`.
 
 ## UptimeRobot
@@ -101,7 +103,9 @@ What ships where:
   Prometheus `up{job="truenas"}`, `alloy_build_info`, and Netdata
   scraped by alloy.
 - Home Assistant: Loki `{hostname="homeassistant"}`; Prometheus `hass_*`.
-- slzb-mr4u: Loki, a heartbeat about every 30 minutes.
+- slzb-mr4u: Loki `{host="slzb-mr4u"}`, event lines only, such as client
+  connections and over-the-air firmware updates. Days without a line are
+  normal; leave them out of the silences you report.
 - penguin: Loki `{host="penguin"}`; Prometheus `integrations/unix`.
 - NanoPi-NEO3: Loki `{instance="NanoPi-NEO3"}`; Prometheus
   `up{job="integrations/alloy"}` and `alloy_build_info`.
@@ -109,7 +113,7 @@ What ships where:
 Report:
 
 - Gaps in `up` and silences in log volume, each matched to a cause (app
-  upgrade, reboot, power-off) or left unexplained.
+  upgrade, reboot, power-off) or left unclassified.
 - Error volume per host per day, and the top recurring messages per host
   with counts.
 - DNS failures: `|~ "(?i)i/o timeout|SERVFAIL|no such host"`, and the
@@ -118,7 +122,10 @@ Report:
   errors including `rateLimitExceeded`, rsync and `certificate.renew_certs`
   failures, container restarts.
 - Home Assistant: automation errors by entity and reason, integrations
-  failing, Zigbee2MQTT disconnects, Nabu Casa connection errors, IP bans.
+  failing, Zigbee2MQTT disconnects, Nabu Casa connection errors, IP bans, and
+  each host reboot logged as `Initialize host reboot using logind`, with its
+  minute. Leave each reboot unclassified: the session that briefed you
+  matches it.
 - Alert rules: what fired, and anything in an error or no-data state.
   Read transitions with `{from="state-history"}` through the
   `grafanacloud-alert-state-history` call. Each line names the rule, its
@@ -129,8 +136,8 @@ Report:
 Under working:
 
 - Gaps from penguin sleeping. It's a laptop.
-- The NanoPi-NEO3's `rclone-backup` Drive quota errors, until #671 retires
-  that backup.
+- Home Assistant Core restarts within 2 minutes after Supervisor's `Updating
+  Home Assistant to version` line.
 - Zigbee devices that lose power to Home Assistant's holiday mode. Five or more
   sockets publish `"state":"OFF"` through Zigbee2MQTT within 10 seconds, and
   the devices go offline within 15 minutes.
@@ -138,9 +145,10 @@ Under working:
 Adaptive Metrics aggregates labels away on `hass_*_info` and change-time
 series. A `<aggregated>` label is a known gap, not an empty result.
 
-A drop seen as DNS failures on every host at once is the home link. A local
-connection resetting in the same minute, such as Zigbee2MQTT to the
-coordinator, points inside the house rather than at the ISP.
+DNS failures on every host at once mean the home link dropped. If a local
+connection, such as Zigbee2MQTT to the coordinator, also resets in the minute
+of those failures, the fault that dropped the link is inside the house, not at
+the ISP.
 
 ## GitHub
 
@@ -158,9 +166,9 @@ GraphQL budget free. Probe: `gh api rate_limit`.
   until a later apply succeeds.
 - Scheduled workflows that didn't run, and workflows not in the `active`
   state.
-- Renovate: open PRs opened before the window or failing checks, and the Dependency
-  Dashboard issue's error and rate-limit sections. Group a failure repeated
-  across repositories as one finding.
+- Renovate: open PRs that predate the window or fail checks, and the
+  Dependency Dashboard issue's error and rate-limit sections. Group a failure
+  repeated across repositories as one finding.
 - Open Dependabot, code scanning and secret scanning alerts. A 403 or 404
   means the feature is off.
 
@@ -176,7 +184,7 @@ Report response codes and zone settings modified in the window. Match any
 modification against this repository's commits to `main`. Neither server
 exposes DNSSEC, so list it under blind spots.
 
-Before reporting a record change, query the name with
+Before reporting a DNS record as added or removed, query the name with
 `dig @brenna.ns.cloudflare.com`. A NOERROR count doesn't show that a name
 exists: for a name with no records, Cloudflare returns `NOERROR` and a
 compact-denial NSEC record.
@@ -194,6 +202,12 @@ gcloud logging read --freshness=7d --project=alunduil \
    AND NOT protoPayload.authenticationInfo.principalEmail=~"^github-deployer-"'
 ```
 
+Report every Data Access call the query returns, grouped by principal, caller
+IP and minute, with a count per group. Leave each group of alunduil's own
+calls from outside the home addresses unclassified: the session that briefed
+you asks alunduil about it. Every other group not listed under working is
+broken.
+
 Under working:
 
 - alunduil's own bootstrap and break-glass runs from the home addresses.
@@ -205,8 +219,8 @@ when `BackendState` is `Running`. Any other state means the workstation is
 signed out: ask alunduil to sign in. Report offline devices, except the
 Chromecast, which joins only when alunduil needs a nonstandard exit node.
 Report node keys expiring within the due-soon horizon or already expired,
-and whether both exit nodes and `homeassistant` are online. List these
-expired or expiring keys under working:
+and whether `homeassistant` and both exit nodes, `truenas` and `NanoPi-NEO3`,
+are online. List these expired or expiring keys under working:
 
 - Phones, tablets, Chromebooks and `RogXboxAllyX`, which renew at their
   next sign-in.
