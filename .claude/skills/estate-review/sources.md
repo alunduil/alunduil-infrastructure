@@ -147,7 +147,8 @@ series. A `<aggregated>` label is a known gap, not an empty result.
 
 DNS failures on every host at once mean the home link dropped. If a local
 connection, such as Zigbee2MQTT to the coordinator, also resets in the minute
-of those failures, the drop started inside the house, not at the ISP.
+of those failures, the fault that dropped the link is inside the house, not at
+the ISP.
 
 ## GitHub
 
@@ -201,9 +202,9 @@ gcloud logging read --freshness=7d --project=alunduil \
    AND NOT protoPayload.authenticationInfo.principalEmail=~"^github-deployer-"'
 ```
 
-Report every Data Access call the query returns. Group alunduil's own calls
-from outside the home addresses by caller IP and minute, with a count per
-group.
+Report every Data Access call the query returns, grouped by principal, caller
+IP and minute, with a count per group. Leave alunduil's own groups from
+outside the home addresses unclassified: the session that briefed you decides.
 
 Under working:
 

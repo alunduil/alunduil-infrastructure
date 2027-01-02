@@ -61,9 +61,8 @@ network is back; it keeps its context.
   **Working**, citing the drill.
 - Correlate across sources by timestamp before classifying. An event two
   sources saw in the same minute is one finding.
-- In the Network and cloud agent's report, each group of Data Access calls
-  by alunduil's account from outside the home addresses goes in as a
-  question.
+- In the Network and cloud agent's report, each group of alunduil's own Data
+  Access calls from outside the home addresses goes in as a question.
 - Match each Home Assistant host reboot in the Grafana Cloud agent's report
   against alunduil's activity in `alunduil/alunduil-homeassistant` and
   `alunduil/alunduil-infrastructure` in the hour before the reboot: a commit,
