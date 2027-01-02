@@ -144,9 +144,9 @@ Under working:
 Adaptive Metrics aggregates labels away on `hass_*_info` and change-time
 series. A `<aggregated>` label is a known gap, not an empty result.
 
-DNS failures on every host at once mean the home link dropped. A local
-connection resetting in the same minute, such as Zigbee2MQTT to the
-coordinator, places the cause inside the house, not at the ISP.
+DNS failures on every host at once mean the home link dropped. If a local
+connection, such as Zigbee2MQTT to the coordinator, also resets in the minute
+of those failures, the drop started inside the house, not at the ISP.
 
 ## GitHub
 
@@ -200,10 +200,10 @@ gcloud logging read --freshness=7d --project=alunduil \
    AND NOT protoPayload.authenticationInfo.principalEmail=~"^github-deployer-"'
 ```
 
-Report each Data Access call by alunduil's own account from outside the home
-addresses, with its caller IP and minute. The agent that briefed you counts a
-call as alunduil's own work when penguin's Loki stream shows activity in the
-same minute.
+Report the Data Access calls by alunduil's own account from outside the home
+addresses, grouped by caller IP and minute, with a count per group. The
+session that briefed you counts a group as alunduil's own work when penguin's
+Loki stream has lines in the same minute.
 
 Under working:
 

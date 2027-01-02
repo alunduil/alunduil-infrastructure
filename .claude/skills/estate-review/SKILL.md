@@ -61,10 +61,11 @@ network is back; it keeps its context.
   **Working**, citing the drill.
 - Correlate across sources by timestamp before classifying. An event two
   sources saw in the same minute is one finding.
-- Match each Data Access call the Network and cloud agent reports from
-  outside the home addresses against penguin's Loki stream,
-  `{host="penguin"}`, in the same minute. A match is alunduil's own work,
-  under **Working**. A call with no match goes in as a question.
+- For each group of Data Access calls from outside the home addresses in the
+  Network and cloud agent's report, query penguin's Loki stream,
+  `{host="penguin"}`, for lines in the same minute. A group with lines there
+  is alunduil's own work, under **Working**. A group without goes in as a
+  question.
 - Search both repos (open and closed) for each finding before calling it
   untracked. Match on the error string and the component, then read the
   candidate issue's body and comments.
