@@ -115,7 +115,7 @@ repos:
       - id: detect-secrets
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.33.1
+    rev: v1.34.0
     hooks:
       - id: zizmor
         # Online audits need a token, so they stay out of the commit gate.
