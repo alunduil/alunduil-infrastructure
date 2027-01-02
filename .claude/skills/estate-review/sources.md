@@ -192,14 +192,15 @@ compact-denial NSEC record.
 Domain: RDAP `https://rdap.verisign.com/com/v1/domain/alunduil.com` for
 expiry. Renewal is automatic at Squarespace; report the date only.
 
-Google Cloud (A-07): `gcloud logging read 'severity>=ERROR' --freshness=7d
---project=alunduil`. Then the Data Access audit log, the source of
-Grafana's "Unexpected Data Access" alert:
+Google Cloud (A-07): `gcloud logging read --project=alunduil 'severity>=ERROR
+AND timestamp>="<window start>" AND timestamp<"<window end>"'`. Then the Data
+Access audit log, the source of Grafana's "Unexpected Data Access" alert:
 
 ```bash
-gcloud logging read --freshness=7d --project=alunduil \
+gcloud logging read --project=alunduil \
   'logName="projects/alunduil/logs/cloudaudit.googleapis.com%2Fdata_access"
-   AND NOT protoPayload.authenticationInfo.principalEmail=~"^github-deployer-"'
+   AND NOT protoPayload.authenticationInfo.principalEmail=~"^github-deployer-"
+   AND timestamp>="<window start>" AND timestamp<"<window end>"'
 ```
 
 Report every Data Access call the query returns, grouped by principal, caller
@@ -210,7 +211,7 @@ broken.
 
 Under working:
 
-- alunduil's own bootstrap and break-glass runs from the home addresses.
+- alunduil's own calls from the home addresses.
 - Denied anonymous `storage.objects.list` calls on the `blog.alunduil.com`
   bucket. Scanners make them.
 
