@@ -70,6 +70,7 @@ network is back; it keeps its context.
   and `alunduil/alunduil-infrastructure` in the hour before the reboot.
   A matched reboot goes under **Working**. An unmatched one goes in as a
   question.
+- Every other item an agent reports as unclassified goes in as a question.
 - Search the three repositories from step 1 (open and closed) for each
   finding before calling it untracked. Match on the error string and the
   component, then read the candidate issue's body and comments.

@@ -5,7 +5,7 @@ Agent briefs for the estate-review skill.
 ## Every brief
 
 - Call only what the source section below lists.
-- Use the window, history range and due-soon horizon the brief gives. All
+- Use the window, history range and due-soon horizon your prompt gives. All
   three are UTC dates.
 - Every claim carries its evidence — job or run ID, timestamp, error string,
   the exact query — and whether the source is authoritative (configuration)
@@ -113,7 +113,7 @@ What ships where:
 Report:
 
 - Gaps in `up` and silences in log volume, each matched to a cause (app
-  upgrade, reboot, power-off) or left unexplained.
+  upgrade, reboot, power-off) or left unclassified.
 - Error volume per host per day, and the top recurring messages per host
   with counts.
 - DNS failures: `|~ "(?i)i/o timeout|SERVFAIL|no such host"`, and the
@@ -205,7 +205,7 @@ gcloud logging read --freshness=7d --project=alunduil \
 Report every Data Access call the query returns, grouped by principal, caller
 IP and minute, with a count per group. Leave each group of alunduil's own
 calls from outside the home addresses unclassified: the session that briefed
-you decides. Every other group not listed under working is broken.
+you asks alunduil about it. Every other group not listed under working is broken.
 
 Under working:
 
