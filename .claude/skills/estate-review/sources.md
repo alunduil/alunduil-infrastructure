@@ -135,8 +135,8 @@ Under working:
 - Gaps from penguin sleeping. It's a laptop.
 - Home Assistant host reboots logged as `Initialize host reboot using
   logind`. alunduil triggers them during Home Assistant work.
-- Home Assistant Core restarts that follow Supervisor's `Updating Home
-  Assistant to version` line.
+- Home Assistant Core restarts within 2 minutes after Supervisor's `Updating
+  Home Assistant to version` line.
 - Zigbee devices that lose power to Home Assistant's holiday mode. Five or more
   sockets publish `"state":"OFF"` through Zigbee2MQTT within 10 seconds, and
   the devices go offline within 15 minutes.
